@@ -12,9 +12,9 @@ export const buttonSharedStyles = css`
 
     /* Default intent: accent */
     --_intent-color: var(--san-accent);
-    --_intent-ink: var(--san-accent-text);
-    --_intent-pane: var(--san-accent-container);
-    --_intent-on-pane: var(--san-accent-on-container);
+    --_intent-text: var(--san-accent-text);
+    --_intent-container: var(--san-accent-container);
+    --_intent-on-container: var(--san-accent-on-container);
     --_intent-cast-md: var(--san-cast-md);
 
     --_glaze-bg: var(--san-glaze-bg);
@@ -48,9 +48,9 @@ export const buttonSharedStyles = css`
   /* Intent mappings */
   :host([intent="danger"]) {
     --_intent-color: var(--san-danger);
-    --_intent-ink: var(--san-danger-text);
-    --_intent-pane: var(--san-danger-container);
-    --_intent-on-pane: var(--san-danger-on-container);
+    --_intent-text: var(--san-danger-text);
+    --_intent-container: var(--san-danger-container);
+    --_intent-on-container: var(--san-danger-on-container);
     --_intent-cast-md: var(--san-danger-cast-md);
 
     --_glaze-bg: var(--san-danger-glaze-bg);
@@ -68,9 +68,9 @@ export const buttonSharedStyles = css`
 
   :host([intent="warning"]) {
     --_intent-color: var(--san-warning);
-    --_intent-ink: var(--san-warning-text);
-    --_intent-pane: var(--san-warning-container);
-    --_intent-on-pane: var(--san-warning-on-container);
+    --_intent-text: var(--san-warning-text);
+    --_intent-container: var(--san-warning-container);
+    --_intent-on-container: var(--san-warning-on-container);
     --_intent-cast-md: var(--san-warning-cast-md);
 
     --_glaze-bg: var(--san-warning-glaze-bg);
@@ -88,9 +88,9 @@ export const buttonSharedStyles = css`
 
   :host([intent="success"]) {
     --_intent-color: var(--san-success);
-    --_intent-ink: var(--san-success-text);
-    --_intent-pane: var(--san-success-container);
-    --_intent-on-pane: var(--san-success-on-container);
+    --_intent-text: var(--san-success-text);
+    --_intent-container: var(--san-success-container);
+    --_intent-on-container: var(--san-success-on-container);
     --_intent-cast-md: var(--san-success-cast-md);
 
     --_glaze-bg: var(--san-success-glaze-bg);
@@ -108,9 +108,9 @@ export const buttonSharedStyles = css`
 
   :host([intent="info"]) {
     --_intent-color: var(--san-info);
-    --_intent-ink: var(--san-info-text);
-    --_intent-pane: var(--san-info-container);
-    --_intent-on-pane: var(--san-info-on-container);
+    --_intent-text: var(--san-info-text);
+    --_intent-container: var(--san-info-container);
+    --_intent-on-container: var(--san-info-on-container);
     --_intent-cast-md: var(--san-info-cast-md);
 
     --_glaze-bg: var(--san-info-glaze-bg);
@@ -128,9 +128,9 @@ export const buttonSharedStyles = css`
 
   /* Variant mappings */
   :host([variant="soft"]) {
-    --_bg: var(--_intent-pane);
-    --_bg-hover: var(--_intent-pane);
-    --_fg: var(--_intent-on-pane);
+    --_bg: var(--_intent-container);
+    --_bg-hover: var(--_intent-container);
+    --_fg: var(--_intent-on-container);
     --_border: color-mix(in oklab, var(--_intent-color) 22%, transparent);
     --_border-hover: color-mix(in oklab, var(--_intent-color) 38%, transparent);
     --_bg-image: none;
@@ -154,7 +154,7 @@ export const buttonSharedStyles = css`
   :host([variant="ghost"]) {
     --_bg: transparent;
     --_bg-hover: transparent;
-    --_fg: var(--_intent-ink);
+    --_fg: var(--_intent-text);
     --_border: transparent;
     --_border-hover: transparent;
     --_bg-image: none;

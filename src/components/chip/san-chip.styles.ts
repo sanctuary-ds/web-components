@@ -18,9 +18,9 @@ export const chipStyles = css`
 
     /* Default intent: neutral */
     --_intent-color: var(--san-text-muted);
-    --_intent-ink: var(--san-text);
-    --_intent-pane: var(--san-surface-raised-2);
-    --_intent-on-pane: var(--san-text);
+    --_intent-text: var(--san-text);
+    --_intent-container: var(--san-surface-raised-2);
+    --_intent-on-container: var(--san-text);
     --_soft-border: var(--san-border);
     --_soft-border-hover: var(--san-border-strong);
     --_outlined-border: var(--san-border);
@@ -33,7 +33,7 @@ export const chipStyles = css`
     --_glaze-sheen: none;
     --_glaze-blur: none;
 
-    /* Selected tinted glass pane (neutral uses accent pane) */
+    /* Selected tinted container (neutral uses accent container) */
     --_selected-accent: var(--san-accent);
     --_selected-bg: var(--san-accent-container);
     --_selected-bg-hover: color-mix(in oklab, var(--_selected-bg) 90%, var(--_selected-accent));
@@ -54,7 +54,7 @@ export const chipStyles = css`
     /* Default variant: outlined */
     --_bg: transparent;
     --_bg-hover: transparent;
-    --_fg: var(--_intent-ink);
+    --_fg: var(--_intent-text);
     --_border: var(--_outlined-border);
     --_border-hover: var(--_outlined-border-hover);
     --_bg-image: none;
@@ -93,15 +93,15 @@ export const chipStyles = css`
 
   :host(:is([intent="danger"], [intent="warning"], [intent="success"], [intent="info"])) {
     --_selected-accent: var(--_intent-color);
-    --_selected-bg: var(--_intent-pane);
-    --_selected-fg: var(--_intent-on-pane);
+    --_selected-bg: var(--_intent-container);
+    --_selected-fg: var(--_intent-on-container);
   }
 
   :host([intent="accent"]) {
     --_intent-color: var(--san-accent);
-    --_intent-ink: var(--san-accent-text);
-    --_intent-pane: var(--san-accent-container);
-    --_intent-on-pane: var(--san-accent-on-container);
+    --_intent-text: var(--san-accent-text);
+    --_intent-container: var(--san-accent-container);
+    --_intent-on-container: var(--san-accent-on-container);
 
     --_glaze-bg: var(--san-glaze-bg);
     --_glaze-bg-hover: var(--san-glaze-bg-hover);
@@ -113,9 +113,9 @@ export const chipStyles = css`
 
   :host([intent="danger"]) {
     --_intent-color: var(--san-danger);
-    --_intent-ink: var(--san-danger-text);
-    --_intent-pane: var(--san-danger-container);
-    --_intent-on-pane: var(--san-danger-on-container);
+    --_intent-text: var(--san-danger-text);
+    --_intent-container: var(--san-danger-container);
+    --_intent-on-container: var(--san-danger-on-container);
 
     --_glaze-bg: var(--san-danger-glaze-bg);
     --_glaze-bg-hover: var(--san-danger-glaze-bg-hover);
@@ -130,9 +130,9 @@ export const chipStyles = css`
 
   :host([intent="warning"]) {
     --_intent-color: var(--san-warning);
-    --_intent-ink: var(--san-warning-text);
-    --_intent-pane: var(--san-warning-container);
-    --_intent-on-pane: var(--san-warning-on-container);
+    --_intent-text: var(--san-warning-text);
+    --_intent-container: var(--san-warning-container);
+    --_intent-on-container: var(--san-warning-on-container);
 
     --_glaze-bg: var(--san-warning-glaze-bg);
     --_glaze-bg-hover: var(--san-warning-glaze-bg-hover);
@@ -147,9 +147,9 @@ export const chipStyles = css`
 
   :host([intent="success"]) {
     --_intent-color: var(--san-success);
-    --_intent-ink: var(--san-success-text);
-    --_intent-pane: var(--san-success-container);
-    --_intent-on-pane: var(--san-success-on-container);
+    --_intent-text: var(--san-success-text);
+    --_intent-container: var(--san-success-container);
+    --_intent-on-container: var(--san-success-on-container);
 
     --_glaze-bg: var(--san-success-glaze-bg);
     --_glaze-bg-hover: var(--san-success-glaze-bg-hover);
@@ -164,9 +164,9 @@ export const chipStyles = css`
 
   :host([intent="info"]) {
     --_intent-color: var(--san-info);
-    --_intent-ink: var(--san-info-text);
-    --_intent-pane: var(--san-info-container);
-    --_intent-on-pane: var(--san-info-on-container);
+    --_intent-text: var(--san-info-text);
+    --_intent-container: var(--san-info-container);
+    --_intent-on-container: var(--san-info-on-container);
 
     --_glaze-bg: var(--san-info-glaze-bg);
     --_glaze-bg-hover: var(--san-info-glaze-bg-hover);
@@ -181,9 +181,9 @@ export const chipStyles = css`
 
   /* Variant mappings */
   :host([variant="soft"]) {
-    --_bg: var(--_intent-pane);
-    --_bg-hover: var(--_intent-pane);
-    --_fg: var(--_intent-on-pane);
+    --_bg: var(--_intent-container);
+    --_bg-hover: var(--_intent-container);
+    --_fg: var(--_intent-on-container);
     --_border: var(--_soft-border);
     --_border-hover: var(--_soft-border-hover);
     --_bg-image: none;

@@ -2,7 +2,7 @@ import { css } from "lit";
 
 /**
  * Visual, geometry, glazing, and interactive state styles for `<san-chip>`
- * bound exclusively to `@sanctuary-ds/tokens@0.4.0`.
+ * bound exclusively to `@sanctuary-ds/tokens@0.5.0`.
  */
 export const chipStyles = css`
   :host {
@@ -21,10 +21,10 @@ export const chipStyles = css`
     --_intent-ink: var(--san-text);
     --_intent-pane: var(--san-surface-raised-2);
     --_intent-on-pane: var(--san-text);
-    --_soft-border: var(--san-lead);
-    --_soft-border-hover: var(--san-lead-strong);
-    --_outlined-border: var(--san-lead);
-    --_outlined-border-hover: var(--san-lead-strong);
+    --_soft-border: var(--san-border);
+    --_soft-border-hover: var(--san-border-strong);
+    --_outlined-border: var(--san-border);
+    --_outlined-border-hover: var(--san-border-strong);
 
     --_glaze-bg: var(--san-surface-inverse);
     --_glaze-bg-hover: color-mix(in oklab, var(--san-surface-inverse) 88%, var(--san-surface));
@@ -35,9 +35,9 @@ export const chipStyles = css`
 
     /* Selected tinted glass pane (neutral uses accent pane) */
     --_selected-accent: var(--san-accent);
-    --_selected-bg: var(--san-accent-pane);
+    --_selected-bg: var(--san-accent-container);
     --_selected-bg-hover: color-mix(in oklab, var(--_selected-bg) 90%, var(--_selected-accent));
-    --_selected-fg: var(--san-accent-on-pane);
+    --_selected-fg: var(--san-accent-on-container);
     --_selected-border: color-mix(in oklab, var(--_selected-accent) 55%, transparent);
     --_selected-border-hover: color-mix(in oklab, var(--_selected-accent) 75%, transparent);
 
@@ -99,9 +99,9 @@ export const chipStyles = css`
 
   :host([intent="accent"]) {
     --_intent-color: var(--san-accent);
-    --_intent-ink: var(--san-accent-ink);
-    --_intent-pane: var(--san-accent-pane);
-    --_intent-on-pane: var(--san-accent-on-pane);
+    --_intent-ink: var(--san-accent-text);
+    --_intent-pane: var(--san-accent-container);
+    --_intent-on-pane: var(--san-accent-on-container);
 
     --_glaze-bg: var(--san-glaze-bg);
     --_glaze-bg-hover: var(--san-glaze-bg-hover);
@@ -113,9 +113,9 @@ export const chipStyles = css`
 
   :host([intent="danger"]) {
     --_intent-color: var(--san-danger);
-    --_intent-ink: var(--san-danger-ink);
-    --_intent-pane: var(--san-danger-pane);
-    --_intent-on-pane: var(--san-danger-on-pane);
+    --_intent-ink: var(--san-danger-text);
+    --_intent-pane: var(--san-danger-container);
+    --_intent-on-pane: var(--san-danger-on-container);
 
     --_glaze-bg: var(--san-danger-glaze-bg);
     --_glaze-bg-hover: var(--san-danger-glaze-bg-hover);
@@ -130,9 +130,9 @@ export const chipStyles = css`
 
   :host([intent="warning"]) {
     --_intent-color: var(--san-warning);
-    --_intent-ink: var(--san-warning-ink);
-    --_intent-pane: var(--san-warning-pane);
-    --_intent-on-pane: var(--san-warning-on-pane);
+    --_intent-ink: var(--san-warning-text);
+    --_intent-pane: var(--san-warning-container);
+    --_intent-on-pane: var(--san-warning-on-container);
 
     --_glaze-bg: var(--san-warning-glaze-bg);
     --_glaze-bg-hover: var(--san-warning-glaze-bg-hover);
@@ -147,9 +147,9 @@ export const chipStyles = css`
 
   :host([intent="success"]) {
     --_intent-color: var(--san-success);
-    --_intent-ink: var(--san-success-ink);
-    --_intent-pane: var(--san-success-pane);
-    --_intent-on-pane: var(--san-success-on-pane);
+    --_intent-ink: var(--san-success-text);
+    --_intent-pane: var(--san-success-container);
+    --_intent-on-pane: var(--san-success-on-container);
 
     --_glaze-bg: var(--san-success-glaze-bg);
     --_glaze-bg-hover: var(--san-success-glaze-bg-hover);
@@ -164,9 +164,9 @@ export const chipStyles = css`
 
   :host([intent="info"]) {
     --_intent-color: var(--san-info);
-    --_intent-ink: var(--san-info-ink);
-    --_intent-pane: var(--san-info-pane);
-    --_intent-on-pane: var(--san-info-on-pane);
+    --_intent-ink: var(--san-info-text);
+    --_intent-pane: var(--san-info-container);
+    --_intent-on-pane: var(--san-info-on-container);
 
     --_glaze-bg: var(--san-info-glaze-bg);
     --_glaze-bg-hover: var(--san-info-glaze-bg-hover);
@@ -204,13 +204,13 @@ export const chipStyles = css`
 
   /* Size mappings */
   :host([size="sm"]) {
-    --_height: 1.5rem;
+    --_height: var(--san-size-control-xs);
     --_padding-inline: var(--san-space-2);
     --_gap: var(--san-space-1);
     --_radius: var(--san-radius-sm);
     --_font: var(--san-type-label-sm);
     --_tracking: var(--san-type-label-sm-tracking);
-    --_icon-size: 0.75rem;
+    --_icon-size: var(--san-size-icon-xs);
     --_remove-size: 1rem;
   }
 
@@ -274,7 +274,7 @@ export const chipStyles = css`
     inline-size: 100%;
     min-inline-size: 0;
     min-block-size: var(--san-chip-height, var(--_height));
-    border: var(--san-border-width-hairline) solid var(--_chip-border);
+    border: var(--san-border-width-sm) solid var(--_chip-border);
     border-radius: var(--san-chip-radius, var(--_radius));
     background-color: var(--_chip-bg);
     background-image: var(--_bg-image);
@@ -303,7 +303,7 @@ export const chipStyles = css`
     align-items: center;
     flex: 1 1 auto;
     min-inline-size: 0;
-    min-block-size: calc(var(--san-chip-height, var(--_height)) - 2 * var(--san-border-width-hairline));
+    min-block-size: calc(var(--san-chip-height, var(--_height)) - 2 * var(--san-border-width-sm));
     padding-block: 0;
     padding-inline: var(--san-chip-padding-inline, var(--_padding-inline));
     gap: var(--san-chip-gap, var(--_gap));
@@ -450,7 +450,7 @@ export const chipStyles = css`
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
-      border: var(--san-border-width-came) solid Highlight;
+      border: var(--san-border-width-md) solid Highlight;
     }
 
     :host([disabled]) .base {

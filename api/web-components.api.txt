@@ -25,7 +25,7 @@
   customElements: custom-elements.json
   sideEffects: ["**/register.js"]
   peerDependencies:
-    @sanctuary-ds/tokens: >=0.4.0 <1.0.0
+    @sanctuary-ds/tokens: >=0.5.0 <1.0.0
 
 ## Exported declarations
   src/components/badge/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:SanBadge

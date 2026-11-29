@@ -2,7 +2,7 @@ import { css } from "lit";
 
 /**
  * Shared base styles for button controls (`<san-button>`, `<san-icon-button>`)
- * bound exclusively to `@sanctuary-ds/tokens@0.4.0`.
+ * bound exclusively to `@sanctuary-ds/tokens@0.5.0`.
  */
 export const buttonSharedStyles = css`
   :host {
@@ -12,9 +12,9 @@ export const buttonSharedStyles = css`
 
     /* Default intent: accent */
     --_intent-color: var(--san-accent);
-    --_intent-ink: var(--san-accent-ink);
-    --_intent-pane: var(--san-accent-pane);
-    --_intent-on-pane: var(--san-accent-on-pane);
+    --_intent-ink: var(--san-accent-text);
+    --_intent-pane: var(--san-accent-container);
+    --_intent-on-pane: var(--san-accent-on-container);
     --_intent-cast-md: var(--san-cast-md);
 
     --_glaze-bg: var(--san-glaze-bg);
@@ -48,9 +48,9 @@ export const buttonSharedStyles = css`
   /* Intent mappings */
   :host([intent="danger"]) {
     --_intent-color: var(--san-danger);
-    --_intent-ink: var(--san-danger-ink);
-    --_intent-pane: var(--san-danger-pane);
-    --_intent-on-pane: var(--san-danger-on-pane);
+    --_intent-ink: var(--san-danger-text);
+    --_intent-pane: var(--san-danger-container);
+    --_intent-on-pane: var(--san-danger-on-container);
     --_intent-cast-md: var(--san-danger-cast-md);
 
     --_glaze-bg: var(--san-danger-glaze-bg);
@@ -61,16 +61,16 @@ export const buttonSharedStyles = css`
     --_glaze-glow: var(--san-danger-glaze-glow);
     --_glaze-blur: var(--san-danger-glaze-blur);
 
-    --_non-filled-fg: var(--san-danger-ink);
+    --_non-filled-fg: var(--san-danger-text);
     --san-focus-ring-color: var(--san-danger);
     --san-focus-ring: var(--san-focus-ring-width) solid var(--san-focus-ring-color);
   }
 
   :host([intent="warning"]) {
     --_intent-color: var(--san-warning);
-    --_intent-ink: var(--san-warning-ink);
-    --_intent-pane: var(--san-warning-pane);
-    --_intent-on-pane: var(--san-warning-on-pane);
+    --_intent-ink: var(--san-warning-text);
+    --_intent-pane: var(--san-warning-container);
+    --_intent-on-pane: var(--san-warning-on-container);
     --_intent-cast-md: var(--san-warning-cast-md);
 
     --_glaze-bg: var(--san-warning-glaze-bg);
@@ -81,16 +81,16 @@ export const buttonSharedStyles = css`
     --_glaze-glow: var(--san-warning-glaze-glow);
     --_glaze-blur: var(--san-warning-glaze-blur);
 
-    --_non-filled-fg: var(--san-warning-ink);
+    --_non-filled-fg: var(--san-warning-text);
     --san-focus-ring-color: var(--san-warning);
     --san-focus-ring: var(--san-focus-ring-width) solid var(--san-focus-ring-color);
   }
 
   :host([intent="success"]) {
     --_intent-color: var(--san-success);
-    --_intent-ink: var(--san-success-ink);
-    --_intent-pane: var(--san-success-pane);
-    --_intent-on-pane: var(--san-success-on-pane);
+    --_intent-ink: var(--san-success-text);
+    --_intent-pane: var(--san-success-container);
+    --_intent-on-pane: var(--san-success-on-container);
     --_intent-cast-md: var(--san-success-cast-md);
 
     --_glaze-bg: var(--san-success-glaze-bg);
@@ -101,16 +101,16 @@ export const buttonSharedStyles = css`
     --_glaze-glow: var(--san-success-glaze-glow);
     --_glaze-blur: var(--san-success-glaze-blur);
 
-    --_non-filled-fg: var(--san-success-ink);
+    --_non-filled-fg: var(--san-success-text);
     --san-focus-ring-color: var(--san-success);
     --san-focus-ring: var(--san-focus-ring-width) solid var(--san-focus-ring-color);
   }
 
   :host([intent="info"]) {
     --_intent-color: var(--san-info);
-    --_intent-ink: var(--san-info-ink);
-    --_intent-pane: var(--san-info-pane);
-    --_intent-on-pane: var(--san-info-on-pane);
+    --_intent-ink: var(--san-info-text);
+    --_intent-pane: var(--san-info-container);
+    --_intent-on-pane: var(--san-info-on-container);
     --_intent-cast-md: var(--san-info-cast-md);
 
     --_glaze-bg: var(--san-info-glaze-bg);
@@ -121,7 +121,7 @@ export const buttonSharedStyles = css`
     --_glaze-glow: var(--san-info-glaze-glow);
     --_glaze-blur: var(--san-info-glaze-blur);
 
-    --_non-filled-fg: var(--san-info-ink);
+    --_non-filled-fg: var(--san-info-text);
     --san-focus-ring-color: var(--san-info);
     --san-focus-ring: var(--san-focus-ring-width) solid var(--san-focus-ring-color);
   }
@@ -143,7 +143,7 @@ export const buttonSharedStyles = css`
     --_bg: transparent;
     --_bg-hover: transparent;
     --_fg: var(--_non-filled-fg);
-    --_border: var(--san-lead-strong);
+    --_border: var(--san-border-strong);
     --_border-hover: var(--_intent-color);
     --_bg-image: none;
     --_backdrop-filter: none;
@@ -212,7 +212,7 @@ export const buttonSharedStyles = css`
     width: 100%;
     min-inline-size: 0;
     margin: 0;
-    border: var(--san-border-width-hairline) solid var(--_btn-border, var(--_border));
+    border: var(--san-border-width-sm) solid var(--_btn-border, var(--_border));
     border-radius: var(--_btn-radius, var(--_radius));
     background-color: var(--_btn-bg, var(--_bg));
     background-image: var(--_bg-image);
@@ -279,7 +279,7 @@ export const buttonSharedStyles = css`
     inline-size: var(--_icon-size);
     block-size: var(--_icon-size);
     transform: translate(-50%, -50%);
-    border: var(--san-border-width-came) solid currentColor;
+    border: var(--san-border-width-md) solid currentColor;
     border-block-start-color: transparent;
     border-radius: var(--san-radius-full);
     animation: san-button-spin var(--san-duration-procession) var(--san-ease-linear) infinite;

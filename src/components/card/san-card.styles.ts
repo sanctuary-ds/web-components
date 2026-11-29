@@ -2,7 +2,7 @@ import { css } from "lit";
 
 /**
  * Surface hierarchy, container-query responsive layout, interactive elevation,
- * and selection styles for `<san-card>` bound exclusively to `@sanctuary-ds/tokens@0.4.0`.
+ * and selection styles for `<san-card>` bound exclusively to `@sanctuary-ds/tokens@0.5.0`.
  */
 export const cardStyles = css`
   :host {
@@ -16,8 +16,8 @@ export const cardStyles = css`
 
     /* Default variant: outlined */
     --_bg: var(--san-surface-raised-1);
-    --_border: var(--san-lead);
-    --_border-hover: var(--san-lead-strong);
+    --_border: var(--san-border);
+    --_border-hover: var(--san-border-strong);
     --_shadow: var(--san-elevation-0);
     --_hover-shadow: var(--san-elevation-1);
     --_selected-shadow: 0 0 0 1px var(--san-accent);
@@ -40,8 +40,8 @@ export const cardStyles = css`
   /* Variant mappings */
   :host([variant="elevated"]) {
     --_bg: var(--san-surface-raised-2);
-    --_border: var(--san-lead-soft);
-    --_border-hover: var(--san-lead);
+    --_border: var(--san-border-subtle);
+    --_border-hover: var(--san-border);
     --_shadow: var(--san-elevation-2);
     --_hover-shadow: var(--san-elevation-3);
     --_selected-shadow: 0 0 0 1px var(--san-accent), var(--san-card-shadow, var(--_shadow));
@@ -52,7 +52,7 @@ export const cardStyles = css`
   :host([variant="filled"]) {
     --_bg: var(--san-surface-sunken);
     --_border: transparent;
-    --_border-hover: var(--san-lead-soft);
+    --_border-hover: var(--san-border-subtle);
     --_shadow: var(--san-elevation-0);
     --_hover-shadow: var(--san-elevation-1);
   }
@@ -75,7 +75,7 @@ export const cardStyles = css`
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     min-inline-size: 0;
-    border: var(--san-border-width-hairline) solid var(--_card-border);
+    border: var(--san-border-width-sm) solid var(--_card-border);
     border-radius: var(--_card-radius);
     background-color: var(--_card-bg);
     box-shadow: var(--_card-shadow);
@@ -170,7 +170,7 @@ export const cardStyles = css`
   :is(.header:not([hidden]), .body:not([hidden])) ~ .footer:not([hidden]) {
     margin-block-start: var(--_card-gap);
     padding-block-start: var(--_card-gap);
-    border-block-start: var(--san-border-width-hairline) solid var(--san-lead-soft);
+    border-block-start: var(--san-border-width-sm) solid var(--san-border-subtle);
   }
 
   /* Horizontal layout (only when media is slotted) */

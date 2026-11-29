@@ -21,7 +21,7 @@ class TestProbeElement extends SanctuaryElement {
         letter-spacing: var(--san-type-label-lg-tracking);
         background: var(--san-glaze-bg);
         color: var(--san-glaze-fg);
-        border: var(--san-border-width-hairline) solid var(--san-glaze-border);
+        border: var(--san-border-width-sm) solid var(--san-glaze-border);
         border-radius: var(--san-radius-md);
         padding: var(--san-space-1-5) var(--san-space-3);
       }
@@ -53,7 +53,7 @@ describe("Phase 0 foundation", () => {
     document.documentElement.removeAttribute("data-san-flavor");
   });
 
-  it("loads @sanctuary-ds/tokens@0.4.0 CSS tokens across flavors", () => {
+  it("loads @sanctuary-ds/tokens@0.5.0 CSS tokens across flavors", () => {
     const rootStyle = getComputedStyle(document.documentElement);
 
     expect(rootStyle.getPropertyValue("--san-focus-ring-width").trim()).toBe("0.125rem");

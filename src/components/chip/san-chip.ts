@@ -52,10 +52,10 @@ function hasAssignedContent(slot: HTMLSlotElement): boolean {
  *
  * @cssprop [--san-chip-radius=var(--san-radius-md)] - Border radius of the chip (`--san-radius-sm` on `sm`, `--san-radius-full` when `pill` is set).
  * @cssprop [--san-chip-gap=var(--san-space-1-5)] - Spacing between `start`, `label`, and `end` parts (`--san-space-1` on `sm`, `--san-space-2` on `lg`).
- * @cssprop [--san-chip-height=1.75rem] - Minimum block size (`min-block-size`) of the chip (`1.5rem` on `sm`, `var(--san-size-control-sm)` on `lg`).
+ * @cssprop [--san-chip-height=1.75rem] - Minimum block size (`min-block-size`) of the chip (`var(--san-size-control-xs)` on `sm`, `var(--san-size-control-sm)` on `lg`).
  * @cssprop [--san-chip-padding-inline=var(--san-space-2-5)] - Inline padding (`padding-inline`) of the chip content (`--san-space-2` on `sm`, `--san-space-3` on `lg`).
  * @cssprop [--san-chip-font=var(--san-type-label-md)] - Typography shorthand for the chip label (`--san-type-label-sm` on `sm`, `--san-type-label-lg` on `lg`).
- * @cssprop [--san-chip-icon-size=0.875rem] - Inline and block size of slotted icons and the built-in checkmark (`0.75rem` on `sm`, `var(--san-size-icon-sm)` on `lg`).
+ * @cssprop [--san-chip-icon-size=0.875rem] - Inline and block size of slotted icons and the built-in checkmark (`var(--san-size-icon-xs)` on `sm`, `var(--san-size-icon-sm)` on `lg`).
  * @cssprop [--san-chip-bg] - Override unselected background color.
  * @cssprop [--san-chip-bg-hover] - Override unselected hover background color.
  * @cssprop [--san-chip-fg] - Override unselected foreground color.

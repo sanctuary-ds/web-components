@@ -16,6 +16,8 @@
   ./icon-button/register -> { default: ./dist/components/icon-button/register.js, types: ./dist/components/icon-button/register.d.ts }
   ./package.json -> ./package.json
   ./styles -> { default: ./dist/styles/index.js, types: ./dist/styles/index.d.ts }
+  ./text-field -> { default: ./dist/components/text-field/index.js, types: ./dist/components/text-field/index.d.ts }
+  ./text-field/register -> { default: ./dist/components/text-field/register.js, types: ./dist/components/text-field/register.d.ts }
   ./toggle-button -> { default: ./dist/components/toggle-button/index.js, types: ./dist/components/toggle-button/index.d.ts }
   ./toggle-button-group -> { default: ./dist/components/toggle-button-group/index.js, types: ./dist/components/toggle-button-group/index.d.ts }
   ./toggle-button-group/register -> { default: ./dist/components/toggle-button-group/register.js, types: ./dist/components/toggle-button-group/register.d.ts }
@@ -43,13 +45,16 @@
   src/components/icon-button/index.ts: js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:SanIconButton
   src/components/icon-button/san-icon-button.styles.ts: js:iconButtonStyles
   src/components/icon-button/san-icon-button.ts: js:SanIconButton
+  src/components/text-field/index.ts: js:SanTextField, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant
+  src/components/text-field/san-text-field.styles.ts: js:textFieldStyles
+  src/components/text-field/san-text-field.ts: js:SanTextField
   src/components/toggle-button-group/index.ts: js:SanToggleButtonGroup, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection
   src/components/toggle-button-group/san-toggle-button-group.styles.ts: js:toggleButtonGroupStyles
   src/components/toggle-button-group/san-toggle-button-group.ts: js:SanToggleButtonGroup
   src/components/toggle-button/index.ts: js:SanToggleButton, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
   src/components/toggle-button/san-toggle-button.styles.ts: js:toggleButtonStyles
   src/components/toggle-button/san-toggle-button.ts: js:SanToggleButton
-  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:focusStyles, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanChip, js:SanctuaryElement, js:SanIconButton, js:SanToggleButton, js:SanToggleButtonGroup, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
+  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:focusStyles, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanChip, js:SanctuaryElement, js:SanIconButton, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
   src/styles/focus.ts: js:focusStyles
   src/styles/index.ts: js:focusStyles, js:resetStyles
   src/styles/reset.ts: js:resetStyles
@@ -209,6 +214,64 @@
     cssprop --san-icon-button-icon-size = var(--san-size-icon-md)
     cssprop --san-icon-button-radius = var(--san-radius-md)
     cssprop --san-icon-button-size = var(--san-size-control-md)
+  <san-text-field> (SanTextField)
+    attr autocomplete: string
+    attr autofocus: boolean
+    attr clear-label: string
+    attr clearable: boolean
+    attr disabled: boolean
+    attr enterkeyhint: string
+    attr error: string
+    attr hide-label: boolean
+    attr hint: string
+    attr inputmode: string
+    attr label: string
+    attr maxlength: number | undefined
+    attr minlength: number | undefined
+    attr name: string
+    attr password-toggle: boolean
+    attr pattern: string
+    attr placeholder: string
+    attr readonly: boolean
+    attr required: boolean
+    attr show-counter: boolean
+    attr size: TextFieldSize
+    attr type: TextFieldType
+    attr value: string
+    attr variant: TextFieldVariant
+    event change
+    event input
+    slot end
+    slot error
+    slot hint
+    slot label
+    slot start
+    part clear-button
+    part control
+    part counter
+    part end
+    part error
+    part field
+    part footer
+    part hint
+    part input
+    part label
+    part password-toggle
+    part start
+    cssprop --san-text-field-bg = var(--san-surface)
+    cssprop --san-text-field-border = var(--san-lead-strong)
+    cssprop --san-text-field-border-focus = var(--san-accent)
+    cssprop --san-text-field-border-hover = var(--san-text-muted)
+    cssprop --san-text-field-fg = var(--san-text)
+    cssprop --san-text-field-font = var(--san-type-body-md)
+    cssprop --san-text-field-gap = var(--san-space-2)
+    cssprop --san-text-field-height = var(--san-size-control-md)
+    cssprop --san-text-field-icon-size = var(--san-size-icon-md)
+    cssprop --san-text-field-label-color = var(--san-text)
+    cssprop --san-text-field-label-font = var(--san-type-label-md)
+    cssprop --san-text-field-padding-inline = var(--san-space-3)
+    cssprop --san-text-field-placeholder-color = var(--san-text-subtle)
+    cssprop --san-text-field-radius = var(--san-radius-md)
   <san-toggle-button> (SanToggleButton)
     attr disabled: boolean
     attr intent: ToggleButtonIntent

@@ -86,6 +86,14 @@
       "types": "./dist/components/icon-button/register.d.ts",
       "default": "./dist/components/icon-button/register.js"
     },
+    "./text-field": {
+      "types": "./dist/components/text-field/index.d.ts",
+      "default": "./dist/components/text-field/index.js"
+    },
+    "./text-field/register": {
+      "types": "./dist/components/text-field/register.d.ts",
+      "default": "./dist/components/text-field/register.js"
+    },
     "./toggle-button": {
       "types": "./dist/components/toggle-button/index.d.ts",
       "default": "./dist/components/toggle-button/index.js"

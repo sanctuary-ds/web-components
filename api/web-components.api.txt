@@ -215,6 +215,7 @@
     cssprop --san-icon-button-radius = var(--san-radius-md)
     cssprop --san-icon-button-size = var(--san-size-control-md)
   <san-text-field> (SanTextField)
+    attr aria-label
     attr autocomplete: string
     attr autofocus: boolean
     attr clear-label: string
@@ -259,7 +260,7 @@
     part password-toggle
     part start
     cssprop --san-text-field-bg = var(--san-surface)
-    cssprop --san-text-field-border = var(--san-lead-strong)
+    cssprop --san-text-field-border = var(--san-border-strong)
     cssprop --san-text-field-border-focus = var(--san-accent)
     cssprop --san-text-field-border-hover = var(--san-text-muted)
     cssprop --san-text-field-fg = var(--san-text)

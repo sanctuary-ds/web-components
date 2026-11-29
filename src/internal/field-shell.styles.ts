@@ -10,10 +10,19 @@ import { css } from "lit";
  */
 export const fieldShellStyles = css`
   :host {
+    --_size-height: var(--san-size-control-md);
+    --_size-radius: var(--san-radius-md);
+    --_size-padding-inline: var(--san-space-3);
+    --_size-gap: var(--san-space-2);
+    --_size-font: var(--san-type-body-md);
+    --_size-tracking: var(--san-type-body-md-tracking);
+    --_size-label-font: var(--san-type-label-md);
+    --_size-label-tracking: var(--san-type-label-md-tracking);
+    --_size-icon-size: var(--san-size-icon-md);
     display: block;
     inline-size: 100%;
-    font: var(--_field-font, var(--san-type-body-md));
-    letter-spacing: var(--_field-tracking, var(--san-type-body-md-tracking));
+    font: var(--_field-font, var(--_size-font));
+    letter-spacing: var(--_field-tracking, var(--_size-tracking));
     color: var(--_field-fg, var(--san-text));
   }
 
@@ -28,15 +37,15 @@ export const fieldShellStyles = css`
     align-items: baseline;
     gap: var(--san-space-1);
     align-self: flex-start;
-    font: var(--_field-label-font, var(--san-type-label-md));
-    letter-spacing: var(--_field-label-tracking, var(--san-type-label-md-tracking));
+    font: var(--_field-label-font, var(--_size-label-font));
+    letter-spacing: var(--_field-label-tracking, var(--_size-label-tracking));
     color: var(--_field-label-color, var(--san-text));
     cursor: pointer;
     user-select: none;
   }
 
   .required-indicator {
-    color: var(--san-danger-ink);
+    color: var(--san-danger-text);
   }
 
   .sr-only {
@@ -55,13 +64,13 @@ export const fieldShellStyles = css`
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--_field-gap, var(--san-space-2));
+    gap: var(--_field-gap, var(--_size-gap));
     inline-size: 100%;
-    min-block-size: var(--_field-height, var(--san-size-control-md));
-    padding-inline: var(--_field-padding-inline, var(--san-space-3));
-    border-radius: var(--_field-radius, var(--san-radius-md));
-    border: var(--san-border-width-hairline) solid
-      var(--_field-border, var(--san-lead-strong));
+    min-block-size: var(--_field-height, var(--_size-height));
+    padding-inline: var(--_field-padding-inline, var(--_size-padding-inline));
+    border-radius: var(--_field-radius, var(--_size-radius));
+    border: var(--san-border-width-sm) solid
+      var(--_field-border, var(--san-border-strong));
     background: var(--_field-bg, var(--san-surface));
     color: var(--_field-fg, var(--san-text));
     transition:
@@ -72,7 +81,7 @@ export const fieldShellStyles = css`
 
   :host([variant="filled"]) .control {
     background: var(--_field-bg, var(--san-surface-sunken));
-    border-color: var(--_field-border, var(--san-lead-soft));
+    border-color: var(--_field-border, var(--san-border-subtle));
   }
 
   :host(:not(:disabled):not([disabled]):not([readonly])) .control:hover {
@@ -80,7 +89,7 @@ export const fieldShellStyles = css`
   }
 
   :host([variant="filled"]:not(:disabled):not([disabled]):not([readonly])) .control:hover {
-    border-color: var(--_field-border-hover, var(--san-lead-strong));
+    border-color: var(--_field-border-hover, var(--san-border-strong));
   }
 
   :host(:not(:disabled):not([disabled])) .control:focus-within {
@@ -101,7 +110,7 @@ export const fieldShellStyles = css`
 
   :host([readonly]:not(:disabled):not([disabled])) .control {
     background: var(--san-surface-sunken);
-    border-color: var(--san-lead-soft);
+    border-color: var(--san-border-subtle);
   }
 
   :host(:state(user-invalid)),
@@ -161,8 +170,8 @@ export const fieldShellStyles = css`
 
   .start ::slotted(*),
   .end ::slotted(*) {
-    inline-size: var(--_field-icon-size, var(--san-size-icon-md));
-    block-size: var(--_field-icon-size, var(--san-size-icon-md));
+    inline-size: var(--_field-icon-size, var(--_size-icon-size));
+    block-size: var(--_field-icon-size, var(--_size-icon-size));
     flex-shrink: 0;
   }
 
@@ -187,14 +196,14 @@ export const fieldShellStyles = css`
     gap: var(--san-space-1);
     font: var(--san-type-body-sm);
     letter-spacing: var(--san-type-body-sm-tracking);
-    color: var(--san-danger-ink);
+    color: var(--san-danger-text);
   }
 
   .error-icon {
     inline-size: var(--san-size-icon-sm);
     block-size: var(--san-size-icon-sm);
     flex-shrink: 0;
-    margin-block-start: 0.125rem;
+    margin-block-start: var(--san-space-0-5);
   }
 
   .hint {
@@ -221,39 +230,39 @@ export const fieldShellStyles = css`
 
   /* Size scale */
   :host([size="sm"]) {
-    --_field-height: var(--san-size-control-sm);
-    --_field-radius: var(--san-radius-sm);
-    --_field-padding-inline: var(--san-space-2-5);
-    --_field-gap: var(--san-space-1-5);
-    --_field-font: var(--san-type-body-sm);
-    --_field-tracking: var(--san-type-body-sm-tracking);
-    --_field-label-font: var(--san-type-label-sm);
-    --_field-label-tracking: var(--san-type-label-sm-tracking);
-    --_field-icon-size: var(--san-size-icon-sm);
+    --_size-height: var(--san-size-control-sm);
+    --_size-radius: var(--san-radius-sm);
+    --_size-padding-inline: var(--san-space-2-5);
+    --_size-gap: var(--san-space-1-5);
+    --_size-font: var(--san-type-body-sm);
+    --_size-tracking: var(--san-type-body-sm-tracking);
+    --_size-label-font: var(--san-type-label-sm);
+    --_size-label-tracking: var(--san-type-label-sm-tracking);
+    --_size-icon-size: var(--san-size-icon-sm);
   }
 
   :host([size="md"]) {
-    --_field-height: var(--san-size-control-md);
-    --_field-radius: var(--san-radius-md);
-    --_field-padding-inline: var(--san-space-3);
-    --_field-gap: var(--san-space-2);
-    --_field-font: var(--san-type-body-md);
-    --_field-tracking: var(--san-type-body-md-tracking);
-    --_field-label-font: var(--san-type-label-md);
-    --_field-label-tracking: var(--san-type-label-md-tracking);
-    --_field-icon-size: var(--san-size-icon-md);
+    --_size-height: var(--san-size-control-md);
+    --_size-radius: var(--san-radius-md);
+    --_size-padding-inline: var(--san-space-3);
+    --_size-gap: var(--san-space-2);
+    --_size-font: var(--san-type-body-md);
+    --_size-tracking: var(--san-type-body-md-tracking);
+    --_size-label-font: var(--san-type-label-md);
+    --_size-label-tracking: var(--san-type-label-md-tracking);
+    --_size-icon-size: var(--san-size-icon-md);
   }
 
   :host([size="lg"]) {
-    --_field-height: var(--san-size-control-lg);
-    --_field-radius: var(--san-radius-md);
-    --_field-padding-inline: var(--san-space-4);
-    --_field-gap: var(--san-space-2-5);
-    --_field-font: var(--san-type-body-lg);
-    --_field-tracking: var(--san-type-body-lg-tracking);
-    --_field-label-font: var(--san-type-label-md);
-    --_field-label-tracking: var(--san-type-label-md-tracking);
-    --_field-icon-size: var(--san-size-icon-lg);
+    --_size-height: var(--san-size-control-lg);
+    --_size-radius: var(--san-radius-md);
+    --_size-padding-inline: var(--san-space-4);
+    --_size-gap: var(--san-space-2-5);
+    --_size-font: var(--san-type-body-lg);
+    --_size-tracking: var(--san-type-body-lg-tracking);
+    --_size-label-font: var(--san-type-label-md);
+    --_size-label-tracking: var(--san-type-label-md-tracking);
+    --_size-icon-size: var(--san-size-icon-lg);
   }
 
   @media (prefers-reduced-motion: reduce) {

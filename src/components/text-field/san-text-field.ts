@@ -27,6 +27,8 @@ export type TextFieldSize = "sm" | "md" | "lg";
 /** Single-line text input types supported by `<san-text-field>`. */
 export type TextFieldType = "text" | "email" | "password" | "url" | "tel" | "search";
 
+type TextFieldSlotName = "label" | "start" | "end" | "hint" | "error";
+
 function hasAssignedContent(slot: HTMLSlotElement): boolean {
   return slot.assignedNodes({ flatten: true }).some((node) => {
     if (node.nodeType === Node.ELEMENT_NODE) {
@@ -95,7 +97,7 @@ function renderEyeIcon(visible: boolean) {
  * @fires change - Composed `Event` dispatched when the user commits a value change or clears the field.
  *
  * @cssprop [--san-text-field-bg=var(--san-surface)] - Control background color (`--san-surface-sunken` for `filled`).
- * @cssprop [--san-text-field-border=var(--san-lead-strong)] - Resting border color (`--san-lead-soft` for `filled`).
+ * @cssprop [--san-text-field-border=var(--san-border-strong)] - Resting border color (`--san-border-subtle` for `filled`).
  * @cssprop [--san-text-field-border-hover=var(--san-text-muted)] - Hover border color.
  * @cssprop [--san-text-field-border-focus=var(--san-accent)] - Focused border and cast accent color.
  * @cssprop [--san-text-field-fg=var(--san-text)] - Input text color.
@@ -110,6 +112,11 @@ function renderEyeIcon(visible: boolean) {
  * @cssprop [--san-text-field-icon-size=var(--san-size-icon-md)] - Inline and block size of slotted `start`/`end` icons.
  */
 export class SanTextField extends FormControlElement {
+  static override get observedAttributes(): string[] {
+    // biome-ignore lint/complexity/noThisInStatic: Lit's observedAttributes getter relies on dynamic `this` via `super` to finalize the subclass.
+    return [...super.observedAttributes, "aria-label"];
+  }
+
   static override styles: CSSResultGroup = [
     resetStyles,
     focusStyles,
@@ -208,11 +215,13 @@ export class SanTextField extends FormControlElement {
   #defaultValue = "";
   #hasCapturedDefault = false;
   #passwordVisible = false;
-  #hasLabelSlot = false;
-  #hasStartSlot = false;
-  #hasEndSlot = false;
-  #hasHintSlot = false;
-  #hasErrorSlot = false;
+  #slotPresence: Record<TextFieldSlotName, boolean> = {
+    label: false,
+    start: false,
+    end: false,
+    hint: false,
+    error: false,
+  };
 
   constructor() {
     super();
@@ -252,6 +261,20 @@ export class SanTextField extends FormControlElement {
     if (!this.#hasCapturedDefault) {
       this.#defaultValue = this.getAttribute("value") ?? this.value;
       this.#hasCapturedDefault = true;
+    }
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldVal: string | null,
+    newVal: string | null,
+  ): void {
+    super.attributeChangedCallback(name, oldVal, newVal);
+    if (name === "value") {
+      this.#defaultValue = newVal ?? "";
+      this.#hasCapturedDefault = true;
+    } else if (name === "aria-label") {
+      this.requestUpdate();
     }
   }
 
@@ -305,11 +328,9 @@ export class SanTextField extends FormControlElement {
 
     if (!this.hasUpdated) {
       const children = Array.from(this.children);
-      this.#hasLabelSlot = children.some((child) => child.getAttribute("slot") === "label");
-      this.#hasStartSlot = children.some((child) => child.getAttribute("slot") === "start");
-      this.#hasEndSlot = children.some((child) => child.getAttribute("slot") === "end");
-      this.#hasHintSlot = children.some((child) => child.getAttribute("slot") === "hint");
-      this.#hasErrorSlot = children.some((child) => child.getAttribute("slot") === "error");
+      for (const name of Object.keys(this.#slotPresence) as TextFieldSlotName[]) {
+        this.#slotPresence[name] = children.some((child) => child.getAttribute("slot") === name);
+      }
     }
 
     if (changedProperties.has("type") && this.type !== "password") {
@@ -324,7 +345,7 @@ export class SanTextField extends FormControlElement {
   }
 
   get #hasExplicitError(): boolean {
-    return this.error.trim().length > 0 || this.#hasErrorSlot;
+    return this.error.trim().length > 0 || this.#slotPresence.error;
   }
 
   get #hasVisibleError(): boolean {
@@ -382,50 +403,23 @@ export class SanTextField extends FormControlElement {
     this.requestUpdate();
   };
 
-  readonly #handleLabelSlotChange = (event: Event): void => {
-    const next = hasAssignedContent(event.currentTarget as HTMLSlotElement);
-    if (next !== this.#hasLabelSlot) {
-      this.#hasLabelSlot = next;
-      this.requestUpdate();
-    }
-  };
-
-  readonly #handleStartSlotChange = (event: Event): void => {
-    const next = hasAssignedContent(event.currentTarget as HTMLSlotElement);
-    if (next !== this.#hasStartSlot) {
-      this.#hasStartSlot = next;
-      this.requestUpdate();
-    }
-  };
-
-  readonly #handleEndSlotChange = (event: Event): void => {
-    const next = hasAssignedContent(event.currentTarget as HTMLSlotElement);
-    if (next !== this.#hasEndSlot) {
-      this.#hasEndSlot = next;
-      this.requestUpdate();
-    }
-  };
-
-  readonly #handleHintSlotChange = (event: Event): void => {
-    const next = hasAssignedContent(event.currentTarget as HTMLSlotElement);
-    if (next !== this.#hasHintSlot) {
-      this.#hasHintSlot = next;
-      this.requestUpdate();
-    }
-  };
-
-  readonly #handleErrorSlotChange = (event: Event): void => {
-    const next = hasAssignedContent(event.currentTarget as HTMLSlotElement);
-    if (next !== this.#hasErrorSlot) {
-      this.#hasErrorSlot = next;
-      this.#syncExplicitErrorState();
+  readonly #handleSlotChange = (event: Event): void => {
+    const slot = event.currentTarget as HTMLSlotElement;
+    const name = slot.name as TextFieldSlotName;
+    const next = hasAssignedContent(slot);
+    if (next !== this.#slotPresence[name]) {
+      this.#slotPresence[name] = next;
+      // Error slot changes affect host :state(error) immediately without waiting for render.
+      if (name === "error") {
+        this.#syncExplicitErrorState();
+      }
       this.requestUpdate();
     }
   };
 
   protected override render() {
-    const hasLabel = this.#hasLabelSlot || this.label.trim().length > 0;
-    const hasHint = this.#hasHintSlot || this.hint.trim().length > 0;
+    const hasLabel = this.#slotPresence.label || this.label.trim().length > 0;
+    const hasHint = this.#slotPresence.hint || this.hint.trim().length > 0;
     const hasVisibleError = this.#hasVisibleError;
     const errorMessage = this.error.trim() || (this.showError ? this.validationMessage : "");
 
@@ -444,7 +438,7 @@ export class SanTextField extends FormControlElement {
     const showPasswordToggle = this.passwordToggle && this.type === "password";
     const showFooter = hasVisibleError || hasHint || this.showCounter;
     const counterText =
-      this.maxLength !== undefined
+      this.maxLength != null && this.maxLength >= 0
         ? `${this.value.length} / ${this.maxLength}`
         : `${this.value.length}`;
 
@@ -456,13 +450,13 @@ export class SanTextField extends FormControlElement {
           for="input"
           ?hidden=${!hasLabel}
         >
-          <slot name="label" @slotchange=${this.#handleLabelSlotChange}></slot>${this.#hasLabelSlot ? nothing : this.label}
+          <slot name="label" @slotchange=${this.#handleSlotChange}></slot>${this.#slotPresence.label ? nothing : this.label}
           ${this.required && hasLabel ? html`<span class="required-indicator" aria-hidden="true">*</span>` : nothing}
         </label>
 
         <div class="control" part="control">
-          <span class="start" part="start" ?hidden=${!this.#hasStartSlot}>
-            <slot name="start" @slotchange=${this.#handleStartSlotChange}></slot>
+          <span class="start" part="start" ?hidden=${!this.#slotPresence.start}>
+            <slot name="start" @slotchange=${this.#handleSlotChange}></slot>
           </span>
 
           <input
@@ -525,8 +519,8 @@ export class SanTextField extends FormControlElement {
               : nothing
           }
 
-          <span class="end" part="end" ?hidden=${!this.#hasEndSlot}>
-            <slot name="end" @slotchange=${this.#handleEndSlotChange}></slot>
+          <span class="end" part="end" ?hidden=${!this.#slotPresence.end}>
+            <slot name="end" @slotchange=${this.#handleSlotChange}></slot>
           </span>
         </div>
 
@@ -534,10 +528,10 @@ export class SanTextField extends FormControlElement {
           <div class="messages">
             <div id="error" class="error" part="error" ?hidden=${!hasVisibleError}>
               ${renderAlertIcon()}
-              <span class="error-text"><slot name="error" @slotchange=${this.#handleErrorSlotChange}></slot>${this.#hasErrorSlot ? nothing : errorMessage}</span>
+              <span class="error-text"><slot name="error" @slotchange=${this.#handleSlotChange}></slot>${this.#slotPresence.error ? nothing : errorMessage}</span>
             </div>
             <div id="hint" class="hint" part="hint" ?hidden=${!hasHint}>
-              <slot name="hint" @slotchange=${this.#handleHintSlotChange}></slot>${this.#hasHintSlot ? nothing : this.hint}
+              <slot name="hint" @slotchange=${this.#handleSlotChange}></slot>${this.#slotPresence.hint ? nothing : this.hint}
             </div>
           </div>
 

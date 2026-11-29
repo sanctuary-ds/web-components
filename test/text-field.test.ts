@@ -470,4 +470,69 @@ describe("<san-text-field>", () => {
       container.remove();
     }
   });
+
+  it("renders bare character length when maxlength attribute is removed while show-counter is set", async () => {
+    const container = mount(`
+      <san-text-field label="Bio" maxlength="20" show-counter value="Hello"></san-text-field>
+    `);
+    const field = mustQuery<SanTextField>(container, "san-text-field");
+    await field.updateComplete;
+
+    const counter = mustShadowQuery<HTMLElement>(field, "[part='counter']");
+    expect(counter.textContent?.trim()).toBe("5 / 20");
+
+    field.removeAttribute("maxlength");
+    await field.updateComplete;
+
+    expect(counter.textContent?.trim()).toBe("5");
+    expect(counter.textContent?.trim()).not.toContain("null");
+  });
+
+  it("updates defaultValue when the value attribute changes after mount without mutating it on .value writes", async () => {
+    const container = mount(`
+      <form id="f">
+        <san-text-field name="title" label="Title" value="Initial"></san-text-field>
+      </form>
+    `);
+    const form = mustQuery<HTMLFormElement>(container, "#f");
+    const field = mustQuery<SanTextField>(container, "san-text-field");
+    await field.updateComplete;
+
+    expect(field.defaultValue).toBe("Initial");
+
+    field.setAttribute("value", "Updated");
+    await field.updateComplete;
+    expect(field.defaultValue).toBe("Updated");
+
+    await userEvent.click(getInput(field));
+    await userEvent.keyboard(" typed");
+    await field.updateComplete;
+    expect(field.value).toBe("Updated typed");
+    expect(field.defaultValue).toBe("Updated");
+
+    field.value = "Programmatic";
+    await field.updateComplete;
+    expect(field.defaultValue).toBe("Updated");
+
+    form.reset();
+    await field.updateComplete;
+    expect(field.value).toBe("Updated");
+    expect(getInput(field).value).toBe("Updated");
+  });
+
+  it("reactively updates inner input aria-label when host aria-label changes after initial render", async () => {
+    const container = mount('<san-text-field aria-label="Initial filter"></san-text-field>');
+    const field = mustQuery<SanTextField>(container, "san-text-field");
+    await field.updateComplete;
+
+    expect(getInput(field).getAttribute("aria-label")).toBe("Initial filter");
+
+    field.setAttribute("aria-label", "Updated filter");
+    await field.updateComplete;
+    expect(getInput(field).getAttribute("aria-label")).toBe("Updated filter");
+
+    field.removeAttribute("aria-label");
+    await field.updateComplete;
+    expect(getInput(field).hasAttribute("aria-label")).toBe(false);
+  });
 });

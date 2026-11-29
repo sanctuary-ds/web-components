@@ -3,47 +3,26 @@ import { css } from "lit";
 export const textFieldStyles = css`
   :host {
     --_field-bg: var(--san-text-field-bg, var(--san-surface));
-    --_field-border: var(--san-text-field-border, var(--san-lead-strong));
+    --_field-border: var(--san-text-field-border, var(--san-border-strong));
     --_field-border-hover: var(--san-text-field-border-hover, var(--san-text-muted));
     --_field-border-focus: var(--san-text-field-border-focus, var(--san-accent));
     --_field-fg: var(--san-text-field-fg, var(--san-text));
     --_field-label-color: var(--san-text-field-label-color, var(--san-text));
+    --_field-height: var(--san-text-field-height, var(--_size-height));
+    --_field-radius: var(--san-text-field-radius, var(--_size-radius));
+    --_field-padding-inline: var(--san-text-field-padding-inline, var(--_size-padding-inline));
+    --_field-gap: var(--san-text-field-gap, var(--_size-gap));
+    --_field-font: var(--san-text-field-font, var(--_size-font));
+    --_field-tracking: var(--_size-tracking);
+    --_field-label-font: var(--san-text-field-label-font, var(--_size-label-font));
+    --_field-label-tracking: var(--_size-label-tracking);
+    --_field-icon-size: var(--san-text-field-icon-size, var(--_size-icon-size));
   }
 
   :host([variant="filled"]) {
     --_field-bg: var(--san-text-field-bg, var(--san-surface-sunken));
-    --_field-border: var(--san-text-field-border, var(--san-lead-soft));
-    --_field-border-hover: var(--san-text-field-border-hover, var(--san-lead-strong));
-  }
-
-  :host([size="sm"]) {
-    --_field-height: var(--san-text-field-height, var(--san-size-control-sm));
-    --_field-radius: var(--san-text-field-radius, var(--san-radius-sm));
-    --_field-padding-inline: var(--san-text-field-padding-inline, var(--san-space-2-5));
-    --_field-gap: var(--san-text-field-gap, var(--san-space-1-5));
-    --_field-font: var(--san-text-field-font, var(--san-type-body-sm));
-    --_field-label-font: var(--san-text-field-label-font, var(--san-type-label-sm));
-    --_field-icon-size: var(--san-text-field-icon-size, var(--san-size-icon-sm));
-  }
-
-  :host([size="md"]) {
-    --_field-height: var(--san-text-field-height, var(--san-size-control-md));
-    --_field-radius: var(--san-text-field-radius, var(--san-radius-md));
-    --_field-padding-inline: var(--san-text-field-padding-inline, var(--san-space-3));
-    --_field-gap: var(--san-text-field-gap, var(--san-space-2));
-    --_field-font: var(--san-text-field-font, var(--san-type-body-md));
-    --_field-label-font: var(--san-text-field-label-font, var(--san-type-label-md));
-    --_field-icon-size: var(--san-text-field-icon-size, var(--san-size-icon-md));
-  }
-
-  :host([size="lg"]) {
-    --_field-height: var(--san-text-field-height, var(--san-size-control-lg));
-    --_field-radius: var(--san-text-field-radius, var(--san-radius-md));
-    --_field-padding-inline: var(--san-text-field-padding-inline, var(--san-space-4));
-    --_field-gap: var(--san-text-field-gap, var(--san-space-2-5));
-    --_field-font: var(--san-text-field-font, var(--san-type-body-lg));
-    --_field-label-font: var(--san-text-field-label-font, var(--san-type-label-md));
-    --_field-icon-size: var(--san-text-field-icon-size, var(--san-size-icon-lg));
+    --_field-border: var(--san-text-field-border, var(--san-border-subtle));
+    --_field-border-hover: var(--san-text-field-border-hover, var(--san-border-strong));
   }
 
   .native-control {
@@ -100,8 +79,8 @@ export const textFieldStyles = css`
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    inline-size: 1.5rem;
-    block-size: 1.5rem;
+    inline-size: var(--san-size-control-xs);
+    block-size: var(--san-size-control-xs);
     padding: 0;
     border: 0;
     border-radius: var(--san-radius-sm);
@@ -128,6 +107,7 @@ export const textFieldStyles = css`
   }
 
   .action-button svg {
+    /* Embedded action-button SVGs stay at --san-size-icon-sm (1rem) to fit cleanly in sm fields. */
     inline-size: var(--san-size-icon-sm);
     block-size: var(--san-size-icon-sm);
     pointer-events: none;

@@ -2,7 +2,7 @@ import { css } from "lit";
 
 /**
  * Visual, geometry, and token styles for `<san-badge>`
- * bound exclusively to `@sanctuary-ds/tokens@0.4.0`.
+ * bound exclusively to `@sanctuary-ds/tokens@0.5.0`.
  */
 export const badgeStyles = css`
   :host {
@@ -11,11 +11,11 @@ export const badgeStyles = css`
 
     /* Default intent: neutral */
     --_intent-color: var(--san-text-muted);
-    --_intent-ink: var(--san-text);
-    --_intent-pane: var(--san-surface-raised-2);
-    --_intent-on-pane: var(--san-text);
-    --_soft-border: var(--san-lead);
-    --_outlined-border: var(--san-lead-strong);
+    --_intent-text: var(--san-text);
+    --_intent-container: var(--san-surface-raised-2);
+    --_intent-on-container: var(--san-text);
+    --_soft-border: var(--san-border);
+    --_outlined-border: var(--san-border-strong);
 
     --_glaze-bg: var(--san-surface-inverse);
     --_glaze-fg: var(--san-text-inverse);
@@ -35,8 +35,8 @@ export const badgeStyles = css`
     --_dot-size: 0.5rem;
 
     /* Default variant: soft */
-    --_bg: var(--_intent-pane);
-    --_fg: var(--_intent-on-pane);
+    --_bg: var(--_intent-container);
+    --_fg: var(--_intent-on-container);
     --_border: var(--_soft-border);
     --_bg-image: none;
     --_backdrop-filter: none;
@@ -51,9 +51,9 @@ export const badgeStyles = css`
   /* Intent mappings */
   :host([intent="accent"]) {
     --_intent-color: var(--san-accent);
-    --_intent-ink: var(--san-accent-ink);
-    --_intent-pane: var(--san-accent-pane);
-    --_intent-on-pane: var(--san-accent-on-pane);
+    --_intent-text: var(--san-accent-text);
+    --_intent-container: var(--san-accent-container);
+    --_intent-on-container: var(--san-accent-on-container);
     --_soft-border: color-mix(in oklab, var(--_intent-color) 24%, transparent);
     --_outlined-border: color-mix(in oklab, var(--_intent-color) 55%, transparent);
 
@@ -67,9 +67,9 @@ export const badgeStyles = css`
 
   :host([intent="danger"]) {
     --_intent-color: var(--san-danger);
-    --_intent-ink: var(--san-danger-ink);
-    --_intent-pane: var(--san-danger-pane);
-    --_intent-on-pane: var(--san-danger-on-pane);
+    --_intent-text: var(--san-danger-text);
+    --_intent-container: var(--san-danger-container);
+    --_intent-on-container: var(--san-danger-on-container);
     --_soft-border: color-mix(in oklab, var(--_intent-color) 24%, transparent);
     --_outlined-border: color-mix(in oklab, var(--_intent-color) 55%, transparent);
 
@@ -83,9 +83,9 @@ export const badgeStyles = css`
 
   :host([intent="warning"]) {
     --_intent-color: var(--san-warning);
-    --_intent-ink: var(--san-warning-ink);
-    --_intent-pane: var(--san-warning-pane);
-    --_intent-on-pane: var(--san-warning-on-pane);
+    --_intent-text: var(--san-warning-text);
+    --_intent-container: var(--san-warning-container);
+    --_intent-on-container: var(--san-warning-on-container);
     --_soft-border: color-mix(in oklab, var(--_intent-color) 24%, transparent);
     --_outlined-border: color-mix(in oklab, var(--_intent-color) 55%, transparent);
 
@@ -99,9 +99,9 @@ export const badgeStyles = css`
 
   :host([intent="success"]) {
     --_intent-color: var(--san-success);
-    --_intent-ink: var(--san-success-ink);
-    --_intent-pane: var(--san-success-pane);
-    --_intent-on-pane: var(--san-success-on-pane);
+    --_intent-text: var(--san-success-text);
+    --_intent-container: var(--san-success-container);
+    --_intent-on-container: var(--san-success-on-container);
     --_soft-border: color-mix(in oklab, var(--_intent-color) 24%, transparent);
     --_outlined-border: color-mix(in oklab, var(--_intent-color) 55%, transparent);
 
@@ -115,9 +115,9 @@ export const badgeStyles = css`
 
   :host([intent="info"]) {
     --_intent-color: var(--san-info);
-    --_intent-ink: var(--san-info-ink);
-    --_intent-pane: var(--san-info-pane);
-    --_intent-on-pane: var(--san-info-on-pane);
+    --_intent-text: var(--san-info-text);
+    --_intent-container: var(--san-info-container);
+    --_intent-on-container: var(--san-info-on-container);
     --_soft-border: color-mix(in oklab, var(--_intent-color) 24%, transparent);
     --_outlined-border: color-mix(in oklab, var(--_intent-color) 55%, transparent);
 
@@ -141,7 +141,7 @@ export const badgeStyles = css`
 
   :host([variant="outlined"]) {
     --_bg: transparent;
-    --_fg: var(--_intent-ink);
+    --_fg: var(--_intent-text);
     --_border: var(--_outlined-border);
     --_bg-image: none;
     --_backdrop-filter: none;
@@ -185,7 +185,7 @@ export const badgeStyles = css`
     padding-block: 0;
     padding-inline: var(--san-badge-padding-inline, var(--_padding-inline));
     gap: var(--san-badge-gap, var(--_gap));
-    border: var(--san-border-width-hairline) solid var(--san-badge-border, var(--_border));
+    border: var(--san-border-width-sm) solid var(--san-badge-border, var(--_border));
     border-radius: var(--san-badge-radius, var(--_radius));
     background-color: var(--san-badge-bg, var(--_bg));
     background-image: var(--_bg-image);

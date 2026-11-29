@@ -3,7 +3,7 @@ import { css } from "lit";
 /**
  * Layout, attached seam collapsing, logical outer corner rounding, and z-index
  * layering styles for `<san-toggle-button-group>` bound exclusively to
- * `@sanctuary-ds/tokens@0.4.0`.
+ * `@sanctuary-ds/tokens@0.5.0`.
  */
 export const toggleButtonGroupStyles = css`
   :host {
@@ -78,7 +78,7 @@ export const toggleButtonGroupStyles = css`
 
   :host(:not([separated]):not([orientation="vertical"]))
     ::slotted(san-toggle-button:not(:first-of-type)) {
-    margin-inline-start: calc(-1 * var(--san-border-width-hairline));
+    margin-inline-start: calc(-1 * var(--san-border-width-sm));
   }
 
   /* Vertical attached outer corners and collapsed block seams */
@@ -94,6 +94,6 @@ export const toggleButtonGroupStyles = css`
 
   :host(:not([separated])[orientation="vertical"])
     ::slotted(san-toggle-button:not(:first-of-type)) {
-    margin-block-start: calc(-1 * var(--san-border-width-hairline));
+    margin-block-start: calc(-1 * var(--san-border-width-sm));
   }
 `;

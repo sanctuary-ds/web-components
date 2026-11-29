@@ -54,6 +54,19 @@ describe("<san-chip>", () => {
     expect(customElements.get("san-chip")).toBe(SanChip);
   });
 
+  it("preserves sm chip height (24px) and slotted icon size (12px) via 0.5.0 compact tokens", async () => {
+    const startSvg = SAMPLE_ICON.replace("<svg ", '<svg slot="start" ');
+    const el = renderChip(`<san-chip size="sm">${startSvg}Compact</san-chip>`);
+    await el.updateComplete;
+
+    const base = getPart(el, "base");
+    const startIcon = el.querySelector<SVGSVGElement>("svg[slot='start']");
+    expect(startIcon).not.toBeNull();
+    expect(Math.round(base.getBoundingClientRect().height)).toBe(24);
+    expect(Math.round((startIcon as SVGSVGElement).getBoundingClientRect().width)).toBe(12);
+    expect(Math.round((startIcon as SVGSVGElement).getBoundingClientRect().height)).toBe(12);
+  });
+
   it("defaults to outlined, neutral, md and renders non-interactive content when static", async () => {
     const el = renderChip(`<san-chip value="design">Design</san-chip>`);
     await el.updateComplete;

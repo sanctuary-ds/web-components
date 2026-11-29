@@ -19,7 +19,7 @@ class TestTextProbe extends FormControlElement {
       }
 
       input {
-        border: 1px solid var(--san-lead);
+        border: 1px solid var(--san-border);
         color: var(--san-text);
         background: var(--san-surface);
         padding: var(--san-space-1) var(--san-space-2);

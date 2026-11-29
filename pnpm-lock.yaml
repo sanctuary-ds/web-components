@@ -177,8 +177,8 @@ importers:
         specifier: ^0.11.0
         version: 0.11.0
       '@sanctuary-ds/tokens':
-        specifier: 0.4.0
-        version: 0.4.0
+        specifier: 0.5.0
+        version: 0.5.0
       '@storybook/addon-a11y':
         specifier: ^10.6.8
         version: 10.6.8(storybook@10.6.8(react@19.3.1))
@@ -1069,8 +1069,8 @@ packages:
   '@rolldown/pluginutils@1.1.1':
     resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
 
-  '@sanctuary-ds/tokens@0.4.0':
-    resolution: {integrity: sha512-FDba+s9mYjmL+VBYS6B2qlS1Lebe8JRniC9pgE3d0DbuqVQfbHkRcw18ylWrKSmmm/Mf5JQKwFWI2+qaZUE2Xw==}
+  '@sanctuary-ds/tokens@0.5.0':
+    resolution: {integrity: sha512-1rDXFFNm6KYqkBiMu/K9YhMy771lLQSsmV27xr9aFnd5JKSRJqytVm8KXmTXTy6tOTUKEFewNVsir9Or1S7fQQ==}
 
   '@storybook/addon-a11y@10.6.8':
     resolution: {integrity: sha512-+tzs6nyvy4A4/tCFcXZoYrt7d5K8nQN8p7H1nP1GFicTHY4mlQpebP2PZUBcitupXUpyvHfYvw8fJUhrQKJC4Q==}
@@ -2937,7 +2937,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.1': {}
 
-  '@sanctuary-ds/tokens@0.4.0': {}
+  '@sanctuary-ds/tokens@0.5.0': {}
 
   '@storybook/addon-a11y@10.6.8(storybook@10.6.8(react@19.3.1))':
     dependencies:

@@ -24,8 +24,8 @@ Cross-repository contracts live in [`tokens/docs/ecosystem.md`](https://github.c
 
 ## Contract with `@sanctuary-ds/tokens`
 
-- `devDependencies` pins an exact `@sanctuary-ds/tokens` version (`0.4.0`), updated in a dedicated commit.
-- `peerDependencies` declares the compatible `@sanctuary-ds/tokens` range (`>=0.4.0 <1.0.0`) so applications load `sanctuary.css` once at the document root.
+- `devDependencies` pins an exact `@sanctuary-ds/tokens` version (`0.5.0`), updated in a dedicated commit.
+- `peerDependencies` declares the compatible `@sanctuary-ds/tokens` range (`>=0.5.0 <1.0.0`) so applications load `sanctuary.css` once at the document root.
 - Missing tokens are proposed and added in `sanctuary-ds/tokens`, never patched locally.
 
 ## Phases
@@ -33,7 +33,7 @@ Cross-repository contracts live in [`tokens/docs/ecosystem.md`](https://github.c
 ### Phase 0: Foundation (internal)
 
 - [x] Single-package architecture with strict TypeScript (TC39 standard decorators), Lit 3, Node 26 Active LTS, and `pnpm`.
-- [x] Base primitives (`SanctuaryElement`, idempotent `defineElement`, shared `resetStyles` and `focusStyles`) validated against `@sanctuary-ds/tokens@0.4.0`.
+- [x] Base primitives (`SanctuaryElement`, idempotent `defineElement`, shared `resetStyles` and `focusStyles`) validated against `@sanctuary-ds/tokens@0.5.0`.
 - [x] Quality gates: Biome, minimal ESLint (`lit`/`wc`), Vitest Browser Mode (Playwright Chromium) + `axe-core`, CEM analyzer, committed API report (`api/web-components.api.txt`), and Storybook workbench.
 - [x] CI, plain-sentence PR title check, and `release-please` + npm OIDC Trusted Publishing workflows aligned with `sanctuary-ds/tokens`.
 

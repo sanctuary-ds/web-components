@@ -62,7 +62,7 @@ function getLightDomSlotNodes(host: HTMLElement): {
  * @slot - Main body content region.
  * @slot media - Full-bleed media region (`<img>`, `<picture>`, `<video>`, `<svg>`); sets `:state(has-media)`.
  * @slot header - Header region for titles, eyebrows, and header actions.
- * @slot footer - Footer region for actions and metadata, separated by a `--san-lead-soft` divider when header or body content is present.
+ * @slot footer - Footer region for actions and metadata, separated by a `--san-border-subtle` divider when header or body content is present.
  *
  * @csspart base - Root `<article>` container.
  * @csspart media - Full-bleed container wrapping the `media` slot.

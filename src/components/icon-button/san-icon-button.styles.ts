@@ -2,7 +2,7 @@ import { css } from "lit";
 
 /**
  * Layout and square geometry styles for `<san-icon-button>`
- * bound exclusively to `@sanctuary-ds/tokens@0.4.0`.
+ * bound exclusively to `@sanctuary-ds/tokens@0.5.0`.
  */
 export const iconButtonStyles = css`
   :host {

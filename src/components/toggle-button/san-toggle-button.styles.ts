@@ -2,7 +2,7 @@ import { css } from "lit";
 
 /**
  * Layout, geometry, and pressed-state styles for `<san-toggle-button>`
- * bound exclusively to `@sanctuary-ds/tokens@0.4.0`.
+ * bound exclusively to `@sanctuary-ds/tokens@0.5.0`.
  */
 export const toggleButtonStyles = css`
   :host {
@@ -10,7 +10,7 @@ export const toggleButtonStyles = css`
     --_bg: transparent;
     --_bg-hover: transparent;
     --_fg: var(--_non-filled-fg);
-    --_border: var(--san-lead-strong);
+    --_border: var(--san-border-strong);
     --_border-hover: var(--_intent-color);
     --_bg-image: none;
     --_backdrop-filter: none;
@@ -154,7 +154,7 @@ export const toggleButtonStyles = css`
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
-      border: var(--san-border-width-came) solid Highlight;
+      border: var(--san-border-width-md) solid Highlight;
     }
   }
 `;

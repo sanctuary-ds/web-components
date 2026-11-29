@@ -119,20 +119,20 @@ function stainedGlassLancetSvg(label?: string) {
       <rect width="360" height="200" fill="var(--san-surface-sunken)" />
       <path
         d="M36 200V92C36 52 72 22 108 16C144 22 180 52 180 92V200Z"
-        fill="var(--san-accent-pane)"
-        stroke="var(--san-lead)"
+        fill="var(--san-accent-container)"
+        stroke="var(--san-border)"
         stroke-width="3"
       />
       <path
         d="M180 200V92C180 52 216 22 252 16C288 22 324 52 324 92V200Z"
-        fill="var(--san-info-pane)"
-        stroke="var(--san-lead)"
+        fill="var(--san-info-container)"
+        stroke="var(--san-border)"
         stroke-width="3"
       />
       <path
         d="M108 16C144 22 180 52 180 92C180 52 216 22 252 16C228 42 206 72 180 110C154 72 132 42 108 16Z"
-        fill="var(--san-warning-pane)"
-        stroke="var(--san-lead)"
+        fill="var(--san-warning-container)"
+        stroke="var(--san-border)"
         stroke-width="3"
       />
       <circle
@@ -141,13 +141,13 @@ function stainedGlassLancetSvg(label?: string) {
         r="24"
         fill="var(--san-accent)"
         fill-opacity="0.28"
-        stroke="var(--san-lead)"
+        stroke="var(--san-border)"
         stroke-width="3"
       />
-      <line x1="108" y1="16" x2="108" y2="200" stroke="var(--san-lead)" stroke-width="2.5" />
-      <line x1="252" y1="16" x2="252" y2="200" stroke="var(--san-lead)" stroke-width="2.5" />
-      <line x1="36" y1="120" x2="324" y2="120" stroke="var(--san-lead)" stroke-width="2.5" />
-      <line x1="36" y1="162" x2="324" y2="162" stroke="var(--san-lead)" stroke-width="2.5" />
+      <line x1="108" y1="16" x2="108" y2="200" stroke="var(--san-border)" stroke-width="2.5" />
+      <line x1="252" y1="16" x2="252" y2="200" stroke="var(--san-border)" stroke-width="2.5" />
+      <line x1="36" y1="120" x2="324" y2="120" stroke="var(--san-border)" stroke-width="2.5" />
+      <line x1="36" y1="162" x2="324" y2="162" stroke="var(--san-border)" stroke-width="2.5" />
     </svg>
   `;
 }
@@ -171,37 +171,37 @@ function stainedGlassRoseSvg(label?: string) {
         height="160"
         rx="12"
         fill="var(--san-surface-raised-1)"
-        stroke="var(--san-lead-soft)"
+        stroke="var(--san-border-subtle)"
         stroke-width="2"
       />
       <circle
         cx="180"
         cy="100"
         r="66"
-        fill="var(--san-accent-pane)"
-        stroke="var(--san-lead)"
+        fill="var(--san-accent-container)"
+        stroke="var(--san-border)"
         stroke-width="3"
       />
       <circle
         cx="180"
         cy="100"
         r="40"
-        fill="var(--san-info-pane)"
-        stroke="var(--san-lead)"
+        fill="var(--san-info-container)"
+        stroke="var(--san-border)"
         stroke-width="2.5"
       />
       <circle
         cx="180"
         cy="100"
         r="16"
-        fill="var(--san-success-pane)"
-        stroke="var(--san-lead)"
+        fill="var(--san-success-container)"
+        stroke="var(--san-border)"
         stroke-width="2.5"
       />
-      <line x1="114" y1="100" x2="246" y2="100" stroke="var(--san-lead)" stroke-width="2" />
-      <line x1="180" y1="34" x2="180" y2="166" stroke="var(--san-lead)" stroke-width="2" />
-      <line x1="133" y1="53" x2="227" y2="147" stroke="var(--san-lead)" stroke-width="2" />
-      <line x1="227" y1="53" x2="133" y2="147" stroke="var(--san-lead)" stroke-width="2" />
+      <line x1="114" y1="100" x2="246" y2="100" stroke="var(--san-border)" stroke-width="2" />
+      <line x1="180" y1="34" x2="180" y2="166" stroke="var(--san-border)" stroke-width="2" />
+      <line x1="133" y1="53" x2="227" y2="147" stroke="var(--san-border)" stroke-width="2" />
+      <line x1="227" y1="53" x2="133" y2="147" stroke="var(--san-border)" stroke-width="2" />
     </svg>
   `;
 }
@@ -220,24 +220,24 @@ function stainedGlassClerestorySvg(label?: string) {
       <rect width="360" height="200" fill="var(--san-surface-sunken)" />
       <path
         d="M30 200V68C30 42 54 24 80 24C106 24 130 42 130 68V200Z"
-        fill="var(--san-info-pane)"
-        stroke="var(--san-lead)"
+        fill="var(--san-info-container)"
+        stroke="var(--san-border)"
         stroke-width="3"
       />
       <path
         d="M130 200V68C130 42 154 24 180 24C206 24 230 42 230 68V200Z"
-        fill="var(--san-accent-pane)"
-        stroke="var(--san-lead)"
+        fill="var(--san-accent-container)"
+        stroke="var(--san-border)"
         stroke-width="3"
       />
       <path
         d="M230 200V68C230 42 254 24 280 24C306 24 330 42 330 68V200Z"
-        fill="var(--san-success-pane)"
-        stroke="var(--san-lead)"
+        fill="var(--san-success-container)"
+        stroke="var(--san-border)"
         stroke-width="3"
       />
-      <line x1="30" y1="108" x2="330" y2="108" stroke="var(--san-lead)" stroke-width="2.5" />
-      <line x1="30" y1="154" x2="330" y2="154" stroke="var(--san-lead)" stroke-width="2.5" />
+      <line x1="30" y1="108" x2="330" y2="108" stroke="var(--san-border)" stroke-width="2.5" />
+      <line x1="30" y1="154" x2="330" y2="154" stroke="var(--san-border)" stroke-width="2.5" />
     </svg>
   `;
 }
@@ -296,7 +296,7 @@ export const Variants: StoryObj = {
         </div>
         <p style=${BODY_STYLE}>
           Default architectural container pairing <code>--san-surface-raised-1</code> with a crisp
-          <code>--san-lead</code> hairline border.
+          <code>--san-border</code> hairline border.
         </p>
         <div slot="footer" style=${FOOTER_ROW_STYLE}>
           <span style=${META_STYLE}>--san-elevation-0</span>
@@ -573,7 +573,7 @@ export const WithSanctuaryComponents: StoryObj = {
             focusable and operable inside the semantic <code>&lt;article&gt;</code> landmark.
           </p>
           <div style="display: flex; flex-wrap: wrap; gap: var(--san-space-2);">
-            <san-chip selectable selected size="sm" intent="accent">Tokens 0.4.0</san-chip>
+            <san-chip selectable selected size="sm" intent="accent">Tokens 0.5.0</san-chip>
             <san-chip selectable size="sm">Lit 3</san-chip>
             <san-chip selectable size="sm">WCAG AA</san-chip>
           </div>
@@ -621,7 +621,7 @@ export const ComposedGrid: StoryObj = {
           </div>
         </div>
         <div slot="footer" style=${FOOTER_ROW_STYLE}>
-          <span style=${META_STYLE}>v0.4.0</span>
+          <span style=${META_STYLE}>v0.5.0</span>
           <san-button variant="soft" size="sm">Inspect</san-button>
         </div>
       </san-card>

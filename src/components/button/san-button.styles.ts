@@ -1,7 +1,7 @@
 import { css } from "lit";
 
 /**
- * Layout and geometry styles for `<san-button>` bound to `@sanctuary-ds/tokens@0.4.0`.
+ * Layout and geometry styles for `<san-button>` bound to `@sanctuary-ds/tokens@0.5.0`.
  */
 export const buttonStyles = css`
   :host {

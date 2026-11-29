@@ -535,4 +535,32 @@ describe("<san-text-field>", () => {
     await field.updateComplete;
     expect(getInput(field).hasAttribute("aria-label")).toBe(false);
   });
+
+  it("handles removing string attributes (error, hint, label, value) without crashing", async () => {
+    const container = mount(`
+      <san-text-field
+        label="Email"
+        hint="Work address"
+        error="Already taken"
+        value="ada"
+        show-counter
+      ></san-text-field>
+    `);
+    const field = mustQuery<SanTextField>(container, "san-text-field");
+    await field.updateComplete;
+
+    field.removeAttribute("error");
+    field.removeAttribute("hint");
+    field.removeAttribute("label");
+    field.removeAttribute("value");
+    await field.updateComplete;
+
+    expect(field.error).toBe("");
+    expect(field.hint).toBe("");
+    expect(field.label).toBe("");
+    expect(field.value).toBe("");
+    expect(field.matches(":state(error)")).toBe(false);
+    expect(getInput(field).getAttribute("aria-invalid")).toBe("false");
+    expect(mustShadowQuery<HTMLElement>(field, "[part='counter']").textContent?.trim()).toBe("0");
+  });
 });

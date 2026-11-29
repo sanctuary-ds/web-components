@@ -29,6 +29,10 @@ export type TextFieldType = "text" | "email" | "password" | "url" | "tel" | "sea
 
 type TextFieldSlotName = "label" | "start" | "end" | "hint" | "error";
 
+const nonNullString = {
+  fromAttribute: (value: string | null): string => value ?? "",
+};
+
 function hasAssignedContent(slot: HTMLSlotElement): boolean {
   return slot.assignedNodes({ flatten: true }).some((node) => {
     if (node.nodeType === Node.ELEMENT_NODE) {
@@ -129,22 +133,22 @@ export class SanTextField extends FormControlElement {
     variant: { type: String, reflect: true },
     size: { type: String, reflect: true },
     type: { type: String, reflect: true },
-    value: { type: String },
-    label: { type: String },
+    value: { type: String, converter: nonNullString },
+    label: { type: String, converter: nonNullString },
     hideLabel: { type: Boolean, attribute: "hide-label", reflect: true },
-    placeholder: { type: String },
-    hint: { type: String },
-    error: { type: String },
+    placeholder: { type: String, converter: nonNullString },
+    hint: { type: String, converter: nonNullString },
+    error: { type: String, converter: nonNullString },
     readOnly: { type: Boolean, attribute: "readonly", reflect: true },
     minLength: { type: Number, attribute: "minlength" },
     maxLength: { type: Number, attribute: "maxlength" },
-    pattern: { type: String },
-    autocomplete: { type: String },
-    inputMode: { type: String, attribute: "inputmode" },
-    enterKeyHint: { type: String, attribute: "enterkeyhint" },
+    pattern: { type: String, converter: nonNullString },
+    autocomplete: { type: String, converter: nonNullString },
+    inputMode: { type: String, attribute: "inputmode", converter: nonNullString },
+    enterKeyHint: { type: String, attribute: "enterkeyhint", converter: nonNullString },
     autofocus: { type: Boolean, reflect: true },
     clearable: { type: Boolean, reflect: true },
-    clearLabel: { type: String, attribute: "clear-label" },
+    clearLabel: { type: String, attribute: "clear-label", converter: nonNullString },
     passwordToggle: { type: Boolean, attribute: "password-toggle", reflect: true },
     showCounter: { type: Boolean, attribute: "show-counter", reflect: true },
   };
@@ -297,7 +301,7 @@ export class SanTextField extends FormControlElement {
   }
 
   protected override getFormValue(): FormValue {
-    return this.value;
+    return this.value ?? "";
   }
 
   protected override getFormValidity(): FormValidityInput {
@@ -345,7 +349,7 @@ export class SanTextField extends FormControlElement {
   }
 
   get #hasExplicitError(): boolean {
-    return this.error.trim().length > 0 || this.#slotPresence.error;
+    return (this.error ?? "").trim().length > 0 || this.#slotPresence.error;
   }
 
   get #hasVisibleError(): boolean {
@@ -373,7 +377,7 @@ export class SanTextField extends FormControlElement {
   };
 
   readonly #handleClear = (): void => {
-    if (this.isDisabled || this.readOnly || this.value.length === 0) {
+    if (this.isDisabled || this.readOnly || (this.value ?? "").length === 0) {
       return;
     }
     this.value = "";
@@ -418,10 +422,14 @@ export class SanTextField extends FormControlElement {
   };
 
   protected override render() {
-    const hasLabel = this.#slotPresence.label || this.label.trim().length > 0;
-    const hasHint = this.#slotPresence.hint || this.hint.trim().length > 0;
+    const value = this.value ?? "";
+    const label = this.label ?? "";
+    const hint = this.hint ?? "";
+    const error = this.error ?? "";
+    const hasLabel = this.#slotPresence.label || label.trim().length > 0;
+    const hasHint = this.#slotPresence.hint || hint.trim().length > 0;
     const hasVisibleError = this.#hasVisibleError;
-    const errorMessage = this.error.trim() || (this.showError ? this.validationMessage : "");
+    const errorMessage = error.trim() || (this.showError ? this.validationMessage : "");
 
     const describedByIds: string[] = [];
     if (hasVisibleError) {
@@ -434,13 +442,13 @@ export class SanTextField extends FormControlElement {
 
     const fallbackAriaLabel = !hasLabel ? this.getAttribute("aria-label") || nothing : nothing;
     const effectiveType = this.type === "password" && this.#passwordVisible ? "text" : this.type;
-    const showClear = this.clearable && !this.isDisabled && !this.readOnly && this.value.length > 0;
+    const showClear = this.clearable && !this.isDisabled && !this.readOnly && value.length > 0;
     const showPasswordToggle = this.passwordToggle && this.type === "password";
     const showFooter = hasVisibleError || hasHint || this.showCounter;
     const counterText =
       this.maxLength != null && this.maxLength >= 0
-        ? `${this.value.length} / ${this.maxLength}`
-        : `${this.value.length}`;
+        ? `${value.length} / ${this.maxLength}`
+        : `${value.length}`;
 
     return html`
       <div class="field" part="field">
@@ -450,7 +458,7 @@ export class SanTextField extends FormControlElement {
           for="input"
           ?hidden=${!hasLabel}
         >
-          <slot name="label" @slotchange=${this.#handleSlotChange}></slot>${this.#slotPresence.label ? nothing : this.label}
+          <slot name="label" @slotchange=${this.#handleSlotChange}></slot>${this.#slotPresence.label ? nothing : label}
           ${this.required && hasLabel ? html`<span class="required-indicator" aria-hidden="true">*</span>` : nothing}
         </label>
 
@@ -465,7 +473,7 @@ export class SanTextField extends FormControlElement {
             part="input"
             type=${effectiveType}
             name=${this.name || nothing}
-            .value=${live(this.value)}
+            .value=${live(value)}
             placeholder=${this.placeholder || nothing}
             ?disabled=${this.isDisabled}
             ?readonly=${this.readOnly}

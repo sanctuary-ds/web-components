@@ -420,7 +420,7 @@ export const ValidationAndForm: StoryObj = {
       <form
         @submit=${handleDemoFormSubmit}
         @reset=${handleDemoFormReset}
-        style="display: grid; gap: var(--san-space-4); padding: var(--san-space-4); border: 1px solid var(--san-lead-soft); border-radius: var(--san-radius-lg);"
+        style="display: grid; gap: var(--san-space-4); padding: var(--san-space-4); border: 1px solid var(--san-border-subtle); border-radius: var(--san-radius-lg);"
       >
         <san-text-field
           name="username"
@@ -489,7 +489,7 @@ export const States: StoryObj = {
 
       <fieldset
         disabled
-        style="margin: 0; padding: var(--san-space-3); border: 1px dashed var(--san-lead-soft); border-radius: var(--san-radius-md);"
+        style="margin: 0; padding: var(--san-space-3); border: 1px dashed var(--san-border-subtle); border-radius: var(--san-radius-md);"
       >
         <legend style="padding-inline: var(--san-space-1); font: var(--san-type-label-sm); color: var(--san-text-muted);">
           Disabled fieldset
@@ -525,7 +525,7 @@ export const Flavors: StoryObj = {
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: var(--san-space-4);">
       <section
         data-san-flavor="lauds"
-        style="display: grid; gap: var(--san-space-4); padding: var(--san-space-5); border-radius: var(--san-radius-lg); background: var(--san-surface); color: var(--san-text); border: 1px solid var(--san-lead-soft);"
+        style="display: grid; gap: var(--san-space-4); padding: var(--san-space-5); border-radius: var(--san-radius-lg); background: var(--san-surface); color: var(--san-text); border: 1px solid var(--san-border-subtle);"
       >
         <h3 style="margin: 0; font: var(--san-type-title-sm);">Lauds (Light)</h3>
         <san-text-field
@@ -549,7 +549,7 @@ export const Flavors: StoryObj = {
 
       <section
         data-san-flavor="compline"
-        style="display: grid; gap: var(--san-space-4); padding: var(--san-space-5); border-radius: var(--san-radius-lg); background: var(--san-surface); color: var(--san-text); border: 1px solid var(--san-lead-soft);"
+        style="display: grid; gap: var(--san-space-4); padding: var(--san-space-5); border-radius: var(--san-radius-lg); background: var(--san-surface); color: var(--san-text); border: 1px solid var(--san-border-subtle);"
       >
         <h3 style="margin: 0; font: var(--san-type-title-sm);">Compline (Dark)</h3>
         <san-text-field

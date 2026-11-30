@@ -31,6 +31,13 @@ export {
   type TextFieldVariant,
 } from "./components/text-field/index.js";
 export {
+  SanTextarea,
+  type TextareaResize,
+  type TextareaSize,
+  type TextareaVariant,
+  type TextareaWrap,
+} from "./components/textarea/index.js";
+export {
   SanToggleButton,
   type ToggleButtonIntent,
   type ToggleButtonSize,

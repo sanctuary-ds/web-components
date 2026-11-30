@@ -25,6 +25,12 @@ export {
 } from "./components/chip/index.js";
 export { SanIconButton } from "./components/icon-button/index.js";
 export {
+  SanTextField,
+  type TextFieldSize,
+  type TextFieldType,
+  type TextFieldVariant,
+} from "./components/text-field/index.js";
+export {
   SanToggleButton,
   type ToggleButtonIntent,
   type ToggleButtonSize,

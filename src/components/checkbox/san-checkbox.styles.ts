@@ -5,15 +5,18 @@ import { css } from "lit";
  *
  * The shell provides label, footer, hint, error, size scale, and validation
  * focus-ring remapping; this sheet adds the inline choice layout, the glazed
- * indicator box, and the minimum hit target.
+ * indicator box, and the contained hit target.
  */
 export const checkboxStyles = css`
   :host {
     --_box-size: var(--san-checkbox-size, var(--san-size-icon-md));
     --_box-radius: var(--san-checkbox-radius, var(--san-radius-xs));
     --_gap: var(--san-checkbox-gap, var(--_size-gap));
+    --_target: max(var(--_box-size), var(--san-checkbox-target-size, var(--san-size-control-xs)));
 
     --_bg: var(--san-checkbox-bg, var(--san-surface));
+    /* Unchecked hover intentionally keeps the resting background and only changes the border;
+       the checked state overrides --_bg-hover with the glaze hover fill. */
     --_bg-hover: var(--san-checkbox-bg, var(--san-surface));
     --_border: var(--san-checkbox-border, var(--san-border-strong));
     --_border-hover: var(--san-checkbox-border-hover, var(--san-text-muted));
@@ -53,38 +56,23 @@ export const checkboxStyles = css`
     align-self: auto;
   }
 
+  /* In-flow hit target contained in the host so stacked neighbors never overlap. */
   .box {
-    position: relative;
-    isolation: isolate;
     display: inline-grid;
     place-items: center;
     flex-shrink: 0;
-    inline-size: var(--_box-size);
-    block-size: var(--_box-size);
-    /* Center the box on the first line of the label text. */
-    margin-block: max(0px, calc((1lh - var(--_box-size)) / 2));
-  }
-
-  /* Invisible hit area reaching the minimum touch target without affecting layout. */
-  .box::before {
-    content: "";
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-start: 50%;
-    inline-size: var(--san-size-target-min);
-    block-size: var(--san-size-target-min);
-    translate: -50% -50%;
-    z-index: 0;
+    inline-size: var(--_target);
+    block-size: var(--_target);
+    /* Center the target on the first line of the label text. */
+    margin-block: max(0px, calc((1lh - var(--_target)) / 2));
   }
 
   .native-control {
     grid-area: 1 / 1;
-    position: relative;
-    z-index: 1;
     appearance: none;
     margin: 0;
-    inline-size: 100%;
-    block-size: 100%;
+    inline-size: var(--_box-size);
+    block-size: var(--_box-size);
     border: var(--san-border-width-md) solid var(--_border);
     border-radius: var(--_box-radius);
     background-color: var(--_bg);
@@ -99,10 +87,8 @@ export const checkboxStyles = css`
 
   .indicator {
     grid-area: 1 / 1;
-    position: relative;
-    z-index: 2;
-    inline-size: 100%;
-    block-size: 100%;
+    inline-size: var(--_box-size);
+    block-size: var(--_box-size);
     color: var(--_mark);
     opacity: 0;
     scale: 0.6;
@@ -164,7 +150,7 @@ export const checkboxStyles = css`
   }
 
   .footer {
-    padding-inline-start: calc(var(--_box-size) + var(--_gap));
+    padding-inline-start: calc(var(--_target) + var(--_gap));
   }
 
   @media (prefers-reduced-motion: reduce) {

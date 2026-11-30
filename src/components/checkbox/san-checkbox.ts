@@ -28,6 +28,8 @@ type CheckboxFormState = "checked" | "unchecked";
 
 const DEFAULT_VALUE = "on";
 
+// Converters only run for attribute changes. Programmatic assignment of `null`/`undefined`
+// bypasses them, so the `?? ""` / `?? DEFAULT_VALUE` guards below are intentional.
 const nonNullString = {
   fromAttribute: (value: string | null): string => value ?? "",
 };
@@ -92,6 +94,7 @@ function renderIndicator(indeterminate: boolean) {
  * @fires change - Composed `Event` dispatched when the user toggles the checkbox.
  *
  * @cssprop [--san-checkbox-size=var(--san-size-icon-md)] - Box size (`--san-size-icon-sm` on `sm`, `--san-size-icon-lg` on `lg`).
+ * @cssprop [--san-checkbox-target-size=var(--san-size-control-xs)] - Minimum in-flow hit target around the box; raise to var(--san-size-target-min) for touch-first layouts.
  * @cssprop [--san-checkbox-radius=var(--san-radius-xs)] - Box corner radius (`--san-radius-sm` on `lg`).
  * @cssprop [--san-checkbox-gap=var(--san-space-2)] - Gap between box and label text.
  * @cssprop [--san-checkbox-bg=var(--san-surface)] - Unchecked box background.
@@ -119,6 +122,8 @@ export class SanCheckbox extends FormControlElement {
 
   static override properties: PropertyDeclarations = {
     ...FormControlElement.properties,
+    // Custom accessor tracks dirty checkedness; the `checked` attribute is handled in
+    // attributeChangedCallback as `defaultChecked`.
     checked: { type: Boolean, noAccessor: true },
     indeterminate: { type: Boolean, reflect: true },
     value: { type: String, converter: valueOrDefault },
@@ -175,7 +180,7 @@ export class SanCheckbox extends FormControlElement {
 
   set checked(next: boolean) {
     this.#dirtyChecked = true;
-    this.#setCleanChecked(Boolean(next));
+    this.#writeChecked(Boolean(next));
   }
 
   /** Initial checkedness restored on form reset; reflects the `checked` attribute. */
@@ -194,7 +199,7 @@ export class SanCheckbox extends FormControlElement {
   ): void {
     if (name === "checked") {
       if (!this.#dirtyChecked) {
-        this.#setCleanChecked(newVal !== null);
+        this.#writeChecked(newVal !== null);
       }
       return;
     }
@@ -224,7 +229,7 @@ export class SanCheckbox extends FormControlElement {
 
   protected override resetFormControl(): void {
     this.#dirtyChecked = false;
-    this.#setCleanChecked(this.defaultChecked);
+    this.#writeChecked(this.defaultChecked);
     const input = this.#inputElement;
     if (input) {
       input.checked = this.defaultChecked;
@@ -264,7 +269,8 @@ export class SanCheckbox extends FormControlElement {
     return !this.isDisabled && (this.#hasExplicitError || this.showError);
   }
 
-  #setCleanChecked(next: boolean): void {
+  /** Writes checkedness without touching the dirty flag. */
+  #writeChecked(next: boolean): void {
     const oldValue = this.#checked;
     this.#checked = next;
     this.requestUpdate("checked", oldValue);
@@ -284,6 +290,7 @@ export class SanCheckbox extends FormControlElement {
 
   readonly #handleInput = (event: Event): void => {
     const input = event.currentTarget as HTMLInputElement;
+    // A user toggle goes through the public setter so it sets dirty checkedness like native.
     this.checked = input.checked;
     this.indeterminate = false;
     this.formControl.markCommitted();

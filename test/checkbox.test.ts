@@ -378,7 +378,7 @@ describe("<san-checkbox>", () => {
     expect(custom.validity.valid).toBe(true);
   });
 
-  it("renders indicator geometry per size and keeps a minimum hit target", async () => {
+  it("renders input geometry per size inside a contained in-flow hit target", async () => {
     const container = mount(`
       <san-checkbox size="sm" label="Small"></san-checkbox>
       <san-checkbox size="md" label="Medium"></san-checkbox>
@@ -393,12 +393,64 @@ describe("<san-checkbox>", () => {
       const rect = getInput(checkbox).getBoundingClientRect();
       expect(rect.width).toBeCloseTo(expected[index] ?? 0, 0);
       expect(rect.height).toBeCloseTo(expected[index] ?? 0, 0);
-      const target = getComputedStyle(
-        mustShadowQuery<HTMLElement>(checkbox, "[part='box']"),
-        "::before",
-      );
-      expect(Number.parseFloat(target.inlineSize)).toBeCloseTo(2.75 * rootFontSize, 0);
+
+      const host = checkbox.getBoundingClientRect();
+      const box = mustShadowQuery<HTMLElement>(checkbox, "[part='box']").getBoundingClientRect();
+      expect(box.width).toBeGreaterThanOrEqual(1.5 * rootFontSize - 0.5);
+      expect(box.height).toBeGreaterThanOrEqual(1.5 * rootFontSize - 0.5);
+      expect(box.top).toBeGreaterThanOrEqual(host.top - 0.5);
+      expect(box.bottom).toBeLessThanOrEqual(host.bottom + 0.5);
+      expect(box.left).toBeGreaterThanOrEqual(host.left - 0.5);
+      expect(box.right).toBeLessThanOrEqual(host.right + 0.5);
     });
+  });
+
+  it("keeps stacked neighbours from stealing clicks at their shared edge", async () => {
+    const container = mount(`
+      <san-checkbox id="first" label="First" style="display:block;margin:0"></san-checkbox>
+      <san-checkbox id="second" label="Second" style="display:block;margin:0"></san-checkbox>
+    `);
+    const first = mustQuery<SanCheckbox>(container, "#first");
+    const second = mustQuery<SanCheckbox>(container, "#second");
+    await Promise.all([first.updateComplete, second.updateComplete]);
+
+    const firstHost = first.getBoundingClientRect();
+    const secondHost = second.getBoundingClientRect();
+    const boxRect = mustShadowQuery<HTMLElement>(first, "[part='box']").getBoundingClientRect();
+    const x = boxRect.left + boxRect.width / 2;
+
+    expect(document.elementFromPoint(x, firstHost.bottom - 1)).toBe(first);
+    expect(document.elementFromPoint(x, secondHost.top + 1)).toBe(second);
+  });
+
+  it("raises the hit target through --san-checkbox-target-size", async () => {
+    const container = mount(
+      '<san-checkbox label="Touch" style="--san-checkbox-target-size: var(--san-size-target-min)"></san-checkbox>',
+    );
+    const checkbox = mustQuery<SanCheckbox>(container, "san-checkbox");
+    await checkbox.updateComplete;
+    const rootFontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const target = 2.75 * rootFontSize;
+
+    const box = mustShadowQuery<HTMLElement>(checkbox, "[part='box']").getBoundingClientRect();
+    expect(box.width).toBeCloseTo(target, 0);
+    expect(box.height).toBeCloseTo(target, 0);
+    expect(checkbox.getBoundingClientRect().height).toBeGreaterThanOrEqual(target - 0.5);
+  });
+
+  it("tolerates programmatic null text and value assignments", async () => {
+    const container = mount(
+      '<form><san-checkbox name="opt" label="L" checked></san-checkbox></form>',
+    );
+    const form = mustQuery<HTMLFormElement>(container, "form");
+    const checkbox = mustQuery<SanCheckbox>(container, "san-checkbox");
+    await checkbox.updateComplete;
+
+    for (const key of ["label", "hint", "error", "value"] as const) {
+      (checkbox as unknown as Record<string, unknown>)[key] = null;
+    }
+    await expect(checkbox.updateComplete).resolves.toBe(true);
+    expect(new FormData(form).get("opt")).toBe("on");
   });
 
   it("paints checked and indeterminate states with the glazing fill", async () => {

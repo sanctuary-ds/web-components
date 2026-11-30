@@ -194,6 +194,7 @@
     cssprop --san-checkbox-label-font = var(--san-type-body-md)
     cssprop --san-checkbox-radius = var(--san-radius-xs)
     cssprop --san-checkbox-size = var(--san-size-icon-md)
+    cssprop --san-checkbox-target-size = var(--san-size-control-xs)
   <san-chip> (SanChip)
     attr disabled: boolean
     attr intent: ChipIntent

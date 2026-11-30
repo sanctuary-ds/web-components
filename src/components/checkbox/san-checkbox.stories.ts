@@ -178,7 +178,9 @@ function handleDemoFormReset(event: Event): void {
   if (output) {
     output.textContent = "Form reset to initial values.";
   }
-  syncSelectAll(form);
+  // The `reset` event fires before controls restore their defaults (and form reset never
+  // clears `indeterminate`), so re-derive the select-all state once the reset completes.
+  setTimeout(() => syncSelectAll(form));
 }
 
 /** Drives the "select all" parent from its two children. */

@@ -18,6 +18,8 @@
   ./styles -> { default: ./dist/styles/index.js, types: ./dist/styles/index.d.ts }
   ./text-field -> { default: ./dist/components/text-field/index.js, types: ./dist/components/text-field/index.d.ts }
   ./text-field/register -> { default: ./dist/components/text-field/register.js, types: ./dist/components/text-field/register.d.ts }
+  ./textarea -> { default: ./dist/components/textarea/index.js, types: ./dist/components/textarea/index.d.ts }
+  ./textarea/register -> { default: ./dist/components/textarea/register.js, types: ./dist/components/textarea/register.d.ts }
   ./toggle-button -> { default: ./dist/components/toggle-button/index.js, types: ./dist/components/toggle-button/index.d.ts }
   ./toggle-button-group -> { default: ./dist/components/toggle-button-group/index.js, types: ./dist/components/toggle-button-group/index.d.ts }
   ./toggle-button-group/register -> { default: ./dist/components/toggle-button-group/register.js, types: ./dist/components/toggle-button-group/register.d.ts }
@@ -48,13 +50,16 @@
   src/components/text-field/index.ts: js:SanTextField, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant
   src/components/text-field/san-text-field.styles.ts: js:textFieldStyles
   src/components/text-field/san-text-field.ts: js:SanTextField
+  src/components/textarea/index.ts: js:SanTextarea, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap
+  src/components/textarea/san-textarea.styles.ts: js:textareaStyles
+  src/components/textarea/san-textarea.ts: js:SanTextarea
   src/components/toggle-button-group/index.ts: js:SanToggleButtonGroup, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection
   src/components/toggle-button-group/san-toggle-button-group.styles.ts: js:toggleButtonGroupStyles
   src/components/toggle-button-group/san-toggle-button-group.ts: js:SanToggleButtonGroup
   src/components/toggle-button/index.ts: js:SanToggleButton, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
   src/components/toggle-button/san-toggle-button.styles.ts: js:toggleButtonStyles
   src/components/toggle-button/san-toggle-button.ts: js:SanToggleButton
-  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:focusStyles, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanChip, js:SanctuaryElement, js:SanIconButton, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
+  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:focusStyles, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanChip, js:SanctuaryElement, js:SanIconButton, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
   src/styles/focus.ts: js:focusStyles
   src/styles/index.ts: js:focusStyles, js:resetStyles
   src/styles/reset.ts: js:resetStyles
@@ -273,6 +278,58 @@
     cssprop --san-text-field-padding-inline = var(--san-space-3)
     cssprop --san-text-field-placeholder-color = var(--san-text-subtle)
     cssprop --san-text-field-radius = var(--san-radius-md)
+  <san-textarea> (SanTextarea)
+    attr aria-label
+    attr autocomplete: string
+    attr autofocus: boolean
+    attr disabled: boolean
+    attr enterkeyhint: string
+    attr error: string
+    attr hide-label: boolean
+    attr hint: string
+    attr inputmode: string
+    attr label: string
+    attr maxlength: number | undefined
+    attr minlength: number | undefined
+    attr name: string
+    attr placeholder: string
+    attr readonly: boolean
+    attr required: boolean
+    attr resize: TextareaResize
+    attr rows: number
+    attr show-counter: boolean
+    attr size: TextareaSize
+    attr value: string
+    attr variant: TextareaVariant
+    attr wrap: TextareaWrap
+    event change
+    event input
+    slot error
+    slot hint
+    slot label
+    part control
+    part counter
+    part error
+    part field
+    part footer
+    part hint
+    part label
+    part textarea
+    cssprop --san-textarea-bg = var(--san-surface)
+    cssprop --san-textarea-border = var(--san-border-strong)
+    cssprop --san-textarea-border-focus = var(--san-accent)
+    cssprop --san-textarea-border-hover = var(--san-text-muted)
+    cssprop --san-textarea-fg = var(--san-text)
+    cssprop --san-textarea-font = var(--san-type-body-md)
+    cssprop --san-textarea-gap = var(--san-space-2)
+    cssprop --san-textarea-label-color = var(--san-text)
+    cssprop --san-textarea-label-font = var(--san-type-label-md)
+    cssprop --san-textarea-max-height = none
+    cssprop --san-textarea-min-height
+    cssprop --san-textarea-padding-block = var(--san-space-2)
+    cssprop --san-textarea-padding-inline = var(--san-space-3)
+    cssprop --san-textarea-placeholder-color = var(--san-text-subtle)
+    cssprop --san-textarea-radius = var(--san-radius-md)
   <san-toggle-button> (SanToggleButton)
     attr disabled: boolean
     attr intent: ToggleButtonIntent

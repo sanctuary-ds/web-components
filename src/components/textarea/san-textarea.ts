@@ -32,6 +32,8 @@ export type TextareaWrap = "soft" | "hard" | "off";
 
 type TextareaSlotName = "label" | "hint" | "error";
 
+const DEFAULT_ROWS = 3;
+
 const nonNullString = {
   fromAttribute: (value: string | null): string => value ?? "",
 };
@@ -85,7 +87,7 @@ function renderAlertIcon() {
  * @cssprop [--san-textarea-radius=var(--san-radius-md)] - Control border radius (`--san-radius-sm` on `sm`).
  * @cssprop [--san-textarea-padding-inline=var(--san-space-3)] - Horizontal padding inside the textarea.
  * @cssprop [--san-textarea-padding-block=var(--san-space-2)] - Vertical padding inside the textarea.
- * @cssprop [--san-textarea-min-height] - Minimum block size when `resize="auto"` is active.
+ * @cssprop [--san-textarea-min-height=calc(var(--_textarea-rows, 3) * 1lh + 2 * var(--san-space-2))] - Minimum block size when `resize="auto"` is active.
  * @cssprop [--san-textarea-max-height=none] - Maximum block size when `resize="auto"` is active.
  * @cssprop [--san-textarea-gap=var(--san-space-2)] - Gap inside the control container.
  * @cssprop [--san-textarea-font=var(--san-type-body-md)] - Typography shorthand for the textarea value.
@@ -109,7 +111,7 @@ export class SanTextarea extends FormControlElement {
     ...FormControlElement.properties,
     variant: { type: String, reflect: true },
     size: { type: String, reflect: true },
-    value: { type: String, converter: nonNullString },
+    value: { type: String, converter: nonNullString, noAccessor: true },
     label: { type: String, converter: nonNullString },
     hideLabel: { type: Boolean, attribute: "hide-label", reflect: true },
     placeholder: { type: String, converter: nonNullString },
@@ -133,9 +135,6 @@ export class SanTextarea extends FormControlElement {
 
   /** Size preset controlling padding, radius, and typography scale. */
   declare size: TextareaSize;
-
-  /** Current text value of the textarea. Does not reflect to the `value` attribute. */
-  declare value: string;
 
   /** Visible label text associated with the internal `<textarea>`. */
   declare label: string;
@@ -185,9 +184,9 @@ export class SanTextarea extends FormControlElement {
   /** Displays a live character counter in the footer (`len` or `len / maxLength`). */
   declare showCounter: boolean;
 
+  #value = "";
   #defaultValue = "";
   #dirtyValue = false;
-  #skipDirtyMark = false;
   #slotPresence: Record<TextareaSlotName, boolean> = {
     label: false,
     hint: false,
@@ -198,14 +197,13 @@ export class SanTextarea extends FormControlElement {
     super();
     this.variant = "outlined";
     this.size = "md";
-    this.value = "";
     this.label = "";
     this.hideLabel = false;
     this.placeholder = "";
     this.hint = "";
     this.error = "";
     this.readOnly = false;
-    this.rows = 3;
+    this.rows = DEFAULT_ROWS;
     this.resize = "vertical";
     this.wrap = "soft";
     this.autocomplete = "";
@@ -215,13 +213,30 @@ export class SanTextarea extends FormControlElement {
     this.showCounter = false;
   }
 
-  /** Initial value restored when the owning `<form>` resets. */
+  /** Current text value of the textarea. Does not reflect to the `value` attribute. */
+  get value(): string {
+    return this.#value;
+  }
+
+  set value(next: string) {
+    const normalized = next ?? "";
+    const oldValue = this.#value;
+    this.#dirtyValue = true;
+    this.#value = normalized;
+    this.requestUpdate("value", oldValue);
+  }
+
+  /** Initial value restored when the owning `<form>` resets; updates live `value` while pristine. */
   get defaultValue(): string {
     return this.#defaultValue;
   }
 
   set defaultValue(value: string) {
-    this.#defaultValue = value;
+    const normalized = value ?? "";
+    this.#defaultValue = normalized;
+    if (!this.#dirtyValue) {
+      this.#setCleanValue(normalized);
+    }
   }
 
   override attributeChangedCallback(
@@ -231,11 +246,9 @@ export class SanTextarea extends FormControlElement {
   ): void {
     if (name === "value") {
       this.#defaultValue = newVal ?? "";
-      if (this.#dirtyValue) {
-        return;
+      if (!this.#dirtyValue) {
+        this.#setCleanValue(this.#defaultValue);
       }
-      this.#skipDirtyMark = true;
-      super.attributeChangedCallback(name, oldVal, newVal);
       return;
     }
 
@@ -277,8 +290,7 @@ export class SanTextarea extends FormControlElement {
 
   protected override resetFormControl(): void {
     this.#dirtyValue = false;
-    this.#skipDirtyMark = true;
-    this.value = this.#defaultValue;
+    this.#setCleanValue(this.#defaultValue);
     const textarea = this.#textareaElement;
     if (textarea) {
       textarea.value = this.#defaultValue;
@@ -287,7 +299,6 @@ export class SanTextarea extends FormControlElement {
 
   protected override restoreFormState(state: string | File | FormData | null): void {
     if (typeof state === "string") {
-      this.#dirtyValue = true;
       this.value = state;
     }
   }
@@ -302,15 +313,13 @@ export class SanTextarea extends FormControlElement {
       }
     }
 
-    if (changedProperties.has("value")) {
-      if (this.#skipDirtyMark || !this.hasUpdated) {
-        this.#skipDirtyMark = false;
-      } else {
-        this.#dirtyValue = true;
-      }
-    }
-
     this.#syncExplicitErrorState();
+  }
+
+  #setCleanValue(next: string): void {
+    const oldValue = this.#value;
+    this.#value = next;
+    this.requestUpdate("value", oldValue);
   }
 
   get #textareaElement(): HTMLTextAreaElement | null {
@@ -380,7 +389,7 @@ export class SanTextarea extends FormControlElement {
     const describedBy = describedByIds.length > 0 ? describedByIds.join(" ") : nothing;
 
     const fallbackAriaLabel = !hasLabel ? this.getAttribute("aria-label") || nothing : nothing;
-    const effectiveRows = Number.isInteger(this.rows) && this.rows > 0 ? this.rows : 3;
+    const effectiveRows = Number.isInteger(this.rows) && this.rows > 0 ? this.rows : DEFAULT_ROWS;
     const showFooter = hasVisibleError || hasHint || this.showCounter;
     const counterText =
       this.maxLength != null && this.maxLength >= 0

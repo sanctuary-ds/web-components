@@ -60,6 +60,7 @@ export const textareaStyles = css`
     field-sizing: content;
     block-size: auto;
     inline-size: 100%;
+    /* Include vertical padding for border-box sizing so rows match visible text lines. */
     min-block-size: var(
       --san-textarea-min-height,
       calc(var(--_textarea-rows, 3) * 1lh + 2 * var(--_field-padding-block))

@@ -188,6 +188,25 @@ describe("<san-textarea>", () => {
 
     expect(field.value).toBe("Line 1\nLine 2");
     expect(submitSpy).not.toHaveBeenCalled();
+
+    // Failed form.requestSubmit() on an invalid required textarea reveals :state(user-invalid)
+    const reqContainer = mount(`
+      <form id="req-form">
+        <san-textarea name="req" label="Required notes" required></san-textarea>
+      </form>
+    `);
+    const reqForm = mustQuery<HTMLFormElement>(reqContainer, "#req-form");
+    const reqField = mustQuery<SanTextarea>(reqContainer, "san-textarea");
+    await reqField.updateComplete;
+
+    const reqSubmitSpy = vi.fn((e: SubmitEvent) => e.preventDefault());
+    reqForm.addEventListener("submit", reqSubmitSpy);
+    reqForm.requestSubmit();
+    await reqField.updateComplete;
+
+    expect(reqSubmitSpy).not.toHaveBeenCalled();
+    expect(reqField.matches(":state(user-invalid)")).toBe(true);
+    expect(getTextarea(reqField).getAttribute("aria-invalid")).toBe("true");
   });
 
   it("dispatches composed input and change events and renders character counter", async () => {
@@ -273,6 +292,20 @@ describe("<san-textarea>", () => {
     field.setAttribute("value", "FreshDefault");
     await field.updateComplete;
     expect(field.value).toBe("FreshDefault");
+
+    // Setting defaultValue while pristine updates live value (matching native <textarea>)
+    field.defaultValue = "PristineDefault";
+    await field.updateComplete;
+    expect(field.value).toBe("PristineDefault");
+
+    // form.reset() when value already equals defaultValue must not swallow a later programmatic .value dirty mark
+    form.reset();
+    await field.updateComplete;
+    field.value = "CleanToProgrammatic";
+    field.setAttribute("value", "LaterServerAttr");
+    await field.updateComplete;
+    expect(field.defaultValue).toBe("LaterServerAttr");
+    expect(field.value).toBe("CleanToProgrammatic");
 
     // formStateRestoreCallback restores value
     field.formStateRestoreCallback("Restored from bfcache", "restore");

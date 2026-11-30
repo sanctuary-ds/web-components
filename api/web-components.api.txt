@@ -325,7 +325,7 @@
     cssprop --san-textarea-label-color = var(--san-text)
     cssprop --san-textarea-label-font = var(--san-type-label-md)
     cssprop --san-textarea-max-height = none
-    cssprop --san-textarea-min-height
+    cssprop --san-textarea-min-height = calc(var(--_textarea-rows, 3) * 1lh + 2 * var(--san-space-2))
     cssprop --san-textarea-padding-block = var(--san-space-2)
     cssprop --san-textarea-padding-inline = var(--san-space-3)
     cssprop --san-textarea-placeholder-color = var(--san-text-subtle)

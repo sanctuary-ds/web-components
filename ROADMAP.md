@@ -50,7 +50,7 @@ Cross-repository contracts live in [`tokens/docs/ecosystem.md`](https://github.c
 - [x] Shared Form-Associated Custom Element (FACE) controller (`ElementInternals`, constraint validation, form reset/disable)
 - [x] `<san-text-field>`
 - [x] `<san-textarea>`
-- [ ] `<san-checkbox>`
+- [x] `<san-checkbox>`
 - [ ] `<san-radio>` / `<san-radio-group>`
 - [ ] `<san-switch>`
 

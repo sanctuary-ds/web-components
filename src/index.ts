@@ -17,6 +17,7 @@ export {
   type CardVariant,
   SanCard,
 } from "./components/card/index.js";
+export { type CheckboxSize, SanCheckbox } from "./components/checkbox/index.js";
 export {
   type ChipIntent,
   type ChipSize,

@@ -9,6 +9,8 @@
   ./button/register -> { default: ./dist/components/button/register.js, types: ./dist/components/button/register.d.ts }
   ./card -> { default: ./dist/components/card/index.js, types: ./dist/components/card/index.d.ts }
   ./card/register -> { default: ./dist/components/card/register.js, types: ./dist/components/card/register.d.ts }
+  ./checkbox -> { default: ./dist/components/checkbox/index.js, types: ./dist/components/checkbox/index.d.ts }
+  ./checkbox/register -> { default: ./dist/components/checkbox/register.js, types: ./dist/components/checkbox/register.d.ts }
   ./chip -> { default: ./dist/components/chip/index.js, types: ./dist/components/chip/index.d.ts }
   ./chip/register -> { default: ./dist/components/chip/register.js, types: ./dist/components/chip/register.d.ts }
   ./custom-elements.json -> ./custom-elements.json
@@ -41,6 +43,9 @@
   src/components/card/index.ts: js:CardLayout, js:CardPadding, js:CardVariant, js:SanCard
   src/components/card/san-card.styles.ts: js:cardStyles
   src/components/card/san-card.ts: js:SanCard
+  src/components/checkbox/index.ts: js:CheckboxSize, js:SanCheckbox
+  src/components/checkbox/san-checkbox.styles.ts: js:checkboxStyles
+  src/components/checkbox/san-checkbox.ts: js:SanCheckbox
   src/components/chip/index.ts: js:ChipIntent, js:ChipSize, js:ChipVariant, js:SanChip
   src/components/chip/san-chip.styles.ts: js:chipStyles
   src/components/chip/san-chip.ts: js:SanChip
@@ -59,7 +64,7 @@
   src/components/toggle-button/index.ts: js:SanToggleButton, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
   src/components/toggle-button/san-toggle-button.styles.ts: js:toggleButtonStyles
   src/components/toggle-button/san-toggle-button.ts: js:SanToggleButton
-  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:focusStyles, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanChip, js:SanctuaryElement, js:SanIconButton, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
+  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:focusStyles, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanctuaryElement, js:SanIconButton, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
   src/styles/focus.ts: js:focusStyles
   src/styles/index.ts: js:focusStyles, js:resetStyles
   src/styles/reset.ts: js:resetStyles
@@ -151,6 +156,45 @@
     cssprop --san-card-padding = var(--san-space-5)
     cssprop --san-card-radius = var(--san-radius-lg)
     cssprop --san-card-shadow
+  <san-checkbox> (SanCheckbox)
+    attr aria-label
+    attr checked: boolean
+    attr disabled: boolean
+    attr error: string
+    attr hint: string
+    attr indeterminate: boolean
+    attr label: string
+    attr name: string
+    attr required: boolean
+    attr size: CheckboxSize
+    attr value: string
+    event change
+    event input
+    slot error
+    slot hint
+    slot label
+    part box
+    part control
+    part error
+    part field
+    part footer
+    part hint
+    part indicator
+    part input
+    part label
+    cssprop --san-checkbox-bg = var(--san-surface)
+    cssprop --san-checkbox-border = var(--san-border-strong)
+    cssprop --san-checkbox-border-hover = var(--san-text-muted)
+    cssprop --san-checkbox-checked-bg = var(--san-glaze-bg)
+    cssprop --san-checkbox-checked-bg-hover = var(--san-glaze-bg-hover)
+    cssprop --san-checkbox-checked-border = var(--san-checkbox-checked-bg)
+    cssprop --san-checkbox-checked-fg = var(--san-glaze-fg)
+    cssprop --san-checkbox-gap = var(--san-space-2)
+    cssprop --san-checkbox-label-color = var(--san-text)
+    cssprop --san-checkbox-label-font = var(--san-type-body-md)
+    cssprop --san-checkbox-radius = var(--san-radius-xs)
+    cssprop --san-checkbox-size = var(--san-size-icon-md)
+    cssprop --san-checkbox-target-size = var(--san-size-control-xs)
   <san-chip> (SanChip)
     attr disabled: boolean
     attr intent: ChipIntent

@@ -94,6 +94,22 @@
       "types": "./dist/components/icon-button/register.d.ts",
       "default": "./dist/components/icon-button/register.js"
     },
+    "./radio": {
+      "types": "./dist/components/radio/index.d.ts",
+      "default": "./dist/components/radio/index.js"
+    },
+    "./radio/register": {
+      "types": "./dist/components/radio/register.d.ts",
+      "default": "./dist/components/radio/register.js"
+    },
+    "./radio-group": {
+      "types": "./dist/components/radio-group/index.d.ts",
+      "default": "./dist/components/radio-group/index.js"
+    },
+    "./radio-group/register": {
+      "types": "./dist/components/radio-group/register.d.ts",
+      "default": "./dist/components/radio-group/register.js"
+    },
     "./text-field": {
       "types": "./dist/components/text-field/index.d.ts",
       "default": "./dist/components/text-field/index.js"

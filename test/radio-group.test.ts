@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { SanRadio } from "../src/components/radio/index.js";
 import "../src/components/radio/register.js";
@@ -343,6 +343,59 @@ describe("<san-radio-group> / <san-radio>", () => {
     group.setAttribute("value", "pro");
     await settle(group);
     expect(group.value).toBe("pro");
+  });
+
+  it("submits and validates only a value that matches an option", async () => {
+    const container = mount(`
+      <form>
+        <san-radio-group name="plan" label="Plan" required value="missing">${PLAN}</san-radio-group>
+      </form>
+    `);
+    const form = mustQuery<HTMLFormElement>(container, "form");
+    const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+    await settle(group);
+
+    expect(group.value).toBe("missing");
+    expect(new FormData(form).has("plan")).toBe(false);
+    expect(group.validity.valueMissing).toBe(true);
+    expect(group.checkValidity()).toBe(false);
+
+    const late = document.createElement("san-radio") as SanRadio;
+    late.value = "missing";
+    late.textContent = "Added later";
+    group.append(late);
+    const radios = await settle(group);
+
+    expect(checkedValues(radios)).toEqual(["missing"]);
+    expect(new FormData(form).getAll("plan")).toEqual(["missing"]);
+    expect(group.validity.valid).toBe(true);
+  });
+
+  it("matches native radios when the value belongs to a disabled option", async () => {
+    const container = mount(`
+      <form id="custom">
+        <san-radio-group name="plan" label="Plan" required value="pro">
+          <san-radio value="free">Free</san-radio>
+          <san-radio value="pro" disabled>Pro</san-radio>
+        </san-radio-group>
+      </form>
+      <form id="native">
+        <input type="radio" name="plan" value="free" required />
+        <input type="radio" name="plan" value="pro" disabled checked />
+      </form>
+    `);
+    const custom = mustQuery<HTMLFormElement>(container, "#custom");
+    const native = mustQuery<HTMLFormElement>(container, "#native");
+    const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+    const radios = await settle(group);
+    const nativeRequired = mustQuery<HTMLInputElement>(native, "input[value='free']");
+
+    expect(checkedValues(radios)).toEqual(["pro"]);
+    expect(new FormData(native).has("plan")).toBe(false);
+    expect(new FormData(custom).has("plan")).toBe(false);
+    expect(nativeRequired.validity.valueMissing).toBe(false);
+    expect(group.validity.valueMissing).toBe(false);
+    expect(group.validity.valid).toBe(true);
   });
 
   it("restores form state through formStateRestoreCallback", async () => {
@@ -821,5 +874,137 @@ describe("<san-radio> review advisories", () => {
     group.disabled = true;
     await settle(group);
     expect((await axRadios()).map((radio) => radio.disabled)).toEqual([true, true, true]);
+  });
+});
+
+describe("<san-radio> value default and runtime form sync", () => {
+  it('defaults a radio without value to "on", selectable by click, and warns once per element', async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const container = mount(`
+        <form>
+          <san-radio-group name="opt" label="Opt"><san-radio>Only</san-radio></san-radio-group>
+        </form>
+      `);
+      const form = mustQuery<HTMLFormElement>(container, "form");
+      const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+      const radio = mustQuery<SanRadio>(group, "san-radio");
+      const radios = await settle(group);
+      const events = recordEvents(group);
+
+      expect(radio.value).toBe("on");
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]?.[0])).toContain('"on"');
+
+      await userEvent.click(radio);
+      await settle(group);
+      expect(group.value).toBe("on");
+      expect(checkedValues(radios)).toEqual(["on"]);
+      expect(events.map((event) => event.type)).toEqual(["input", "change"]);
+      expect(new FormData(form).getAll("opt")).toEqual(["on"]);
+
+      radio.requestUpdate();
+      await radio.updateComplete;
+      expect(warn).toHaveBeenCalledTimes(1);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("selects a value-less radio with Space and arrow keys", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const container = mount(
+        `<san-radio-group label="Opt"><san-radio>One</san-radio><san-radio value="b">B</san-radio></san-radio-group>`,
+      );
+      const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+      const radios = await settle(group);
+      const first = radios[0] as SanRadio;
+
+      first.focus();
+      await userEvent.keyboard(" ");
+      expect(group.value).toBe("on");
+      await userEvent.keyboard("{ArrowDown}");
+      expect(group.value).toBe("b");
+      await userEvent.keyboard("{ArrowDown}");
+      expect(group.value).toBe("on");
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('resolves a removed value attribute or null to "on" and warns only without a value', async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const container = mount(
+        `<san-radio-group label="Opt"><san-radio value="a">A</san-radio></san-radio-group>`,
+      );
+      const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+      const radio = mustQuery<SanRadio>(group, "san-radio");
+      await settle(group);
+      expect(warn).not.toHaveBeenCalled();
+
+      radio.removeAttribute("value");
+      expect(radio.value).toBe("on");
+      (radio as unknown as { value: string | null }).value = null;
+      await settle(group);
+      group.value = "on";
+      await settle(group);
+      expect(radio.checked).toBe(true);
+
+      const programmatic = document.createElement("san-radio") as SanRadio;
+      programmatic.value = "late";
+      group.append(programmatic);
+      await settle(group);
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("updates FormData when the checked option is disabled or re-enabled at runtime", async () => {
+    const container = mount(`
+      <form>
+        <san-radio-group name="plan" label="Plan" value="pro">${PLAN}</san-radio-group>
+      </form>
+    `);
+    const form = mustQuery<HTMLFormElement>(container, "form");
+    const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+    const radios = await settle(group);
+    const pro = radios[1] as SanRadio;
+    expect(new FormData(form).getAll("plan")).toEqual(["pro"]);
+
+    pro.disabled = true;
+    await settle(group);
+    expect(new FormData(form).has("plan")).toBe(false);
+
+    pro.disabled = false;
+    await settle(group);
+    expect(new FormData(form).getAll("plan")).toEqual(["pro"]);
+  });
+
+  it("drops the entry and reports valueMissing when the checked option value changes at runtime", async () => {
+    const container = mount(`
+      <form>
+        <san-radio-group name="plan" label="Plan" required value="pro">${PLAN}</san-radio-group>
+      </form>
+    `);
+    const form = mustQuery<HTMLFormElement>(container, "form");
+    const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+    const radios = await settle(group);
+    const pro = radios[1] as SanRadio;
+    expect(group.validity.valueMissing).toBe(false);
+
+    pro.value = "enterprise";
+    await settle(group);
+    expect(group.value).toBe("pro");
+    expect(checkedValues(radios)).toEqual([]);
+    expect(new FormData(form).has("plan")).toBe(false);
+    expect(group.validity.valueMissing).toBe(true);
+
+    pro.value = "pro";
+    await settle(group);
+    expect(new FormData(form).getAll("plan")).toEqual(["pro"]);
+    expect(group.validity.valueMissing).toBe(false);
   });
 });

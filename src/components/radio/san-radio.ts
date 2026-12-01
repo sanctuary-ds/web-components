@@ -2,6 +2,7 @@ import { type CSSResultGroup, html, type PropertyDeclarations, type PropertyValu
 import { SanctuaryElement } from "../../internal/sanctuary-element.js";
 import { focusStyles } from "../../styles/focus.js";
 import { resetStyles } from "../../styles/reset.js";
+import type { SanRadioGroup } from "../radio-group/san-radio-group.js";
 import { radioStyles } from "./san-radio.styles.js";
 
 /** Size scale of `<san-radio>`; set by the parent `<san-radio-group>`. */
@@ -88,8 +89,8 @@ export class SanRadio extends SanctuaryElement {
     return Boolean(group && (group.hasAttribute("disabled") || group.matches(":disabled")));
   }
 
-  get #group(): HTMLElement | null {
-    return this.parentElement?.closest<HTMLElement>("san-radio-group") ?? null;
+  get #group(): SanRadioGroup | null {
+    return this.parentElement?.closest<SanRadioGroup>("san-radio-group") ?? null;
   }
 
   protected override willUpdate(changedProperties: PropertyValues<this>): void {
@@ -103,8 +104,13 @@ export class SanRadio extends SanctuaryElement {
   protected override updated(changedProperties: PropertyValues<this>): void {
     super.updated(changedProperties);
     // Selection, tab stop, and validity depend on option values and availability.
-    if (this.hasUpdated && (changedProperties.has("value") || changedProperties.has("disabled"))) {
-      (this.#group as (HTMLElement & { requestUpdate?: () => void }) | null)?.requestUpdate?.();
+    // The first update also reports `value`/`disabled` (set in the constructor), which is
+    // intended: a radio added or upgraded later must be picked up by its group.
+    // This cannot loop: the group only writes `checked`, `size`, and `tabindex` back, none
+    // of which is a trigger here, so the radio's follow-up update does not notify the group.
+    // `requestUpdate?.()` also covers a group element that is not upgraded yet.
+    if (changedProperties.has("value") || changedProperties.has("disabled")) {
+      this.#group?.requestUpdate?.();
     }
   }
 
@@ -121,9 +127,10 @@ export class SanRadio extends SanctuaryElement {
       this.setAttribute("role", "radio");
     }
     this.setAttribute("aria-checked", checked);
-    this.toggleAttribute("aria-disabled", disabled);
     if (disabled) {
       this.setAttribute("aria-disabled", "true");
+    } else {
+      this.removeAttribute("aria-disabled");
     }
   }
 

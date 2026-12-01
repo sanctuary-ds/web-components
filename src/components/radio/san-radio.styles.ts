@@ -6,7 +6,7 @@ import { css } from "lit";
  *
  * The parent `<san-radio-group>` sets `--_san-radio-group-invalid` on its
  * radiogroup container while validation feedback is visible; it inherits into
- * each radio and overrides the circle border.
+ * each radio and overrides the circle border (resting and hover) unless disabled.
  */
 export const radioStyles = css`
   :host {
@@ -72,7 +72,11 @@ export const radioStyles = css`
     grid-area: 1 / 1;
     inline-size: var(--_box-size);
     block-size: var(--_box-size);
-    border: var(--san-border-width-md) solid var(--_border);
+    /* Border precedence, defined once here: the group's invalid color wins over the
+       resting and hover borders (--_border is swapped for --_border-hover on hover,
+       and per checked state). Disabled radios reset the hand-off to initial so they
+       never show it. */
+    border: var(--san-border-width-md) solid var(--_san-radio-group-invalid, var(--_border));
     border-radius: var(--san-radius-full);
     background-color: var(--_bg);
     background-image: var(--_bg-image);
@@ -124,23 +128,13 @@ export const radioStyles = css`
     translate: 0 1px;
   }
 
-  :host(:not(:state(disabled))) {
-    --_border: var(--_san-radio-group-invalid, var(--san-radio-border, var(--san-border-strong)));
-  }
-
-  :host(:not(:state(disabled)):state(checked)) {
-    --_border: var(
-      --_san-radio-group-invalid,
-      var(--san-radio-checked-border, var(--san-radio-checked-bg, var(--san-glaze-bg)))
-    );
-  }
-
   :host(:focus-visible) .circle {
     outline: var(--san-focus-ring, 0.125rem solid currentColor);
     outline-offset: var(--san-focus-ring-offset, 0.125rem);
   }
 
   :host(:state(disabled)) {
+    --_san-radio-group-invalid: initial;
     --_bg: var(--san-surface-sunken);
     --_border: var(--san-border-subtle);
     --_bg-image: none;

@@ -47,6 +47,21 @@ function isRadio(node: Element): node is SanRadio {
   return node.localName === "san-radio";
 }
 
+/**
+ * A `san-radio` whose class is not registered yet (a consumer using the class entry points
+ * may define `san-radio-group` first) lacks the `SanRadio` API, so the group must not touch it.
+ */
+function isUpgraded(radio: SanRadio): boolean {
+  return typeof radio.requestUpdate === "function";
+}
+
+/** Signed roving step for an arrow key (`0` for other keys); left/right flip under RTL. */
+function arrowStep(arrow: string, rtl: boolean): number {
+  const step = NEXT_KEYS.has(arrow) ? 1 : PREVIOUS_KEYS.has(arrow) ? -1 : 0;
+  const horizontal = arrow === "ArrowLeft" || arrow === "ArrowRight";
+  return rtl && horizontal ? -step : step;
+}
+
 function radioValue(radio: SanRadio): string {
   return radio.value ?? "";
 }
@@ -74,6 +89,13 @@ function renderAlertIcon() {
  *
  * The group is the only form-associated element: it owns `name`, `value`,
  * `required`, validation, and the single submitted `FormData` entry.
+ *
+ * Options are identified by `value`. When several radios share a value, only the first one
+ * (in document order) is an option: later duplicates are never checked, never focusable,
+ * skipped by arrow navigation, and ignored for user selection. Radios not yet upgraded
+ * (their `san-radio` definition is registered later) are ignored until it is defined.
+ * Effectively disabled radios (own `disabled`, a disabled group, or `<fieldset disabled>`)
+ * are not focusable, like native disabled radios.
  *
  * @tagname san-radio-group
  * @summary Self-contained form-associated radio group with Sanctuary glazing and 3-layer validation.
@@ -267,15 +289,36 @@ export class SanRadioGroup extends FormControlElement {
     return !this.isDisabled && (this.#hasExplicitError || this.showError);
   }
 
-  #getRadios(): SanRadio[] {
+  /** Every upgraded radio owned by this group, including later duplicates of a value. */
+  #getAllRadios(): SanRadio[] {
     return Array.from(this.querySelectorAll("san-radio")).filter(
       (radio): radio is SanRadio =>
-        isRadio(radio) && radio.parentElement?.closest("san-radio-group") === this,
+        isRadio(radio) &&
+        isUpgraded(radio) &&
+        radio.parentElement?.closest("san-radio-group") === this,
     );
+  }
+
+  /** The group's options: owned radios, keeping only the first one of each value. */
+  #getRadios(): SanRadio[] {
+    const seen = new Set<string>();
+    return this.#getAllRadios().filter((radio) => {
+      const value = radioValue(radio);
+      if (seen.has(value)) {
+        return false;
+      }
+      seen.add(value);
+      return true;
+    });
   }
 
   #isSelectable(radio: SanRadio): boolean {
     return !this.isDisabled && !radio.disabled;
+  }
+
+  /** Whether the radio is an option (not a later duplicate value) and currently selectable. */
+  #canSelect(radio: SanRadio, options: readonly SanRadio[] = this.#getRadios()): boolean {
+    return options.includes(radio) && this.#isSelectable(radio);
   }
 
   #firstEnabled(radios: readonly SanRadio[]): SanRadio | null {
@@ -302,17 +345,38 @@ export class SanRadioGroup extends FormControlElement {
     this.requestUpdate("value", oldValue);
   }
 
+  #pendingUpgrade = false;
+
+  /** Re-syncs once `san-radio` is defined if some radios are still un-upgraded. */
+  #syncAfterUpgrade(): void {
+    if (this.#pendingUpgrade || !this.querySelector("san-radio:not(:defined)")) {
+      return;
+    }
+    this.#pendingUpgrade = true;
+    void customElements.whenDefined("san-radio").then(() => {
+      this.#pendingUpgrade = false;
+      this.requestUpdate();
+    });
+  }
+
   /** Pushes checked state, size, availability, and the roving tab stop down to the radios. */
   #syncRadios(): void {
-    const radios = this.#getRadios();
-    const checked = this.#checkedRadio(radios);
-    const tabStop = this.#tabStop(radios);
+    this.#syncAfterUpgrade();
+    const options = this.#getRadios();
+    const checked = this.#checkedRadio(options);
+    const tabStop = this.#tabStop(options);
     const size = this.size ?? "md";
 
-    for (const radio of radios) {
+    for (const radio of this.#getAllRadios()) {
       radio.checked = radio === checked;
       radio.size = size;
-      radio.tabIndex = radio === tabStop ? 0 : -1;
+      // Unavailable radios (and duplicate values) are not focusable, like native disabled
+      // radios: a click must not move focus onto them and seed arrow navigation.
+      if (this.#canSelect(radio, options)) {
+        radio.tabIndex = radio === tabStop ? 0 : -1;
+      } else {
+        radio.removeAttribute("tabindex");
+      }
       // Group availability (host `disabled` or `<fieldset disabled>`) is derived by the radio.
       radio.requestUpdate();
     }
@@ -335,7 +399,7 @@ export class SanRadioGroup extends FormControlElement {
   }
 
   #select(radio: SanRadio): void {
-    if (!this.#isSelectable(radio)) {
+    if (!this.#canSelect(radio)) {
       return;
     }
     const next = radioValue(radio);
@@ -364,7 +428,8 @@ export class SanRadioGroup extends FormControlElement {
       return;
     }
     const current = this.#findRadio(event);
-    if (!current) {
+    // Keys from a radio that cannot be selected (disabled, or a duplicate value) do nothing.
+    if (!current || !this.#canSelect(current)) {
       return;
     }
 
@@ -374,24 +439,16 @@ export class SanRadioGroup extends FormControlElement {
       return;
     }
 
-    const rtl = getComputedStyle(this).direction === "rtl";
-    const horizontalFlip = rtl && (event.key === "ArrowLeft" || event.key === "ArrowRight");
-    let step = NEXT_KEYS.has(event.key) ? 1 : PREVIOUS_KEYS.has(event.key) ? -1 : 0;
+    const step = arrowStep(event.key, getComputedStyle(this).direction === "rtl");
     if (step === 0) {
       return;
     }
-    if (horizontalFlip) {
-      step = -step;
-    }
 
-    const enabled = this.#getRadios().filter((radio) => this.#isSelectable(radio));
-    if (enabled.length === 0) {
-      return;
-    }
     event.preventDefault();
+    const enabled = this.#getRadios().filter((radio) => this.#isSelectable(radio));
+    // `current` is selectable (checked above), so it is always in `enabled`.
     const index = enabled.indexOf(current);
-    const start = index === -1 ? (step > 0 ? -1 : 0) : index;
-    const next = enabled[(start + step + enabled.length) % enabled.length];
+    const next = enabled[(index + step + enabled.length) % enabled.length];
     if (next) {
       next.focus();
       this.#select(next);

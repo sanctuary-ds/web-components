@@ -5,6 +5,7 @@ import "../src/components/radio/register.js";
 import { SanRadioGroup } from "../src/components/radio-group/index.js";
 import "../src/components/radio-group/register.js";
 import { expectAccessible } from "./helpers/a11y.js";
+import { axRadios } from "./helpers/ax.js";
 
 function mount(markup: string): HTMLElement {
   const container = document.createElement("div");
@@ -191,7 +192,7 @@ describe("<san-radio-group> / <san-radio>", () => {
     expect(events).toEqual([]);
     expect(bRadios.every((radio) => hasState(radio, "disabled"))).toBe(true);
     expect(bRadios.every((radio) => radio.disabled === false)).toBe(true);
-    expect(bRadios.every((radio) => radio.tabIndex === -1)).toBe(true);
+    expect(bRadios.every((radio) => !radio.hasAttribute("tabindex"))).toBe(true);
   });
 
   it("keeps one tab stop on the checked radio, or the first enabled radio", async () => {
@@ -593,4 +594,232 @@ describe("<san-radio-group> / <san-radio>", () => {
       await expectAccessible(container);
     });
   }
+});
+
+describe("<san-radio> review advisories", () => {
+  const borderOf = (radio: SanRadio) =>
+    getComputedStyle(mustShadowQuery<HTMLElement>(radio, ".circle")).borderTopColor;
+
+  async function settledBorder(radio: SanRadio): Promise<string> {
+    // The circle transitions border-color; wait past --san-duration-fast.
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    return borderOf(radio);
+  }
+
+  it("changes the unchecked circle border on hover", async () => {
+    const container = mount(`<san-radio-group label="Plan" value="free">${PLAN}</san-radio-group>`);
+    const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+    const radios = await settle(group);
+    const target = radios[1] as SanRadio;
+
+    const resting = await settledBorder(target);
+    await userEvent.hover(target);
+    const hovered = await settledBorder(target);
+    expect(hovered).not.toBe(resting);
+
+    await userEvent.unhover(target);
+    expect(await settledBorder(target)).toBe(resting);
+
+    const checked = radios[0] as SanRadio;
+    await userEvent.unhover(checked);
+    const checkedResting = await settledBorder(checked);
+    await userEvent.hover(checked);
+    expect(await settledBorder(checked)).not.toBe(checkedResting);
+  });
+
+  it("keeps the danger border on hover while the group shows invalid feedback", async () => {
+    const container = mount(
+      `<san-radio-group label="Plan" error="Pick one">${PLAN}</san-radio-group>`,
+    );
+    const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+    const radios = await settle(group);
+    const target = radios[1] as SanRadio;
+    const probe = document.createElement("span");
+    probe.style.borderTop = "1px solid var(--san-danger)";
+    document.body.append(probe);
+    const danger = getComputedStyle(probe).borderTopColor;
+
+    expect(await settledBorder(target)).toBe(danger);
+    await userEvent.hover(target);
+    expect(await settledBorder(target)).toBe(danger);
+  });
+
+  it("honors --san-radio-border-hover on hover", async () => {
+    const container = mount(
+      `<san-radio-group label="Plan" style="--san-radio-border-hover: rgb(1, 2, 3)">${PLAN}</san-radio-group>`,
+    );
+    const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+    const radios = await settle(group);
+    await userEvent.hover(radios[0] as SanRadio);
+    expect(await settledBorder(radios[0] as SanRadio)).toBe("rgb(1, 2, 3)");
+  });
+
+  it("does not throw when the group is defined before san-radio is upgraded", async () => {
+    const frame = document.createElement("iframe");
+    frame.srcdoc = `<!doctype html><html><body>
+      <script>
+        window.errors = [];
+        window.addEventListener("error", (e) => window.errors.push(String(e.message)));
+        window.addEventListener("unhandledrejection", (e) => window.errors.push(String(e.reason)));
+      </script>
+      <script type="module">
+        window.loadGroup = async () => {
+          const { SanRadioGroup } = await import("/src/components/radio-group/index.ts");
+          customElements.define("san-radio-group", SanRadioGroup);
+        };
+        window.loadRadio = () => import("/src/components/radio/register.ts");
+      </script>
+      <san-radio-group id="g" label="Plan" value="pro">
+        <san-radio value="free">Free</san-radio>
+        <san-radio value="pro">Pro</san-radio>
+      </san-radio-group>
+    </body></html>`;
+    const loaded = new Promise((resolve) =>
+      frame.addEventListener("load", resolve, { once: true }),
+    );
+    document.body.append(frame);
+    await loaded;
+    const win = frame.contentWindow as unknown as Window & {
+      errors: string[];
+      loadGroup: () => Promise<unknown>;
+      loadRadio: () => Promise<unknown>;
+    };
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await win.loadGroup();
+    const group = win.document.querySelector("#g") as SanRadioGroup;
+    await group.updateComplete;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(group.hasUpdated).toBe(true);
+    expect(win.errors).toEqual([]);
+
+    await win.loadRadio();
+    await win.customElements.whenDefined("san-radio");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const radios = Array.from(group.querySelectorAll<SanRadio>("san-radio"));
+    await Promise.all(radios.map((radio) => radio.updateComplete));
+    await group.updateComplete;
+    expect(win.errors).toEqual([]);
+    expect(radios.map((radio) => radio.checked)).toEqual([false, true]);
+    expect(radios.map((radio) => radio.getAttribute("tabindex"))).toEqual(["-1", "0"]);
+  });
+
+  it("does not focus a clicked disabled radio, so arrow keys cannot select from it", async () => {
+    const container = mount(`
+      <san-radio-group label="Plan" value="free">
+        <san-radio value="free">Free</san-radio>
+        <san-radio value="pro" disabled>Pro</san-radio>
+        <san-radio value="team">Team</san-radio>
+      </san-radio-group>
+      <san-radio-group id="off" label="Off" disabled>${PLAN}</san-radio-group>
+    `);
+    const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+    const off = mustQuery<SanRadioGroup>(container, "#off");
+    const radios = await settle(group);
+    const offRadios = await settle(off);
+    const events = [...recordEvents(group), ...recordEvents(off)];
+
+    expect(radios[1]?.hasAttribute("tabindex")).toBe(false);
+    for (const target of [radios[1] as SanRadio, offRadios[0] as SanRadio]) {
+      await userEvent.click(target);
+      expect(document.activeElement).not.toBe(target);
+      await userEvent.keyboard("{ArrowDown}");
+    }
+    await settle(group);
+    await settle(off);
+
+    expect(group.value).toBe("free");
+    expect(off.value).toBe("");
+    expect(events).toEqual([]);
+  });
+
+  it("ignores keyboard events whose current radio is not selectable", async () => {
+    const container = mount(`
+      <san-radio-group label="Plan" value="team">
+        <san-radio value="free">Free</san-radio>
+        <san-radio value="pro">Pro</san-radio>
+        <san-radio value="team">Team</san-radio>
+      </san-radio-group>
+    `);
+    const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+    const radios = await settle(group);
+    const events = recordEvents(group);
+
+    (radios[1] as SanRadio).disabled = true;
+    await settle(group);
+    const key = (target: Element, name: string) =>
+      target.dispatchEvent(
+        new KeyboardEvent("keydown", { key: name, bubbles: true, composed: true }),
+      );
+    key(radios[1] as SanRadio, "ArrowDown");
+    key(radios[1] as SanRadio, " ");
+    await settle(group);
+
+    expect(group.value).toBe("team");
+    expect(events).toEqual([]);
+  });
+
+  it("treats only the first radio of a duplicated value as the option", async () => {
+    const container = mount(`
+      <san-radio-group label="Plan" value="a">
+        <san-radio value="a">A</san-radio>
+        <san-radio value="b">B1</san-radio>
+        <san-radio value="b">B2</san-radio>
+        <san-radio value="c">C</san-radio>
+      </san-radio-group>
+    `);
+    const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+    const radios = await settle(group);
+    const events = recordEvents(group);
+
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement).toBe(radios[0]);
+    await userEvent.keyboard("{ArrowDown}");
+    await settle(group);
+    expect(group.value).toBe("b");
+    expect(document.activeElement).toBe(radios[1]);
+    expect(checkedValues(radios)).toEqual(["b"]);
+    expect(radios[2]?.checked).toBe(false);
+    expect(radios[2]?.hasAttribute("tabindex")).toBe(false);
+
+    await userEvent.keyboard("{ArrowDown}");
+    await settle(group);
+    expect(group.value).toBe("c");
+    expect(document.activeElement).toBe(radios[3]);
+
+    // Clicking a later duplicate is not a selection.
+    await userEvent.click(radios[2] as SanRadio);
+    await settle(group);
+    expect(group.value).toBe("c");
+    expect(events.filter((event) => event.type === "change")).toHaveLength(2);
+  });
+
+  it("exposes the radio ARIA contract in the browser accessibility tree", async () => {
+    const container = mount(`
+      <san-radio-group label="Plan" value="free">
+        <san-radio value="free">Free</san-radio>
+        <san-radio value="pro">Pro</san-radio>
+        <san-radio value="team" disabled>Team</san-radio>
+      </san-radio-group>
+    `);
+    const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+    await settle(group);
+
+    expect(await axRadios()).toEqual([
+      { name: "Free", checked: "true", disabled: false },
+      { name: "Pro", checked: "false", disabled: false },
+      { name: "Team", checked: "false", disabled: true },
+    ]);
+
+    await userEvent.click(mustQuery<SanRadio>(group, "[value='pro']"));
+    await settle(group);
+    expect(await axRadios()).toEqual([
+      { name: "Free", checked: "false", disabled: false },
+      { name: "Pro", checked: "true", disabled: false },
+      { name: "Team", checked: "false", disabled: true },
+    ]);
+
+    group.disabled = true;
+    await settle(group);
+    expect((await axRadios()).map((radio) => radio.disabled)).toEqual([true, true, true]);
+  });
 });

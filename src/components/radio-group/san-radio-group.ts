@@ -188,6 +188,10 @@ export class SanRadioGroup extends FormControlElement {
    * Value of the selected option, or `""` when none is selected. Does not reflect
    * to the `value` attribute; setting it marks the group dirty so later `value`
    * attribute changes no longer apply.
+   *
+   * A value that matches no option is kept (an option added later becomes checked), but
+   * it is not submitted and does not satisfy `required` until a matching option exists.
+   * A value matching a disabled option is not submitted, like a checked disabled native radio.
    */
   get value(): string {
     return this.#value;
@@ -233,12 +237,16 @@ export class SanRadioGroup extends FormControlElement {
     }
   }
 
+  // Like native radios, submission and `required` follow the option actually checked, not
+  // the raw `value`: an orphan value (no matching option yet) submits nothing and leaves
+  // `valueMissing`; a checked disabled option is not submitted but still satisfies `required`.
   protected override getFormValue(): FormValue {
-    return this.value ? this.value : null;
+    const checked = this.#checkedRadio(this.#getRadios());
+    return checked && !checked.disabled ? this.value : null;
   }
 
   protected override getFormValidity(): FormValidityInput {
-    if (!this.required || this.value) {
+    if (!this.required || this.#checkedRadio(this.#getRadios())) {
       return {};
     }
     return {

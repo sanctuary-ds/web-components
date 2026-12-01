@@ -345,6 +345,59 @@ describe("<san-radio-group> / <san-radio>", () => {
     expect(group.value).toBe("pro");
   });
 
+  it("submits and validates only a value that matches an option", async () => {
+    const container = mount(`
+      <form>
+        <san-radio-group name="plan" label="Plan" required value="missing">${PLAN}</san-radio-group>
+      </form>
+    `);
+    const form = mustQuery<HTMLFormElement>(container, "form");
+    const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+    await settle(group);
+
+    expect(group.value).toBe("missing");
+    expect(new FormData(form).has("plan")).toBe(false);
+    expect(group.validity.valueMissing).toBe(true);
+    expect(group.checkValidity()).toBe(false);
+
+    const late = document.createElement("san-radio") as SanRadio;
+    late.value = "missing";
+    late.textContent = "Added later";
+    group.append(late);
+    const radios = await settle(group);
+
+    expect(checkedValues(radios)).toEqual(["missing"]);
+    expect(new FormData(form).getAll("plan")).toEqual(["missing"]);
+    expect(group.validity.valid).toBe(true);
+  });
+
+  it("matches native radios when the value belongs to a disabled option", async () => {
+    const container = mount(`
+      <form id="custom">
+        <san-radio-group name="plan" label="Plan" required value="pro">
+          <san-radio value="free">Free</san-radio>
+          <san-radio value="pro" disabled>Pro</san-radio>
+        </san-radio-group>
+      </form>
+      <form id="native">
+        <input type="radio" name="plan" value="free" required />
+        <input type="radio" name="plan" value="pro" disabled checked />
+      </form>
+    `);
+    const custom = mustQuery<HTMLFormElement>(container, "#custom");
+    const native = mustQuery<HTMLFormElement>(container, "#native");
+    const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+    const radios = await settle(group);
+    const nativeRequired = mustQuery<HTMLInputElement>(native, "input[value='free']");
+
+    expect(checkedValues(radios)).toEqual(["pro"]);
+    expect(new FormData(native).has("plan")).toBe(false);
+    expect(new FormData(custom).has("plan")).toBe(false);
+    expect(nativeRequired.validity.valueMissing).toBe(false);
+    expect(group.validity.valueMissing).toBe(false);
+    expect(group.validity.valid).toBe(true);
+  });
+
   it("restores form state through formStateRestoreCallback", async () => {
     const container = mount(`<san-radio-group label="Plan">${PLAN}</san-radio-group>`);
     const group = mustQuery<SanRadioGroup>(container, "san-radio-group");

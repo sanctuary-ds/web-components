@@ -22,6 +22,8 @@
   ./radio-group/register -> { default: ./dist/components/radio-group/register.js, types: ./dist/components/radio-group/register.d.ts }
   ./radio/register -> { default: ./dist/components/radio/register.js, types: ./dist/components/radio/register.d.ts }
   ./styles -> { default: ./dist/styles/index.js, types: ./dist/styles/index.d.ts }
+  ./switch -> { default: ./dist/components/switch/index.js, types: ./dist/components/switch/index.d.ts }
+  ./switch/register -> { default: ./dist/components/switch/register.js, types: ./dist/components/switch/register.d.ts }
   ./text-field -> { default: ./dist/components/text-field/index.js, types: ./dist/components/text-field/index.d.ts }
   ./text-field/register -> { default: ./dist/components/text-field/register.js, types: ./dist/components/text-field/register.d.ts }
   ./textarea -> { default: ./dist/components/textarea/index.js, types: ./dist/components/textarea/index.d.ts }
@@ -62,6 +64,9 @@
   src/components/radio/index.ts: js:RadioSize, js:SanRadio
   src/components/radio/san-radio.styles.ts: js:radioStyles
   src/components/radio/san-radio.ts: js:SanRadio
+  src/components/switch/index.ts: js:SanSwitch, js:SwitchLabelPosition, js:SwitchSize
+  src/components/switch/san-switch.styles.ts: js:switchStyles
+  src/components/switch/san-switch.ts: js:SanSwitch
   src/components/text-field/index.ts: js:SanTextField, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant
   src/components/text-field/san-text-field.styles.ts: js:textFieldStyles
   src/components/text-field/san-text-field.ts: js:SanTextField
@@ -74,7 +79,7 @@
   src/components/toggle-button/index.ts: js:SanToggleButton, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
   src/components/toggle-button/san-toggle-button.styles.ts: js:toggleButtonStyles
   src/components/toggle-button/san-toggle-button.ts: js:SanToggleButton
-  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:focusStyles, js:RadioGroupOrientation, js:RadioGroupSize, js:RadioSize, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanctuaryElement, js:SanIconButton, js:SanRadio, js:SanRadioGroup, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
+  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:focusStyles, js:RadioGroupOrientation, js:RadioGroupSize, js:RadioSize, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanctuaryElement, js:SanIconButton, js:SanRadio, js:SanRadioGroup, js:SanSwitch, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:SwitchLabelPosition, js:SwitchSize, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
   src/styles/focus.ts: js:focusStyles
   src/styles/index.ts: js:focusStyles, js:resetStyles
   src/styles/reset.ts: js:resetStyles
@@ -320,6 +325,48 @@
     cssprop --san-radio-group-gap = var(--san-space-1)
     cssprop --san-radio-group-label-color = var(--san-text)
     cssprop --san-radio-group-label-font = var(--san-type-label-md)
+  <san-switch> (SanSwitch)
+    attr aria-label
+    attr checked: boolean
+    attr disabled: boolean
+    attr error: string
+    attr hint: string
+    attr label: string
+    attr label-position: SwitchLabelPosition
+    attr name: string
+    attr required: boolean
+    attr size: SwitchSize
+    attr value: string
+    event change
+    event input
+    slot error
+    slot hint
+    slot label
+    part control
+    part error
+    part field
+    part footer
+    part hint
+    part input
+    part label
+    part thumb
+    part track
+    cssprop --san-switch-bg = var(--san-surface-sunken)
+    cssprop --san-switch-border = var(--san-border-strong)
+    cssprop --san-switch-border-hover = var(--san-text-muted)
+    cssprop --san-switch-checked-bg = var(--san-glaze-bg)
+    cssprop --san-switch-checked-bg-hover = var(--san-glaze-bg-hover)
+    cssprop --san-switch-checked-border = var(--san-glaze-border)
+    cssprop --san-switch-checked-thumb-bg = var(--san-glaze-fg)
+    cssprop --san-switch-gap = var(--san-space-2)
+    cssprop --san-switch-height = var(--san-space-6)
+    cssprop --san-switch-label-color = var(--san-text)
+    cssprop --san-switch-label-font = var(--san-type-body-md)
+    cssprop --san-switch-radius = var(--san-radius-full)
+    cssprop --san-switch-target-size = var(--san-size-control-xs)
+    cssprop --san-switch-thumb-bg = var(--san-text-muted)
+    cssprop --san-switch-thumb-size
+    cssprop --san-switch-width = var(--san-space-10)
   <san-text-field> (SanTextField)
     attr aria-label
     attr autocomplete: string

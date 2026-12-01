@@ -52,7 +52,7 @@ Cross-repository contracts live in [`tokens/docs/ecosystem.md`](https://github.c
 - [x] `<san-textarea>`
 - [x] `<san-checkbox>`
 - [x] `<san-radio>` / `<san-radio-group>`
-- [ ] `<san-switch>`
+- [x] `<san-switch>`
 
 ### Phase 3: Navigation & overlays (`0.3.0`)
 

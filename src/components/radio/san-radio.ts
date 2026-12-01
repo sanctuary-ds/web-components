@@ -11,10 +11,12 @@ export type RadioSize = "sm" | "md" | "lg";
 const supportsInternalsAria =
   typeof ElementInternals !== "undefined" && "role" in ElementInternals.prototype;
 
+const DEFAULT_VALUE = "on";
+
 // Converters only run for attribute changes. Programmatic assignment of `null`/`undefined`
-// bypasses them, so the `?? ""` guard in `value` readers is intentional.
-const nonNullString = {
-  fromAttribute: (value: string | null): string => value ?? "",
+// bypasses them, so the `?? "on"` guard in `value` readers is intentional.
+const valueOrDefault = {
+  fromAttribute: (value: string | null): string => value ?? DEFAULT_VALUE,
 };
 
 /**
@@ -23,6 +25,9 @@ const nonNullString = {
  * Not form-associated: the parent `<san-radio-group>` owns `name`, `value`,
  * validation, the submitted form entry, roving focus, and checked state.
  * A `<san-radio>` outside a `<san-radio-group>` is not supported.
+ *
+ * Like native radios, `value` defaults to `"on"`. A radio without a `value` attribute logs one
+ * `console.warn`, since value-less radios of a group share `"on"` and only the first is an option.
  *
  * @tagname san-radio
  * @summary Glazed radio option driven by its parent `<san-radio-group>`.
@@ -51,13 +56,13 @@ export class SanRadio extends SanctuaryElement {
   static override styles: CSSResultGroup = [resetStyles, focusStyles, radioStyles];
 
   static override properties: PropertyDeclarations = {
-    value: { type: String, converter: nonNullString },
+    value: { type: String, converter: valueOrDefault },
     checked: { type: Boolean, attribute: false },
     disabled: { type: Boolean, reflect: true },
     size: { type: String, reflect: true },
   };
 
-  /** Value the parent group adopts when this radio is selected. */
+  /** Value the parent group adopts when this radio is selected. Defaults to `"on"`, like native radios. */
   declare value: string;
 
   /** Whether this radio is the selected option. Owned by the parent `<san-radio-group>`. */
@@ -71,7 +76,7 @@ export class SanRadio extends SanctuaryElement {
 
   constructor() {
     super();
-    this.value = "";
+    this.value = DEFAULT_VALUE;
     this.checked = false;
     this.disabled = false;
     this.size = "md";
@@ -99,6 +104,16 @@ export class SanRadio extends SanctuaryElement {
     this.setCustomState("checked", Boolean(this.checked));
     this.setCustomState("disabled", disabled);
     this.#syncSemantics(disabled);
+  }
+
+  protected override firstUpdated(changedProperties: PropertyValues<this>): void {
+    super.firstUpdated(changedProperties);
+    // A programmatic `value` (set before the first update) counts as explicit.
+    if (!this.hasAttribute("value") && this.value === DEFAULT_VALUE) {
+      console.warn(
+        '<san-radio> has no `value` attribute, so it defaults to "on". Radios without a value share "on" and only the first one in a group is an option; set a distinct `value` on each radio.',
+      );
+    }
   }
 
   protected override updated(changedProperties: PropertyValues<this>): void {

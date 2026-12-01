@@ -63,7 +63,7 @@ function arrowStep(arrow: string, rtl: boolean): number {
 }
 
 function radioValue(radio: SanRadio): string {
-  return radio.value ?? "";
+  return radio.value ?? "on";
 }
 
 function hasAssignedContent(slot: HTMLSlotElement): boolean {
@@ -167,6 +167,7 @@ export class SanRadioGroup extends FormControlElement {
 
   #value = "";
   #dirtyValue = false;
+  #pendingUpgrade = false;
   #slotPresence: Record<RadioGroupSlotName, boolean> = {
     label: false,
     hint: false,
@@ -352,8 +353,6 @@ export class SanRadioGroup extends FormControlElement {
     this.#value = next;
     this.requestUpdate("value", oldValue);
   }
-
-  #pendingUpgrade = false;
 
   /** Re-syncs once `san-radio` is defined if some radios are still un-upgraded. */
   #syncAfterUpgrade(): void {

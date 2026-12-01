@@ -25,6 +25,12 @@ export {
   SanChip,
 } from "./components/chip/index.js";
 export { SanIconButton } from "./components/icon-button/index.js";
+export { type RadioSize, SanRadio } from "./components/radio/index.js";
+export {
+  type RadioGroupOrientation,
+  type RadioGroupSize,
+  SanRadioGroup,
+} from "./components/radio-group/index.js";
 export {
   SanTextField,
   type TextFieldSize,

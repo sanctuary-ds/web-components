@@ -17,6 +17,10 @@
   ./icon-button -> { default: ./dist/components/icon-button/index.js, types: ./dist/components/icon-button/index.d.ts }
   ./icon-button/register -> { default: ./dist/components/icon-button/register.js, types: ./dist/components/icon-button/register.d.ts }
   ./package.json -> ./package.json
+  ./radio -> { default: ./dist/components/radio/index.js, types: ./dist/components/radio/index.d.ts }
+  ./radio-group -> { default: ./dist/components/radio-group/index.js, types: ./dist/components/radio-group/index.d.ts }
+  ./radio-group/register -> { default: ./dist/components/radio-group/register.js, types: ./dist/components/radio-group/register.d.ts }
+  ./radio/register -> { default: ./dist/components/radio/register.js, types: ./dist/components/radio/register.d.ts }
   ./styles -> { default: ./dist/styles/index.js, types: ./dist/styles/index.d.ts }
   ./text-field -> { default: ./dist/components/text-field/index.js, types: ./dist/components/text-field/index.d.ts }
   ./text-field/register -> { default: ./dist/components/text-field/register.js, types: ./dist/components/text-field/register.d.ts }
@@ -52,6 +56,12 @@
   src/components/icon-button/index.ts: js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:SanIconButton
   src/components/icon-button/san-icon-button.styles.ts: js:iconButtonStyles
   src/components/icon-button/san-icon-button.ts: js:SanIconButton
+  src/components/radio-group/index.ts: js:RadioGroupOrientation, js:RadioGroupSize, js:SanRadioGroup
+  src/components/radio-group/san-radio-group.styles.ts: js:radioGroupStyles
+  src/components/radio-group/san-radio-group.ts: js:SanRadioGroup
+  src/components/radio/index.ts: js:RadioSize, js:SanRadio
+  src/components/radio/san-radio.styles.ts: js:radioStyles
+  src/components/radio/san-radio.ts: js:SanRadio
   src/components/text-field/index.ts: js:SanTextField, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant
   src/components/text-field/san-text-field.styles.ts: js:textFieldStyles
   src/components/text-field/san-text-field.ts: js:SanTextField
@@ -64,7 +74,7 @@
   src/components/toggle-button/index.ts: js:SanToggleButton, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
   src/components/toggle-button/san-toggle-button.styles.ts: js:toggleButtonStyles
   src/components/toggle-button/san-toggle-button.ts: js:SanToggleButton
-  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:focusStyles, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanctuaryElement, js:SanIconButton, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
+  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:focusStyles, js:RadioGroupOrientation, js:RadioGroupSize, js:RadioSize, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanctuaryElement, js:SanIconButton, js:SanRadio, js:SanRadioGroup, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
   src/styles/focus.ts: js:focusStyles
   src/styles/index.ts: js:focusStyles, js:resetStyles
   src/styles/reset.ts: js:resetStyles
@@ -263,6 +273,53 @@
     cssprop --san-icon-button-icon-size = var(--san-size-icon-md)
     cssprop --san-icon-button-radius = var(--san-radius-md)
     cssprop --san-icon-button-size = var(--san-size-control-md)
+  <san-radio> (SanRadio)
+    attr disabled: boolean
+    attr size: RadioSize
+    attr value: string
+    slot (default)
+    part box
+    part control
+    part indicator
+    part label
+    cssprop --san-radio-bg = var(--san-surface)
+    cssprop --san-radio-border = var(--san-border-strong)
+    cssprop --san-radio-border-hover = var(--san-text-muted)
+    cssprop --san-radio-checked-bg = var(--san-glaze-bg)
+    cssprop --san-radio-checked-bg-hover = var(--san-glaze-bg-hover)
+    cssprop --san-radio-checked-border = var(--san-radio-checked-bg)
+    cssprop --san-radio-checked-fg = var(--san-glaze-fg)
+    cssprop --san-radio-gap = var(--san-space-2)
+    cssprop --san-radio-label-color = var(--san-text)
+    cssprop --san-radio-label-font = var(--san-type-body-md)
+    cssprop --san-radio-size = var(--san-size-icon-md)
+    cssprop --san-radio-target-size = var(--san-size-control-xs)
+  <san-radio-group> (SanRadioGroup)
+    attr aria-label
+    attr disabled: boolean
+    attr error: string
+    attr hint: string
+    attr label: string
+    attr name: string
+    attr orientation: RadioGroupOrientation
+    attr required: boolean
+    attr size: RadioGroupSize
+    attr value: string
+    event change: Event
+    event input: Event
+    slot (default)
+    slot error
+    slot hint
+    slot label
+    part error
+    part field
+    part footer
+    part group
+    part hint
+    part label
+    cssprop --san-radio-group-gap = var(--san-space-1)
+    cssprop --san-radio-group-label-color = var(--san-text)
+    cssprop --san-radio-group-label-font = var(--san-type-label-md)
   <san-text-field> (SanTextField)
     attr aria-label
     attr autocomplete: string

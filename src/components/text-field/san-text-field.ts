@@ -7,6 +7,7 @@ import {
   svg,
 } from "lit";
 import { live } from "lit/directives/live.js";
+import { nonNullString } from "../../internal/converters.js";
 import { fieldShellStyles } from "../../internal/field-shell.styles.js";
 import {
   FormControlController,
@@ -28,10 +29,6 @@ export type TextFieldSize = "sm" | "md" | "lg";
 export type TextFieldType = "text" | "email" | "password" | "url" | "tel" | "search";
 
 type TextFieldSlotName = "label" | "start" | "end" | "hint" | "error";
-
-const nonNullString = {
-  fromAttribute: (value: string | null): string => value ?? "",
-};
 
 function hasAssignedContent(slot: HTMLSlotElement): boolean {
   return slot.assignedNodes({ flatten: true }).some((node) => {

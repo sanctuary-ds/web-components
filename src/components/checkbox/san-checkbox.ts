@@ -7,6 +7,7 @@ import {
   svg,
 } from "lit";
 import { live } from "lit/directives/live.js";
+import { nonNullString, stringOrDefault } from "../../internal/converters.js";
 import { fieldShellStyles } from "../../internal/field-shell.styles.js";
 import {
   FormControlController,
@@ -28,15 +29,8 @@ type CheckboxFormState = "checked" | "unchecked";
 
 const DEFAULT_VALUE = "on";
 
-// Converters only run for attribute changes. Programmatic assignment of `null`/`undefined`
-// bypasses them, so the `?? ""` / `?? DEFAULT_VALUE` guards below are intentional.
-const nonNullString = {
-  fromAttribute: (value: string | null): string => value ?? "",
-};
-
-const valueOrDefault = {
-  fromAttribute: (value: string | null): string => value ?? DEFAULT_VALUE,
-};
+// Converters skip programmatic `null`; see src/internal/converters.ts for the reader guards.
+const valueOrDefault = stringOrDefault(DEFAULT_VALUE);
 
 function hasAssignedContent(slot: HTMLSlotElement): boolean {
   return slot.assignedNodes({ flatten: true }).some((node) => {

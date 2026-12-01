@@ -7,6 +7,7 @@ import {
   svg,
 } from "lit";
 import { live } from "lit/directives/live.js";
+import { nonNullString } from "../../internal/converters.js";
 import { fieldShellStyles } from "../../internal/field-shell.styles.js";
 import {
   FormControlController,
@@ -33,10 +34,6 @@ export type TextareaWrap = "soft" | "hard" | "off";
 type TextareaSlotName = "label" | "hint" | "error";
 
 const DEFAULT_ROWS = 3;
-
-const nonNullString = {
-  fromAttribute: (value: string | null): string => value ?? "",
-};
 
 function hasAssignedContent(slot: HTMLSlotElement): boolean {
   return slot.assignedNodes({ flatten: true }).some((node) => {

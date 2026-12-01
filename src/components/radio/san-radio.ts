@@ -1,4 +1,5 @@
 import { type CSSResultGroup, html, type PropertyDeclarations, type PropertyValues } from "lit";
+import { stringOrDefault } from "../../internal/converters.js";
 import { SanctuaryElement } from "../../internal/sanctuary-element.js";
 import { focusStyles } from "../../styles/focus.js";
 import { resetStyles } from "../../styles/reset.js";
@@ -13,11 +14,8 @@ const supportsInternalsAria =
 
 const DEFAULT_VALUE = "on";
 
-// Converters only run for attribute changes. Programmatic assignment of `null`/`undefined`
-// bypasses them, so the `?? "on"` guard in `value` readers is intentional.
-const valueOrDefault = {
-  fromAttribute: (value: string | null): string => value ?? DEFAULT_VALUE,
-};
+// Converters skip programmatic `null`; see src/internal/converters.ts for the reader guards.
+const valueOrDefault = stringOrDefault(DEFAULT_VALUE);
 
 /**
  * Single option of a `<san-radio-group>`.

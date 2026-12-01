@@ -604,6 +604,25 @@ describe("<san-radio-group> / <san-radio>", () => {
     expect(indicator(radios[1] as SanRadio)).toBe("1");
   });
 
+  it("maps removed text attributes to empty strings", async () => {
+    const container = mount(
+      `<san-radio-group label="Plan" hint="Hint" error="Pick one">${PLAN}</san-radio-group>`,
+    );
+    const group = mustQuery<SanRadioGroup>(container, "san-radio-group");
+    await settle(group);
+
+    group.removeAttribute("error");
+    group.removeAttribute("hint");
+    group.removeAttribute("label");
+    await settle(group);
+
+    expect(group.error).toBe("");
+    expect(group.hint).toBe("");
+    expect(group.label).toBe("");
+    expect(hasState(group, "error")).toBe(false);
+    expect(getRadiogroup(group).hasAttribute("aria-invalid")).toBe(false);
+  });
+
   it("tolerates programmatic null text and value assignments", async () => {
     const container = mount(`
       <form><san-radio-group name="plan" label="Plan" value="pro">${PLAN}</san-radio-group></form>

@@ -6,6 +6,7 @@ import {
   type PropertyValues,
   svg,
 } from "lit";
+import { nonNullString } from "../../internal/converters.js";
 import { fieldShellStyles } from "../../internal/field-shell.styles.js";
 import type { FormValidityInput, FormValue } from "../../internal/form-control-controller.js";
 import { FormControlElement } from "../../internal/form-control-element.js";
@@ -21,12 +22,6 @@ export type RadioGroupSize = "sm" | "md" | "lg";
 export type RadioGroupOrientation = "vertical" | "horizontal";
 
 type RadioGroupSlotName = "label" | "hint" | "error";
-
-// Converters only run for attribute changes. Programmatic assignment of `null`/`undefined`
-// bypasses them, so the `?? ""` guards below are intentional.
-const nonNullString = {
-  fromAttribute: (value: string | null): string => value ?? "",
-};
 
 const NEXT_KEYS = new Set(["ArrowDown", "ArrowRight"]);
 const PREVIOUS_KEYS = new Set(["ArrowUp", "ArrowLeft"]);

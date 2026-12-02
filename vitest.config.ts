@@ -2,6 +2,7 @@ import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 import type { BrowserCommand } from "vitest/node";
 import type { AxRadio } from "./test/helpers/ax.js";
+import type { MediaEmulationOptions } from "./test/helpers/media.js";
 
 interface CdpFrameTree {
   frame: { id: string; url: string };
@@ -58,6 +59,13 @@ const axRadios: BrowserCommand<[], Promise<AxRadio[]>> = async (context) => {
   }
 };
 
+const emulateMedia: BrowserCommand<[MediaEmulationOptions], Promise<void>> = async (
+  context,
+  options,
+) => {
+  await context.page.emulateMedia(options);
+};
+
 export default defineConfig({
   optimizeDeps: {
     include: ["lit/directives/live.js"],
@@ -69,7 +77,7 @@ export default defineConfig({
       enabled: true,
       headless: true,
       provider: playwright(),
-      commands: { axRadios },
+      commands: { axRadios, emulateMedia },
       instances: [{ browser: "chromium" }],
     },
   },

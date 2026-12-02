@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.2.0](https://github.com/sanctuary-ds/web-components/compare/v0.1.0...v0.2.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **release:** Requires `@sanctuary-ds/tokens >= 0.5.0` (raised from `>= 0.4.0` after migrating all components to the 0.5.0 semantic token surface).
+
+### Features
+
+* **checkbox:** add &lt;san-checkbox&gt; form-associated checkbox ([372e4b3](https://github.com/sanctuary-ds/web-components/commit/372e4b3298ba75f2f1802a6ba68c9f8d086dd04f))
+* **face:** add shared form-associated custom element controller ([afff365](https://github.com/sanctuary-ds/web-components/commit/afff365c36ed3d72186286d3f5a38c9ce3cdf30f))
+* **radio:** add &lt;san-radio-group&gt; form-associated group and &lt;san-radio&gt; option ([9a6c291](https://github.com/sanctuary-ds/web-components/commit/9a6c291458059fbf1c0222e4653de47905fa908e))
+* **switch:** add form-associated san-switch component ([4d35f64](https://github.com/sanctuary-ds/web-components/commit/4d35f6471817fe0e247fbebec2cf32f7e431610f))
+* **text-field:** add &lt;san-text-field&gt; and shared internal field shell ([947a084](https://github.com/sanctuary-ds/web-components/commit/947a084274678a46a1832f36ddd9ddf5e34ff2fa))
+* **textarea:** add &lt;san-textarea&gt; form-associated multi-line control ([8a32d17](https://github.com/sanctuary-ds/web-components/commit/8a32d17a4cd112fdb91389066a5246f08e5fcb6f))
+* **tokens:** migrate to @sanctuary-ds/tokens 0.5.0 ([a4f1534](https://github.com/sanctuary-ds/web-components/commit/a4f1534d5e1d6b9702814240f8b2e82c827fce72))
+
+
+### Bug Fixes
+
+* **checkbox:** contain hit target in flow and clarify checked lifecycle ([3a77447](https://github.com/sanctuary-ds/web-components/commit/3a7744784c75a73a781c47f543c3b55a7a590102))
+* **face:** refine anchor fallback, sync guards, and constraint test coverage ([81fdb2d](https://github.com/sanctuary-ds/web-components/commit/81fdb2d345809ea96ee6851d27b2781436736661))
+* **radio:** default radio value to "on" and pin runtime form sync ([dba4229](https://github.com/sanctuary-ds/web-components/commit/dba422922c2847c226f1223479e7e00444112be3))
+* **radio:** resolve review advisories for focus, hover border, and upgrade order ([d4fbeef](https://github.com/sanctuary-ds/web-components/commit/d4fbeef6f715dd81f3248c078f1a8fac0e641182))
+* **radio:** submit and validate only a value that matches an option ([a0407f6](https://github.com/sanctuary-ds/web-components/commit/a0407f6dffbbc0f222c2ae0f4d3f31578261e81d))
+* **text-field:** align with tokens 0.5.0 and apply review polish ([8fbb65e](https://github.com/sanctuary-ds/web-components/commit/8fbb65ef2583b243306afbe42638e52cdaf51a8d))
+* **text-field:** prevent crash when removing string attributes ([db75dc4](https://github.com/sanctuary-ds/web-components/commit/db75dc41fe9cf3426618adc37fedd6b7bdace18a))
+* **textarea:** eliminate stale dirty-value flag and sync defaultValue ([81d33a2](https://github.com/sanctuary-ds/web-components/commit/81d33a25f9fcd011b0ced09aca912dcbd1206a02))
+
+
+### Miscellaneous
+
+* **release:** prepare 0.2.0 for Phase 2 form controls ([e6978f6](https://github.com/sanctuary-ds/web-components/commit/e6978f655278737f77dc5d82859855a71b1cc67c))
+
 ## 0.1.0 (2026-11-22)
 
 

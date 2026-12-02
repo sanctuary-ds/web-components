@@ -110,6 +110,14 @@
       "types": "./dist/components/radio-group/register.d.ts",
       "default": "./dist/components/radio-group/register.js"
     },
+    "./switch": {
+      "types": "./dist/components/switch/index.d.ts",
+      "default": "./dist/components/switch/index.js"
+    },
+    "./switch/register": {
+      "types": "./dist/components/switch/register.d.ts",
+      "default": "./dist/components/switch/register.js"
+    },
     "./text-field": {
       "types": "./dist/components/text-field/index.d.ts",
       "default": "./dist/components/text-field/index.js"

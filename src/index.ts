@@ -32,6 +32,11 @@ export {
   SanRadioGroup,
 } from "./components/radio-group/index.js";
 export {
+  SanSwitch,
+  type SwitchLabelPosition,
+  type SwitchSize,
+} from "./components/switch/index.js";
+export {
   SanTextField,
   type TextFieldSize,
   type TextFieldType,

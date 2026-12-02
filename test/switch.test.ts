@@ -3,6 +3,7 @@ import { userEvent } from "vitest/browser";
 import { SanSwitch } from "../src/components/switch/index.js";
 import "../src/components/switch/register.js";
 import { expectAccessible } from "./helpers/a11y.js";
+import { emulateMedia } from "./helpers/media.js";
 
 function mount(markup: string): HTMLElement {
   const container = document.createElement("div");
@@ -442,6 +443,83 @@ describe("<san-switch>", () => {
     sw.focus();
     expect(document.activeElement).toBe(sw);
     expect(sw.shadowRoot?.activeElement).toBe(getInput(sw));
+  });
+
+  it("maps track and thumb colors to system colors under forced-colors: active", async () => {
+    await emulateMedia({ forcedColors: "active" });
+    try {
+      const container = mount(`
+        <san-switch id="off" label="Off"></san-switch>
+        <san-switch id="on" label="On" checked></san-switch>
+        <san-switch id="dis-off" label="Disabled off" disabled></san-switch>
+        <san-switch id="dis-on" label="Disabled on" disabled checked></san-switch>
+      `);
+      const off = mustQuery<SanSwitch>(container, "#off");
+      const on = mustQuery<SanSwitch>(container, "#on");
+      const disOff = mustQuery<SanSwitch>(container, "#dis-off");
+      const disOn = mustQuery<SanSwitch>(container, "#dis-on");
+      await Promise.all([
+        off.updateComplete,
+        on.updateComplete,
+        disOff.updateComplete,
+        disOn.updateComplete,
+      ]);
+
+      const systemColor = (keyword: string): string => {
+        const probe = document.createElement("span");
+        probe.style.forcedColorAdjust = "none";
+        probe.style.color = keyword;
+        container.append(probe);
+        return getComputedStyle(probe).color;
+      };
+
+      const canvas = systemColor("Canvas");
+      const buttonText = systemColor("ButtonText");
+      const highlight = systemColor("Highlight");
+      const highlightText = systemColor("HighlightText");
+      const grayText = systemColor("GrayText");
+
+      expect(getComputedStyle(getInput(off)).backgroundColor).toBe(canvas);
+      expect(getComputedStyle(getInput(off)).borderTopColor).toBe(buttonText);
+      expect(
+        getComputedStyle(mustShadowQuery<HTMLElement>(off, "[part='thumb']")).backgroundColor,
+      ).toBe(buttonText);
+
+      expect(getComputedStyle(getInput(on)).backgroundColor).toBe(highlight);
+      expect(getComputedStyle(getInput(on)).borderTopColor).toBe(highlight);
+      expect(
+        getComputedStyle(mustShadowQuery<HTMLElement>(on, "[part='thumb']")).backgroundColor,
+      ).toBe(highlightText);
+
+      expect(getComputedStyle(getInput(disOff)).borderTopColor).toBe(grayText);
+      expect(
+        getComputedStyle(mustShadowQuery<HTMLElement>(disOff, "[part='thumb']")).backgroundColor,
+      ).toBe(grayText);
+
+      expect(getComputedStyle(getInput(disOn)).backgroundColor).toBe(grayText);
+      expect(getComputedStyle(getInput(disOn)).borderTopColor).toBe(grayText);
+      expect(
+        getComputedStyle(mustShadowQuery<HTMLElement>(disOn, "[part='thumb']")).backgroundColor,
+      ).toBe(canvas);
+    } finally {
+      await emulateMedia({ forcedColors: null });
+    }
+  });
+
+  it("suppresses track and thumb transitions under prefers-reduced-motion: reduce", async () => {
+    await emulateMedia({ reducedMotion: "reduce" });
+    try {
+      const container = mount('<san-switch label="Reduced motion"></san-switch>');
+      const sw = mustQuery<SanSwitch>(container, "san-switch");
+      await sw.updateComplete;
+
+      expect(getComputedStyle(getInput(sw)).transitionDuration).toBe("0s");
+      expect(
+        getComputedStyle(mustShadowQuery<HTMLElement>(sw, "[part='thumb']")).transitionDuration,
+      ).toBe("0s");
+    } finally {
+      await emulateMedia({ reducedMotion: null });
+    }
   });
 
   for (const flavor of ["lauds", "compline"]) {

@@ -75,6 +75,7 @@ export const textFieldStyles = css`
   }
 
   .action-button {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -92,13 +93,12 @@ export const textFieldStyles = css`
       color var(--san-duration-instant) var(--san-ease-standard);
   }
 
-  .action-button:hover:not(:disabled) {
-    background: var(--san-state-layer-hover);
-    color: var(--san-text);
+  .action-button::before {
+    transition-duration: var(--san-duration-instant);
   }
 
-  .action-button:active:not(:disabled) {
-    background: var(--san-state-layer-pressed);
+  .action-button:hover:not(:disabled) {
+    color: var(--san-text);
   }
 
   .action-button:disabled {
@@ -114,7 +114,8 @@ export const textFieldStyles = css`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .action-button {
+    .action-button,
+    .action-button::before {
       transition: none;
     }
   }

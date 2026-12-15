@@ -9,6 +9,7 @@ import type { ButtonIntent, ButtonSize } from "../../internal/button-base.js";
 import { buttonSharedStyles } from "../../internal/button-shared.styles.js";
 import { DescriptionController, descriptions } from "../../internal/description.js";
 import { SanctuaryElement } from "../../internal/sanctuary-element.js";
+import { stateLayerStyles } from "../../internal/state-layer.styles.js";
 import { focusStyles } from "../../styles/focus.js";
 import { resetStyles } from "../../styles/reset.js";
 import { toggleButtonStyles } from "./san-toggle-button.styles.js";
@@ -96,6 +97,7 @@ export class SanToggleButton extends SanctuaryElement {
   static override styles: CSSResultGroup = [
     resetStyles,
     focusStyles,
+    stateLayerStyles,
     buttonSharedStyles,
     toggleButtonStyles,
   ];
@@ -283,7 +285,7 @@ export class SanToggleButton extends SanctuaryElement {
     return html`
       <button
         part="base"
-        class="control"
+        class="control state-layer"
         type="button"
         ?disabled=${this.disabled}
         aria-pressed=${this.pressed ? "true" : "false"}

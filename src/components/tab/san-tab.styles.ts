@@ -26,28 +26,11 @@ export const tabStyles = css`
     transition: color var(--san-duration-fast) var(--san-ease-standard);
   }
 
-  /* Neutral hover state layer, as in the button family. */
-  :host::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background-color: transparent;
-    pointer-events: none;
-    transition: background-color var(--san-duration-fast) var(--san-ease-standard);
-  }
+  /* The hover and pressed layer comes from the shared host state layer. */
 
   /* Excludes [selected]: this selector outranks :host([selected]) and would drop the accent. */
   :host(:not([disabled]):not([selected]):hover) {
     color: var(--san-text);
-  }
-
-  :host(:not([disabled]):hover)::before {
-    background-color: var(--san-state-layer-hover);
-  }
-
-  :host(:not([disabled]):active)::before {
-    background-color: var(--san-state-layer-pressed);
   }
 
   :host([selected]) {
@@ -124,7 +107,6 @@ export const tabStyles = css`
 
   @media (prefers-reduced-motion: reduce) {
     :host,
-    :host::before,
     .indicator {
       transition: none;
     }

@@ -233,14 +233,14 @@ export const buttonSharedStyles = css`
       translate var(--san-duration-fast) var(--san-ease-standard);
   }
 
-  .control::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background-color: transparent;
-    pointer-events: none;
-    transition: background-color var(--san-duration-fast) var(--san-ease-standard);
+  /* Filled variants change their container on hover instead of painting a hover layer. */
+  :host(:not([variant="soft"], [variant="outlined"], [variant="ghost"])) .control {
+    --_state-layer-hover: transparent;
+  }
+
+  :host(:state(loading)) .control {
+    --_state-layer-hover: transparent;
+    --_state-layer-pressed: transparent;
   }
 
   :host(:not([disabled]):not(:disabled):not(:state(loading))) .control:hover {
@@ -249,20 +249,10 @@ export const buttonSharedStyles = css`
     box-shadow: var(--_shadow-hover);
   }
 
-  /* :not(:active) lets the pressed layer below show while the pointer is still over the control. */
-  :host(:not([disabled]):not(:disabled):not(:state(loading)):is([variant="soft"], [variant="outlined"], [variant="ghost"]))
-    .control:hover:not(:active)::before {
-    background-color: var(--san-state-layer-hover);
-  }
-
   :host(:not([disabled]):not(:disabled):not(:state(loading))) .control:active {
     translate: 0 1px;
     box-shadow: var(--_shadow);
     transition-duration: var(--san-duration-instant);
-  }
-
-  :host(:not([disabled]):not(:disabled):not(:state(loading))) .control:active::before {
-    background-color: var(--san-state-layer-pressed);
   }
 
   :host(:is([disabled], :disabled)) .control {
@@ -294,8 +284,7 @@ export const buttonSharedStyles = css`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .control,
-    .control::before {
+    .control {
       transition: none;
     }
 

@@ -277,7 +277,7 @@ export abstract class ButtonBase extends SanctuaryElement {
       return html`
         <a
           part="base"
-          class="control"
+          class="control state-layer"
           role=${disabled ? "link" : nothing}
           href=${disabled ? nothing : this.href}
           target=${this.target ?? nothing}
@@ -296,7 +296,7 @@ export abstract class ButtonBase extends SanctuaryElement {
     return html`
       <button
         part="base"
-        class="control"
+        class="control state-layer"
         type=${this.type}
         ?disabled=${disabled}
         aria-label=${ariaLabel ?? nothing}

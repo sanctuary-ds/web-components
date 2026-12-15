@@ -15,6 +15,7 @@ import {
   type FormValue,
 } from "../../internal/form-control-controller.js";
 import { FormControlElement } from "../../internal/form-control-element.js";
+import { stateLayerStyles } from "../../internal/state-layer.styles.js";
 import { focusStyles } from "../../styles/focus.js";
 import { resetStyles } from "../../styles/reset.js";
 import { textFieldStyles } from "./san-text-field.styles.js";
@@ -122,6 +123,7 @@ export class SanTextField extends FormControlElement {
     resetStyles,
     focusStyles,
     fieldShellStyles,
+    stateLayerStyles,
     textFieldStyles,
   ];
 
@@ -495,7 +497,7 @@ export class SanTextField extends FormControlElement {
               ? html`
                 <button
                   type="button"
-                  class="action-button"
+                  class="action-button state-layer"
                   part="clear-button"
                   aria-label=${this.clearLabel || "Clear"}
                   @click=${this.#handleClear}
@@ -511,7 +513,7 @@ export class SanTextField extends FormControlElement {
               ? html`
                 <button
                   type="button"
-                  class="action-button"
+                  class="action-button state-layer"
                   part="password-toggle"
                   ?disabled=${this.isDisabled}
                   aria-pressed=${this.#passwordVisible ? "true" : "false"}

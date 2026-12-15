@@ -474,6 +474,29 @@ describe("<san-tabs>", () => {
     }
   });
 
+  it("sizes unsized start and end icons by tab size", async () => {
+    const icon = (slot: string) =>
+      `<svg slot="${slot}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" /></svg>`;
+    const markup = `
+      <san-tabs label="Views">
+        <san-tab slot="tab" value="a">${icon("start")}Overview${icon("end")}</san-tab>
+        <san-tab-panel value="a">Panel</san-tab-panel>
+      </san-tabs>
+    `;
+    const expected: Record<string, number> = { sm: 16, md: 20, lg: 24 };
+    for (const [size, px] of Object.entries(expected)) {
+      const tabs = await render(markup, { size });
+      for (const svg of tabs.querySelectorAll("svg")) {
+        const rect = svg.getBoundingClientRect();
+        expect([size, rect.width, rect.height]).toEqual([size, px, px]);
+      }
+      tabs.remove();
+    }
+
+    const custom = await render(markup, { style: "--san-tab-icon-size: 2rem" });
+    expect(custom.querySelector("svg")?.getBoundingClientRect().width).toBe(32);
+  });
+
   for (const flavor of ["lauds", "compline"]) {
     it(`has no axe violations in ${flavor}`, async () => {
       const container = document.createElement("main");

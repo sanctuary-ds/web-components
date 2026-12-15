@@ -73,6 +73,8 @@ export const tabStyles = css`
   ::slotted([slot="start"]),
   ::slotted([slot="end"]) {
     flex-shrink: 0;
+    inline-size: var(--san-tab-icon-size, var(--_san-tabs-icon-size, var(--san-size-icon-md)));
+    block-size: var(--san-tab-icon-size, var(--_san-tabs-icon-size, var(--san-size-icon-md)));
   }
 
   /*

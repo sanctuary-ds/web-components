@@ -57,9 +57,10 @@ Cross-repository contracts live in [`tokens/docs/ecosystem.md`](https://github.c
 ### Phase 3: Navigation & overlays (`0.3.0`)
 
 - [x] Shared internal `RovingFocusController` (arrow-key roving focus reused by radio group, toggle button group, tabs, and menu)
-- [ ] `<san-tabs>` / `<san-tab>` / `<san-tab-panel>`
+- [x] `<san-tabs>` / `<san-tab>` / `<san-tab-panel>`
 - [ ] `<san-dialog>` (native `<dialog>` + Top Layer)
 - [ ] `<san-tooltip>` (Popover `hint` + accessible fallback; establishes the shared Popover / Anchor Positioning overlay base)
+- [ ] Shared internal state-layer styles (`src/styles/state-layer.ts`: one `::before` layer over `--san-state-layer-*` with an internal `--_state-layer-color` hook, pointer and `:state(highlighted)` parity, hover only under `@media (hover: hover)`, forced-colors fallbacks; migrates button, chip, text-field, and tab)
 - [ ] `<san-menu>` / `<san-menu-item>` (reuses the tooltip overlay base and the roving focus controller)
 
 ### Phase 4: Composite controls (`0.4.0`)

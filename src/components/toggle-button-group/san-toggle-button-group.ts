@@ -1,4 +1,5 @@
 import { type CSSResultGroup, html, type PropertyDeclarations, type PropertyValues } from "lit";
+import { supportsInternalsAria } from "../../internal/aria.js";
 import { RovingFocusController } from "../../internal/roving-focus-controller.js";
 import { SanctuaryElement } from "../../internal/sanctuary-element.js";
 import { resetStyles } from "../../styles/reset.js";
@@ -15,9 +16,6 @@ export type ToggleButtonGroupSelection = "single" | "multiple";
 
 /** Layout and keyboard navigation axis of `<san-toggle-button-group>`. */
 export type ToggleButtonGroupOrientation = "horizontal" | "vertical";
-
-const supportsInternalsAria =
-  typeof ElementInternals !== "undefined" && "role" in ElementInternals.prototype;
 
 function isToggleButton(element: Element): element is SanToggleButton {
   return element.tagName.toLowerCase() === "san-toggle-button";

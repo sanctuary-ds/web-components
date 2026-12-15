@@ -1,4 +1,5 @@
 import { type CSSResultGroup, html, type PropertyDeclarations, type PropertyValues } from "lit";
+import { supportsInternalsAria } from "../../internal/aria.js";
 import { stringOrDefault } from "../../internal/converters.js";
 import { SanctuaryElement } from "../../internal/sanctuary-element.js";
 import { focusStyles } from "../../styles/focus.js";
@@ -8,9 +9,6 @@ import { radioStyles } from "./san-radio.styles.js";
 
 /** Size scale of `<san-radio>`; set by the parent `<san-radio-group>`. */
 export type RadioSize = "sm" | "md" | "lg";
-
-const supportsInternalsAria =
-  typeof ElementInternals !== "undefined" && "role" in ElementInternals.prototype;
 
 const DEFAULT_VALUE = "on";
 

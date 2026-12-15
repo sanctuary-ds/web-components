@@ -454,7 +454,11 @@ describe("<san-toggle-button-group>", () => {
     document.body.append(after);
     await flushGroup(group);
 
-    const [left, , center, right] = getButtonQuad(group);
+    const [left, mid, center, right] = getButtonQuad(group);
+
+    // Disabled buttons stay out of the tab sequence but keep an explicit tabindex.
+    expect(mid.tabIndex).toBe(-1);
+    expect([left.tabIndex, center.tabIndex, right.tabIndex]).toEqual([0, -1, -1]);
 
     before.focus();
     await userEvent.tab();

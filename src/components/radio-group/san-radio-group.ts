@@ -10,6 +10,7 @@ import { nonNullString } from "../../internal/converters.js";
 import { fieldShellStyles } from "../../internal/field-shell.styles.js";
 import type { FormValidityInput, FormValue } from "../../internal/form-control-controller.js";
 import { FormControlElement } from "../../internal/form-control-element.js";
+import { RovingFocusController } from "../../internal/roving-focus-controller.js";
 import { focusStyles } from "../../styles/focus.js";
 import { resetStyles } from "../../styles/reset.js";
 import type { SanRadio } from "../radio/san-radio.js";
@@ -22,9 +23,6 @@ export type RadioGroupSize = "sm" | "md" | "lg";
 export type RadioGroupOrientation = "vertical" | "horizontal";
 
 type RadioGroupSlotName = "label" | "hint" | "error";
-
-const NEXT_KEYS = new Set(["ArrowDown", "ArrowRight"]);
-const PREVIOUS_KEYS = new Set(["ArrowUp", "ArrowLeft"]);
 
 let valueMissingProbe: HTMLInputElement | null = null;
 
@@ -48,13 +46,6 @@ function isRadio(node: Element): node is SanRadio {
  */
 function isUpgraded(radio: SanRadio): boolean {
   return typeof radio.requestUpdate === "function";
-}
-
-/** Signed roving step for an arrow key (`0` for other keys); left/right flip under RTL. */
-function arrowStep(arrow: string, rtl: boolean): number {
-  const step = NEXT_KEYS.has(arrow) ? 1 : PREVIOUS_KEYS.has(arrow) ? -1 : 0;
-  const horizontal = arrow === "ArrowLeft" || arrow === "ArrowRight";
-  return rtl && horizontal ? -step : step;
 }
 
 function radioValue(radio: SanRadio): string {
@@ -178,6 +169,12 @@ export class SanRadioGroup extends FormControlElement {
     this.orientation = "vertical";
     this.addEventListener("click", this.#handleClick);
     this.addEventListener("keydown", this.#handleKeyDown);
+    // Arrows move focus and selection on either axis, like native radios.
+    new RovingFocusController<SanRadio>(this, {
+      getItems: () => this.#getRadios().filter((radio) => this.#isSelectable(radio)),
+      findItem: (event) => this.#findRadio(event),
+      onNavigate: (radio) => this.#select(radio),
+    });
   }
 
   /**
@@ -438,22 +435,6 @@ export class SanRadioGroup extends FormControlElement {
     if (event.key === " ") {
       event.preventDefault();
       this.#select(current);
-      return;
-    }
-
-    const step = arrowStep(event.key, getComputedStyle(this).direction === "rtl");
-    if (step === 0) {
-      return;
-    }
-
-    event.preventDefault();
-    const enabled = this.#getRadios().filter((radio) => this.#isSelectable(radio));
-    // `current` is selectable (checked above), so it is always in `enabled`.
-    const index = enabled.indexOf(current);
-    const next = enabled[(index + step + enabled.length) % enabled.length];
-    if (next) {
-      next.focus();
-      this.#select(next);
     }
   };
 

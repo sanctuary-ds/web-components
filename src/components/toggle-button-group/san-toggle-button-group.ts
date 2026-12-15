@@ -1,4 +1,5 @@
 import { type CSSResultGroup, html, type PropertyDeclarations, type PropertyValues } from "lit";
+import { RovingFocusController } from "../../internal/roving-focus-controller.js";
 import { SanctuaryElement } from "../../internal/sanctuary-element.js";
 import { resetStyles } from "../../styles/reset.js";
 import type {
@@ -17,9 +18,6 @@ export type ToggleButtonGroupOrientation = "horizontal" | "vertical";
 
 const supportsInternalsAria =
   typeof ElementInternals !== "undefined" && "role" in ElementInternals.prototype;
-
-const hasNativeFocusGroup =
-  typeof HTMLElement !== "undefined" && "focusGroup" in HTMLElement.prototype;
 
 function isToggleButton(element: Element): element is SanToggleButton {
   return element.tagName.toLowerCase() === "san-toggle-button";
@@ -122,23 +120,29 @@ export class SanToggleButtonGroup extends SanctuaryElement {
     this.separated = false;
     this.disabled = false;
     this.label = "";
+    // Native `focusgroup` is not used even where it ships: one JS implementation keeps
+    // keyboard behavior identical across browsers and covered by tests.
+    new RovingFocusController<SanToggleButton>(this, {
+      getItems: () => this.#getButtons().filter((button) => !button.disabled),
+      findItem: (event) => this.#findButtonFromEvent(event),
+      orientation: () => (this.orientation === "vertical" ? "vertical" : "horizontal"),
+      homeEnd: true,
+      onNavigate: (button) => {
+        this.#activeTabStop = button;
+        this.#syncTabIndexes(this.#getButtons());
+      },
+    });
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener("click", this.#handleHostClickCapture, { capture: true });
-    if (!hasNativeFocusGroup) {
-      this.addEventListener("focusin", this.#handleFocusIn);
-      this.addEventListener("keydown", this.#handleKeyDown);
-    }
+    this.addEventListener("focusin", this.#handleFocusIn);
   }
 
   override disconnectedCallback(): void {
     this.removeEventListener("click", this.#handleHostClickCapture, { capture: true });
-    if (!hasNativeFocusGroup) {
-      this.removeEventListener("focusin", this.#handleFocusIn);
-      this.removeEventListener("keydown", this.#handleKeyDown);
-    }
+    this.removeEventListener("focusin", this.#handleFocusIn);
     super.disconnectedCallback();
   }
 
@@ -178,9 +182,7 @@ export class SanToggleButtonGroup extends SanctuaryElement {
       this.#syncSelectionFromButtons(buttons);
     }
 
-    if (!hasNativeFocusGroup) {
-      this.#syncTabIndexes(buttons);
-    }
+    this.#syncTabIndexes(buttons);
   }
 
   protected override updated(changedProperties: PropertyValues<this>): void {
@@ -404,7 +406,7 @@ export class SanToggleButtonGroup extends SanctuaryElement {
     }
 
     this.#syncSelectionFromButtons(buttons);
-    if (!hasNativeFocusGroup && !button.disabled) {
+    if (!button.disabled) {
       this.#activeTabStop = button;
       this.#syncTabIndexes(buttons);
     }
@@ -419,9 +421,7 @@ export class SanToggleButtonGroup extends SanctuaryElement {
       this.#enforceSingleSelection(buttons);
     }
     this.#syncSelectionFromButtons(buttons);
-    if (!hasNativeFocusGroup) {
-      this.#syncTabIndexes(buttons);
-    }
+    this.#syncTabIndexes(buttons);
   };
 
   readonly #handleFocusIn = (event: FocusEvent): void => {
@@ -433,67 +433,9 @@ export class SanToggleButtonGroup extends SanctuaryElement {
     this.#syncTabIndexes(this.#getButtons());
   };
 
-  readonly #handleKeyDown = (event: KeyboardEvent): void => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
-      return;
-    }
-
-    const buttons = this.#getButtons();
-    const enabled = buttons.filter((button) => !button.disabled);
-    if (enabled.length === 0) {
-      return;
-    }
-
-    const current = this.#findButtonFromEvent(event);
-    const currentIndex = current ? enabled.indexOf(current) : -1;
-    if (currentIndex === -1) {
-      return;
-    }
-
-    const vertical = this.orientation === "vertical";
-    const rtl = getComputedStyle(this).direction === "rtl";
-
-    let nextIndex: number | null = null;
-    if (event.key === "Home") {
-      nextIndex = 0;
-    } else if (event.key === "End") {
-      nextIndex = enabled.length - 1;
-    } else if (vertical) {
-      if (event.key === "ArrowDown") {
-        nextIndex = (currentIndex + 1) % enabled.length;
-      } else if (event.key === "ArrowUp") {
-        nextIndex = (currentIndex - 1 + enabled.length) % enabled.length;
-      }
-    } else {
-      const forward = rtl ? "ArrowLeft" : "ArrowRight";
-      const backward = rtl ? "ArrowRight" : "ArrowLeft";
-      if (event.key === forward) {
-        nextIndex = (currentIndex + 1) % enabled.length;
-      } else if (event.key === backward) {
-        nextIndex = (currentIndex - 1 + enabled.length) % enabled.length;
-      }
-    }
-
-    if (nextIndex === null) {
-      return;
-    }
-
-    const target = enabled[nextIndex];
-    if (!target) {
-      return;
-    }
-
-    event.preventDefault();
-    this.#activeTabStop = target;
-    this.#syncTabIndexes(buttons);
-    target.focus();
-  };
-
   protected override render() {
-    const focusgroup = this.orientation === "vertical" ? "toolbar wrap block" : "toolbar wrap";
-
     return html`
-      <div part="base" class="group" focusgroup=${focusgroup}>
+      <div part="base" class="group">
         <slot
           @slotchange=${this.#handleSlotChange}
           @change=${this.#handleChildChange}

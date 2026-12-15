@@ -114,15 +114,41 @@ const emulateMedia: BrowserCommand<[MediaEmulationOptions], Promise<void>> = asy
  * Coordinates are scaled when the orchestrator renders the test iframe scaled down.
  */
 const mouseClick: BrowserCommand<[number, number], Promise<void>> = async (context, x, y) => {
+  const point = await toPagePoint(context, x, y);
+  await context.page.mouse.click(point.x, point.y);
+};
+
+/** Moves the real mouse to test-frame viewport coordinates, driving `:hover`. */
+const mouseMove: BrowserCommand<[number, number], Promise<void>> = async (context, x, y) => {
+  const point = await toPagePoint(context, x, y);
+  await context.page.mouse.move(point.x, point.y);
+};
+
+/** Presses the real mouse button where the mouse is, driving `:active`. */
+const mouseDown: BrowserCommand<[], Promise<void>> = async (context) => {
+  await context.page.mouse.down();
+};
+
+/** Releases the real mouse button. */
+const mouseUp: BrowserCommand<[], Promise<void>> = async (context) => {
+  await context.page.mouse.up();
+};
+
+/** Maps test-frame viewport coordinates to page coordinates, scaling a scaled-down frame. */
+async function toPagePoint(
+  context: Parameters<BrowserCommand<[], unknown>>[0],
+  x: number,
+  y: number,
+): Promise<{ x: number; y: number }> {
   const frame = await context.frame();
   const box = await (await frame.frameElement()).boundingBox();
   if (!box) {
-    throw new Error("mouseClick: the test frame has no bounding box");
+    throw new Error("mouse command: the test frame has no bounding box");
   }
   const innerWidth = await frame.evaluate(() => window.innerWidth);
   const scale = innerWidth > 0 ? box.width / innerWidth : 1;
-  await context.page.mouse.click(box.x + x * scale, box.y + y * scale);
-};
+  return { x: box.x + x * scale, y: box.y + y * scale };
+}
 
 export default defineConfig({
   optimizeDeps: {
@@ -135,7 +161,7 @@ export default defineConfig({
       enabled: true,
       headless: true,
       provider: playwright(),
-      commands: { axNodes, axRadios, emulateMedia, mouseClick },
+      commands: { axNodes, axRadios, emulateMedia, mouseClick, mouseDown, mouseMove, mouseUp },
       instances: [{ browser: "chromium" }],
     },
   },

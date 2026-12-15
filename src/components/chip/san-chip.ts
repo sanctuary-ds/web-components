@@ -6,6 +6,7 @@ import {
   type PropertyValues,
 } from "lit";
 import { SanctuaryElement } from "../../internal/sanctuary-element.js";
+import { stateLayerStyles } from "../../internal/state-layer.styles.js";
 import { focusStyles } from "../../styles/focus.js";
 import { resetStyles } from "../../styles/reset.js";
 import { chipStyles } from "./san-chip.styles.js";
@@ -71,7 +72,7 @@ export class SanChip extends SanctuaryElement {
     delegatesFocus: true,
   };
 
-  static override styles: CSSResultGroup = [resetStyles, focusStyles, chipStyles];
+  static override styles: CSSResultGroup = [resetStyles, focusStyles, stateLayerStyles, chipStyles];
 
   static override properties: PropertyDeclarations = {
     variant: { type: String, reflect: true },
@@ -267,7 +268,7 @@ export class SanChip extends SanctuaryElement {
             ? html`
               <button
                 part="action"
-                class="action"
+                class="action state-layer"
                 type="button"
                 aria-pressed=${this.selected ? "true" : "false"}
                 ?disabled=${this.disabled}
@@ -303,7 +304,7 @@ export class SanChip extends SanctuaryElement {
             ? html`
               <button
                 part="remove"
-                class="remove"
+                class="remove state-layer"
                 type="button"
                 aria-label=${removeAriaLabel}
                 ?disabled=${this.disabled}

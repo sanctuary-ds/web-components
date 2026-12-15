@@ -1,6 +1,7 @@
 import { type CSSResultGroup, html, type PropertyDeclarations, type PropertyValues } from "lit";
 import { supportsInternalsAria } from "../../internal/aria.js";
 import { SanctuaryElement } from "../../internal/sanctuary-element.js";
+import { hostStateLayerStyles } from "../../internal/state-layer.styles.js";
 import { focusStyles } from "../../styles/focus.js";
 import { resetStyles } from "../../styles/reset.js";
 import { tabStyles } from "./san-tab.styles.js";
@@ -25,7 +26,12 @@ import { tabStyles } from "./san-tab.styles.js";
  * @cssprop [--san-tab-icon-size=var(--san-size-icon-md)] - Size of `start`/`end` icons (`<svg>` and `<img>`; other content keeps its own size); defaults follow the `<san-tabs>` size (sm, md, lg).
  */
 export class SanTab extends SanctuaryElement {
-  static override styles: CSSResultGroup = [resetStyles, focusStyles, tabStyles];
+  static override styles: CSSResultGroup = [
+    resetStyles,
+    focusStyles,
+    hostStateLayerStyles,
+    tabStyles,
+  ];
 
   static override properties: PropertyDeclarations = {
     value: { type: String, reflect: true },

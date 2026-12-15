@@ -327,14 +327,9 @@ export const chipStyles = css`
     cursor: pointer;
   }
 
-  .action::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background-color: transparent;
-    pointer-events: none;
-    transition: background-color var(--san-duration-fast) var(--san-ease-standard);
+  /* Filled and selected chips change their container on hover instead of painting a hover layer. */
+  :host(:is([variant="filled"], :state(selected))) .action {
+    --_state-layer-hover: transparent;
   }
 
   :host(:not([disabled])) .base:has(.action:hover) {
@@ -342,18 +337,9 @@ export const chipStyles = css`
     border-color: var(--_chip-border-hover);
   }
 
-  :host(:not([disabled]):not([variant="filled"]):not(:state(selected)))
-    .action:hover::before {
-    background-color: var(--san-state-layer-hover);
-  }
-
   :host(:not([disabled])) .base:has(.action:active) {
     translate: 0 1px;
     transition-duration: var(--san-duration-instant);
-  }
-
-  :host(:not([disabled])) .action:active::before {
-    background-color: var(--san-state-layer-pressed);
   }
 
   :host([disabled]) .action,
@@ -398,6 +384,7 @@ export const chipStyles = css`
   }
 
   .remove {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -415,14 +402,6 @@ export const chipStyles = css`
     transition: background-color var(--san-duration-fast) var(--san-ease-standard);
   }
 
-  :host(:not([disabled])) .remove:hover {
-    background-color: var(--san-state-layer-hover);
-  }
-
-  :host(:not([disabled])) .remove:active {
-    background-color: var(--san-state-layer-pressed);
-  }
-
   .remove-icon {
     inline-size: calc(var(--san-chip-icon-size, var(--_icon-size)) * 0.875);
     block-size: calc(var(--san-chip-icon-size, var(--_icon-size)) * 0.875);
@@ -431,7 +410,6 @@ export const chipStyles = css`
 
   @media (prefers-reduced-motion: reduce) {
     .base,
-    .action::before,
     .remove {
       transition: none;
     }

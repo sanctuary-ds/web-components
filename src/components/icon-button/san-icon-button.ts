@@ -13,6 +13,7 @@ import {
   type ButtonVariant as SharedButtonVariant,
 } from "../../internal/button-base.js";
 import { buttonSharedStyles } from "../../internal/button-shared.styles.js";
+import { stateLayerStyles } from "../../internal/state-layer.styles.js";
 import { focusStyles } from "../../styles/focus.js";
 import { resetStyles } from "../../styles/reset.js";
 import { iconButtonStyles } from "./san-icon-button.styles.js";
@@ -54,6 +55,7 @@ export class SanIconButton extends ButtonBase {
   static override styles: CSSResultGroup = [
     resetStyles,
     focusStyles,
+    stateLayerStyles,
     buttonSharedStyles,
     iconButtonStyles,
   ];

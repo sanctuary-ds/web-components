@@ -643,6 +643,26 @@ describe("san-dialog: motion and forced colors (S7)", () => {
     expect(properties).toEqual(expect.arrayContaining(["opacity", "scale"]));
   });
 
+  it("keeps the panel layout and position while the exit transition runs", async () => {
+    await page.viewport(1280, 900);
+    const dialog = await render(FORM);
+    await openDialog(dialog);
+    await finishTransitions(dialog);
+    const inner = nativeDialog(dialog);
+    const openRect = inner.getBoundingClientRect();
+    dialog.close();
+    expect(inner.getAnimations().length).toBeGreaterThan(0);
+    const style = getComputedStyle(inner);
+    expect(style.display).toBe("flex");
+    expect(style.flexDirection).toBe("column");
+    expect(style.position).toBe("fixed");
+    const header = (part(dialog, "header") as HTMLElement).getBoundingClientRect();
+    const body = (part(dialog, "body") as HTMLElement).getBoundingClientRect();
+    expect(body.top).toBeGreaterThanOrEqual(header.bottom);
+    // The exit starts where the open panel was: no jump out of the centered position.
+    expect(Math.abs(inner.getBoundingClientRect().top - openRect.top)).toBeLessThan(2);
+  });
+
   it("drops movement under prefers-reduced-motion", async () => {
     await emulateMedia({ reducedMotion: "reduce" });
     try {

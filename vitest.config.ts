@@ -106,6 +106,22 @@ const emulateMedia: BrowserCommand<[MediaEmulationOptions], Promise<void>> = asy
   await context.page.emulateMedia(options);
 };
 
+/**
+ * Real (trusted) mouse click at test-frame viewport coordinates. Needed for Top Layer
+ * interactions such as a `::backdrop` light dismiss, which has no element to click.
+ * Coordinates are scaled when the orchestrator renders the test iframe scaled down.
+ */
+const mouseClick: BrowserCommand<[number, number], Promise<void>> = async (context, x, y) => {
+  const frame = await context.frame();
+  const box = await (await frame.frameElement()).boundingBox();
+  if (!box) {
+    throw new Error("mouseClick: the test frame has no bounding box");
+  }
+  const innerWidth = await frame.evaluate(() => window.innerWidth);
+  const scale = innerWidth > 0 ? box.width / innerWidth : 1;
+  await context.page.mouse.click(box.x + x * scale, box.y + y * scale);
+};
+
 export default defineConfig({
   optimizeDeps: {
     include: ["lit/directives/live.js"],
@@ -117,7 +133,7 @@ export default defineConfig({
       enabled: true,
       headless: true,
       provider: playwright(),
-      commands: { axNodes, axRadios, emulateMedia },
+      commands: { axNodes, axRadios, emulateMedia, mouseClick },
       instances: [{ browser: "chromium" }],
     },
   },

@@ -24,6 +24,11 @@ export {
   type ChipVariant,
   SanChip,
 } from "./components/chip/index.js";
+export {
+  type DialogClosedBy,
+  type DialogSize,
+  SanDialog,
+} from "./components/dialog/index.js";
 export { SanIconButton } from "./components/icon-button/index.js";
 export { type RadioSize, SanRadio } from "./components/radio/index.js";
 export {

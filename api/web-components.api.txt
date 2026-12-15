@@ -14,6 +14,8 @@
   ./chip -> { default: ./dist/components/chip/index.js, types: ./dist/components/chip/index.d.ts }
   ./chip/register -> { default: ./dist/components/chip/register.js, types: ./dist/components/chip/register.d.ts }
   ./custom-elements.json -> ./custom-elements.json
+  ./dialog -> { default: ./dist/components/dialog/index.js, types: ./dist/components/dialog/index.d.ts }
+  ./dialog/register -> { default: ./dist/components/dialog/register.js, types: ./dist/components/dialog/register.d.ts }
   ./icon-button -> { default: ./dist/components/icon-button/index.js, types: ./dist/components/icon-button/index.d.ts }
   ./icon-button/register -> { default: ./dist/components/icon-button/register.js, types: ./dist/components/icon-button/register.d.ts }
   ./package.json -> ./package.json
@@ -61,6 +63,10 @@
   src/components/chip/index.ts: js:ChipIntent, js:ChipSize, js:ChipVariant, js:SanChip
   src/components/chip/san-chip.styles.ts: js:chipStyles
   src/components/chip/san-chip.ts: js:SanChip
+  src/components/dialog/index.ts: js:DialogClosedBy, js:DialogSize, js:SanDialog
+  src/components/dialog/san-dialog.styles.ts: js:dialogStyles
+  src/components/dialog/san-dialog.ts: js:SanDialog
+  src/components/dialog/scroll-lock.ts: js:lockPageScroll
   src/components/icon-button/index.ts: js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:SanIconButton
   src/components/icon-button/san-icon-button.styles.ts: js:iconButtonStyles
   src/components/icon-button/san-icon-button.ts: js:SanIconButton
@@ -94,7 +100,7 @@
   src/components/toggle-button/index.ts: js:SanToggleButton, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
   src/components/toggle-button/san-toggle-button.styles.ts: js:toggleButtonStyles
   src/components/toggle-button/san-toggle-button.ts: js:SanToggleButton
-  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:focusStyles, js:RadioGroupOrientation, js:RadioGroupSize, js:RadioSize, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanctuaryElement, js:SanIconButton, js:SanRadio, js:SanRadioGroup, js:SanSwitch, js:SanTab, js:SanTabPanel, js:SanTabs, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:SwitchLabelPosition, js:SwitchSize, js:TabsActivation, js:TabsOrientation, js:TabsSize, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
+  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:DialogClosedBy, js:DialogSize, js:focusStyles, js:RadioGroupOrientation, js:RadioGroupSize, js:RadioSize, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanctuaryElement, js:SanDialog, js:SanIconButton, js:SanRadio, js:SanRadioGroup, js:SanSwitch, js:SanTab, js:SanTabPanel, js:SanTabs, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:SwitchLabelPosition, js:SwitchSize, js:TabsActivation, js:TabsOrientation, js:TabsSize, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
   src/styles/focus.ts: js:focusStyles
   src/styles/index.ts: js:focusStyles, js:resetStyles
   src/styles/reset.ts: js:resetStyles
@@ -262,6 +268,35 @@
     cssprop --san-chip-selected-bg-hover
     cssprop --san-chip-selected-border
     cssprop --san-chip-selected-fg
+  <san-dialog> (SanDialog)
+    attr alert: boolean
+    attr close-label: string
+    attr closedby: DialogClosedBy
+    attr heading: string
+    attr hide-close-button: boolean
+    attr label: string
+    attr open: boolean
+    attr size: DialogSize
+    event beforetoggle: ToggleEvent
+    event cancel: Event
+    event close: Event
+    event toggle: ToggleEvent
+    slot (default)
+    slot footer
+    slot heading
+    part body
+    part close-button
+    part dialog
+    part footer
+    part header
+    part heading
+    cssprop --san-dialog-backdrop = var(--san-scrim)
+    cssprop --san-dialog-elevation = var(--san-elevation-5)
+    cssprop --san-dialog-max-height = calc(100dvh - 2 * var(--san-space-8))
+    cssprop --san-dialog-padding = var(--san-space-6)
+    cssprop --san-dialog-radius = var(--san-radius-xl)
+    cssprop --san-dialog-surface = var(--san-surface-raised-3)
+    cssprop --san-dialog-width = 32rem
   <san-icon-button> (SanIconButton)
     attr disabled: boolean
     attr download: string | undefined

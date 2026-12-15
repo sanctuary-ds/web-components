@@ -21,6 +21,13 @@ export const dialogStyles = css`
     --_offset: var(--san-space-2);
     --_scale: 0.96;
 
+    /*
+     * Layout and placement live outside [open]: on close, [open] and :modal drop at once
+     * while display/overlay keep the panel rendered for the exit transition.
+     */
+    position: fixed;
+    inset: 0;
+    flex-direction: column;
     box-sizing: border-box;
     inline-size: min(
       var(--san-dialog-width, var(--_size-width)),
@@ -51,7 +58,6 @@ export const dialogStyles = css`
 
   .dialog[open] {
     display: flex;
-    flex-direction: column;
     opacity: 1;
     scale: 1;
     translate: 0 0;

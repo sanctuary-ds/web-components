@@ -9,6 +9,7 @@ export const tabsStyles = css`
   :host {
     display: block;
     --_san-tabs-height: var(--san-size-control-md);
+    --_san-tabs-icon-size: var(--san-size-icon-md);
     --_san-tabs-padding-inline: var(--san-space-4);
     --_san-tabs-font-family: var(--san-type-label-md-family);
     --_san-tabs-font-size: var(--san-type-label-md-size);
@@ -25,6 +26,7 @@ export const tabsStyles = css`
 
   :host([size="sm"]) {
     --_san-tabs-height: var(--san-size-control-sm);
+    --_san-tabs-icon-size: var(--san-size-icon-sm);
     --_san-tabs-padding-inline: var(--san-space-3);
     --_san-tabs-font-family: var(--san-type-label-sm-family);
     --_san-tabs-font-size: var(--san-type-label-sm-size);
@@ -35,6 +37,7 @@ export const tabsStyles = css`
 
   :host([size="lg"]) {
     --_san-tabs-height: var(--san-size-control-lg);
+    --_san-tabs-icon-size: var(--san-size-icon-lg);
     --_san-tabs-padding-inline: var(--san-space-5);
     --_san-tabs-font-family: var(--san-type-label-lg-family);
     --_san-tabs-font-size: var(--san-type-label-lg-size);

@@ -62,7 +62,7 @@ Cross-repository contracts live in [`tokens/docs/ecosystem.md`](https://github.c
 - [x] `<san-tabs>` / `<san-tab>` / `<san-tab-panel>`
 - [x] `<san-dialog>` (native `<dialog>` + Top Layer)
 - [x] `<san-tooltip>` (Popover `hint` + accessible fallback; establishes the shared Popover / Anchor Positioning overlay base)
-- [ ] Shared internal state-layer styles (`src/styles/state-layer.ts`: one `::before` layer over `--san-state-layer-*` with an internal `--_state-layer-color` hook, pointer and `:state(highlighted)` parity, hover only under `@media (hover: hover)`, forced-colors fallbacks; migrates button, chip, text-field, and tab)
+- [ ] Shared internal state-layer styles (`src/internal/state-layer.styles.ts`, not part of the public API: one `::before` layer over `--san-state-layer-*` with internal `--_state-layer-color` / `--_state-layer-hover` / `--_state-layer-pressed` hooks, pointer and `:state(highlighted)` parity, hover only under `@media (hover: hover)`, forced-colors fallbacks; migrates button, chip, text-field, tab, and the dialog close button)
 - [ ] `<san-menu>` / `<san-menu-item>` (reuses the tooltip overlay base and the roving focus controller)
 
 ### Phase 4: Composite controls (`0.4.0`)
@@ -76,6 +76,7 @@ Built on top of Phase 2 FACE primitives and Phase 3 Popover / Anchor Positioning
 
 - [ ] Proven in `sanctuary-ds.github.io` `/components` documentation and live interactive demos.
 - [ ] Full Playwright + `axe-core` matrix across `lauds` and `compline` flavors, `forced-colors: active`, and keyboard navigation.
+- [ ] Visual regression screenshots (Vitest browser `toMatchScreenshot`) for component states, so style refactors prove zero visual change beyond computed-style assertions.
 - [ ] Stable public API report with zero unannounced breaking changes.
 
 ### Beyond `1.0.0`: Advanced data entry & display (to evaluate)

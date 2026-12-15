@@ -342,8 +342,9 @@ export const chipStyles = css`
     border-color: var(--_chip-border-hover);
   }
 
+  /* :not(:active) lets the pressed layer below show while the pointer is still over the action. */
   :host(:not([disabled]):not([variant="filled"]):not(:state(selected)))
-    .action:hover::before {
+    .action:hover:not(:active)::before {
     background-color: var(--san-state-layer-hover);
   }
 

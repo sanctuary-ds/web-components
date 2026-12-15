@@ -96,7 +96,8 @@ export const toggleButtonStyles = css`
   }
 
   /* Glazed pressed surface already uses --_glaze-bg-hover; avoid double darkening via state layer */
-  :host(:is([pressed], :state(pressed)):not([disabled])) .control:hover::before {
+  :host(:is([pressed], :state(pressed)):not([disabled]):not(:disabled):not(:state(loading)):is([variant="soft"], [variant="outlined"], [variant="ghost"]))
+    .control:hover:not(:active)::before {
     background-color: transparent;
   }
 

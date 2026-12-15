@@ -249,8 +249,9 @@ export const buttonSharedStyles = css`
     box-shadow: var(--_shadow-hover);
   }
 
+  /* :not(:active) lets the pressed layer below show while the pointer is still over the control. */
   :host(:not([disabled]):not(:disabled):not(:state(loading)):is([variant="soft"], [variant="outlined"], [variant="ghost"]))
-    .control:hover::before {
+    .control:hover:not(:active)::before {
     background-color: var(--san-state-layer-hover);
   }
 

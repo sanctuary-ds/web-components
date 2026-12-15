@@ -226,3 +226,56 @@ describe("state layer on a disabled inner native control", () => {
     expect(getComputedStyle(native, "::before").backgroundColor).toBe(TRANSPARENT);
   });
 });
+
+/*
+ * Playwright cannot emulate `hover: none`, so hover gating is pinned structurally over the
+ * CSSOM instead of behaviorally.
+ */
+describe("hover gating", () => {
+  function flatten(
+    rules: CSSRuleList,
+    media?: string,
+  ): { rule: CSSStyleRule; media?: string | undefined }[] {
+    const out: { rule: CSSStyleRule; media?: string | undefined }[] = [];
+    for (const rule of Array.from(rules)) {
+      if (rule instanceof CSSMediaRule) {
+        out.push(...flatten(rule.cssRules, rule.conditionText));
+      } else if (rule instanceof CSSStyleRule) {
+        out.push({ rule, media });
+      }
+    }
+    return out;
+  }
+
+  for (const [name, styles] of [
+    ["stateLayerStyles", stateLayerStyles],
+    ["hostStateLayerStyles", hostStateLayerStyles],
+  ] as const) {
+    describe(name, () => {
+      const rules = flatten(
+        styles.styleSheet?.cssRules ?? ({ length: 0 } as unknown as CSSRuleList),
+      );
+
+      it("applies :hover only inside @media (hover: hover)", () => {
+        const hover = rules.filter(({ rule }) => rule.selectorText.includes(":hover"));
+        expect(hover.length).toBeGreaterThan(0);
+        for (const { media } of hover) {
+          expect(media).toBe("(hover: hover)");
+        }
+      });
+
+      it("keeps :state(highlighted) and :active unconditional", () => {
+        for (const needle of [":state(highlighted)", ":active"]) {
+          const found = rules.filter(
+            ({ rule }) => rule.selectorText.includes(needle) && rule.style.backgroundColor !== "",
+          );
+          expect(found.length).toBeGreaterThan(0);
+          expect(found.some(({ media }) => media === undefined)).toBe(true);
+          for (const { media } of found) {
+            expect(media).not.toBe("(hover: hover)");
+          }
+        }
+      });
+    });
+  }
+});

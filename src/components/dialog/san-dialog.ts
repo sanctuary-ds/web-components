@@ -7,6 +7,7 @@ import {
   svg,
 } from "lit";
 import { SanctuaryElement } from "../../internal/sanctuary-element.js";
+import { stateLayerStyles } from "../../internal/state-layer.styles.js";
 import { focusStyles } from "../../styles/focus.js";
 import { resetStyles } from "../../styles/reset.js";
 import { dialogStyles } from "./san-dialog.styles.js";
@@ -84,7 +85,12 @@ const closeIcon = svg`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="fal
  * @cssprop [--san-dialog-backdrop=var(--san-scrim)] - Backdrop color behind the dialog.
  */
 export class SanDialog extends SanctuaryElement {
-  static override styles: CSSResultGroup = [resetStyles, focusStyles, dialogStyles];
+  static override styles: CSSResultGroup = [
+    resetStyles,
+    focusStyles,
+    stateLayerStyles,
+    dialogStyles,
+  ];
 
   static override properties: PropertyDeclarations = {
     open: { type: Boolean, reflect: true },
@@ -478,7 +484,7 @@ export class SanDialog extends SanctuaryElement {
             ? nothing
             : html`<button
                 part="close-button"
-                class="close"
+                class="close state-layer"
                 type="button"
                 aria-label=${closeLabel}
                 @click=${this.#handleClose}

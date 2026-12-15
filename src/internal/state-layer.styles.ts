@@ -3,7 +3,8 @@ import { type CSSResult, css, unsafeCSS } from "lit";
 /**
  * Selectors that place the state layer on one element. Every state selector ends on the
  * element that owns the `::before` layer, and all of them share the same specificity, so
- * source order decides: hover, then highlighted, then pressed, then disabled.
+ * source order decides: hover (gated by `@media (hover: hover)`), then highlighted, then
+ * pressed, then disabled.
  */
 interface StateLayerSelectors {
   /** The element that paints the layer (its `::before`). */
@@ -36,7 +37,12 @@ function stateLayer(s: StateLayerSelectors): CSSResult {
       transition: background-color var(--san-duration-fast) var(--san-ease-standard);
     }
 
-    ${before(s.hover)},
+    @media (hover: hover) {
+      ${before(s.hover)} {
+        background-color: var(--_state-layer-hover, var(--san-state-layer-hover));
+      }
+    }
+
     ${before(s.highlighted)} {
       background-color: var(--_state-layer-hover, var(--san-state-layer-hover));
     }
@@ -75,7 +81,9 @@ function stateLayer(s: StateLayerSelectors): CSSResult {
  *
  * One `::before` overlay paints `--san-state-layer-hover` on pointer hover and while the
  * host matches `:state(highlighted)` (keyboard or roving highlight, same look as hover),
- * and `--san-state-layer-pressed` while pressed. The `.state-layer` element (or an
+ * and `--san-state-layer-pressed` while pressed. Hover applies only under
+ * `@media (hover: hover)`, so touch screens never keep a sticky hover layer; pressed and
+ * highlighted stay unconditional. The `.state-layer` element (or an
  * ancestor) must establish the containing block (`position: relative`).
  *
  * Internal hooks, read on the layer and reset on `:host` so they never leak into nested

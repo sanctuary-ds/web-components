@@ -164,9 +164,7 @@ export const dialogStyles = css`
     background-color: transparent;
     color: var(--san-text-muted);
     cursor: pointer;
-    transition:
-      background-color var(--san-duration-fast) var(--san-ease-standard),
-      color var(--san-duration-fast) var(--san-ease-standard);
+    transition: color var(--san-duration-fast) var(--san-ease-standard);
   }
 
   .close svg {
@@ -180,13 +178,8 @@ export const dialogStyles = css`
 
   @media (hover: hover) {
     .close:hover {
-      background-color: var(--san-state-layer-hover);
       color: var(--san-text);
     }
-  }
-
-  .close:active {
-    background-color: var(--san-state-layer-pressed);
   }
 
   @media (prefers-reduced-motion: reduce) {

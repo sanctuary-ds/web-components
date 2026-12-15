@@ -62,7 +62,7 @@ Cross-repository contracts live in [`tokens/docs/ecosystem.md`](https://github.c
 - [x] `<san-tabs>` / `<san-tab>` / `<san-tab-panel>`
 - [x] `<san-dialog>` (native `<dialog>` + Top Layer)
 - [x] `<san-tooltip>` (Popover `hint` + accessible fallback; establishes the shared Popover / Anchor Positioning overlay base)
-- [ ] Shared internal state-layer styles (`src/internal/state-layer.styles.ts`, not part of the public API: one `::before` layer over `--san-state-layer-*` with internal `--_state-layer-color` / `--_state-layer-hover` / `--_state-layer-pressed` hooks, pointer and `:state(highlighted)` parity, hover only under `@media (hover: hover)`, forced-colors fallbacks; migrates button, chip, text-field, tab, and the dialog close button)
+- [x] Shared internal state-layer styles (`src/internal/state-layer.styles.ts`, not part of the public API: one `::before` layer over `--san-state-layer-*` with internal `--_state-layer-color` / `--_state-layer-hover` / `--_state-layer-pressed` hooks, pointer and `:state(highlighted)` parity, hover only under `@media (hover: hover)`, forced-colors fallbacks; migrates button, chip, text-field, tab, and the dialog close button)
 - [ ] `<san-menu>` / `<san-menu-item>` (reuses the tooltip overlay base and the roving focus controller)
 
 ### Phase 4: Composite controls (`0.4.0`)

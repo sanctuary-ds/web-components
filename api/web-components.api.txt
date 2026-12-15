@@ -40,6 +40,8 @@
   ./toggle-button-group -> { default: ./dist/components/toggle-button-group/index.js, types: ./dist/components/toggle-button-group/index.d.ts }
   ./toggle-button-group/register -> { default: ./dist/components/toggle-button-group/register.js, types: ./dist/components/toggle-button-group/register.d.ts }
   ./toggle-button/register -> { default: ./dist/components/toggle-button/register.js, types: ./dist/components/toggle-button/register.d.ts }
+  ./tooltip -> { default: ./dist/components/tooltip/index.js, types: ./dist/components/tooltip/index.d.ts }
+  ./tooltip/register -> { default: ./dist/components/tooltip/register.js, types: ./dist/components/tooltip/register.d.ts }
 
 ## Package metadata
   customElements: custom-elements.json
@@ -100,7 +102,10 @@
   src/components/toggle-button/index.ts: js:SanToggleButton, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
   src/components/toggle-button/san-toggle-button.styles.ts: js:toggleButtonStyles
   src/components/toggle-button/san-toggle-button.ts: js:SanToggleButton
-  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:DialogClosedBy, js:DialogSize, js:focusStyles, js:RadioGroupOrientation, js:RadioGroupSize, js:RadioSize, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanctuaryElement, js:SanDialog, js:SanIconButton, js:SanRadio, js:SanRadioGroup, js:SanSwitch, js:SanTab, js:SanTabPanel, js:SanTabs, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:SwitchLabelPosition, js:SwitchSize, js:TabsActivation, js:TabsOrientation, js:TabsSize, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
+  src/components/tooltip/index.ts: js:SanTooltip, js:TooltipPlacement
+  src/components/tooltip/san-tooltip.styles.ts: js:tooltipStyles
+  src/components/tooltip/san-tooltip.ts: js:SanTooltip
+  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:DialogClosedBy, js:DialogSize, js:focusStyles, js:RadioGroupOrientation, js:RadioGroupSize, js:RadioSize, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanctuaryElement, js:SanDialog, js:SanIconButton, js:SanRadio, js:SanRadioGroup, js:SanSwitch, js:SanTab, js:SanTabPanel, js:SanTabs, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:SanTooltip, js:SwitchLabelPosition, js:SwitchSize, js:TabsActivation, js:TabsOrientation, js:TabsSize, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant, js:TooltipPlacement
   src/styles/focus.ts: js:focusStyles
   src/styles/index.ts: js:focusStyles, js:resetStyles
   src/styles/reset.ts: js:resetStyles

@@ -1,0 +1,249 @@
+import type { ReactiveController, ReactiveControllerHost } from "lit";
+import { overlaySupport } from "./support.js";
+
+/** Preferred side of an overlay relative to its anchor; `start`/`end` follow the anchor's direction. */
+export type OverlayPlacement = "top" | "bottom" | "start" | "end";
+
+/** Physical side an overlay is placed on. */
+export type OverlaySide = "top" | "bottom" | "left" | "right";
+
+const SIDES: readonly OverlaySide[] = ["top", "bottom", "left", "right"];
+
+const OPPOSITE: Record<OverlaySide, OverlaySide> = {
+  top: "bottom",
+  bottom: "top",
+  left: "right",
+  right: "left",
+};
+
+export interface AnchorPositionOptions {
+  /** Prefix of the generated `anchor-name`, e.g. `san-tooltip` -> `--san-tooltip-1`. */
+  prefix: string;
+  /** Toggles the host's `:state(...)` custom states. */
+  setState: (name: string, active: boolean) => void;
+}
+
+let counter = 0;
+
+/**
+ * Positions a popover host next to an anchor element (shared overlay base for tooltip and
+ * menu). The host reflects its mode and side as custom states (`anchored` or `fallback`,
+ * plus `side-top|bottom|left|right`) so its styles can apply `position-area` and the gap
+ * margin on the side facing the anchor.
+ *
+ * - CSS Anchor Positioning when supported and the anchor shares the host's tree scope:
+ *   appends a generated `anchor-name` to the anchor and sets `position-anchor` on the host;
+ *   the stylesheet flips through `position-try-fallbacks`.
+ * - Otherwise a JS fallback: fixed `--_x`/`--_y` coordinates of the margin box, flipped
+ *   to the opposite side when the preferred one does not fit, and recomputed on scroll and
+ *   resize while attached.
+ */
+export class AnchorPositionController implements ReactiveController {
+  readonly #host: ReactiveControllerHost & HTMLElement;
+  readonly #options: AnchorPositionOptions;
+  readonly #name: string;
+  #anchor: HTMLElement | null = null;
+  #preferred: OverlaySide = "top";
+  #anchored = false;
+  #listening = false;
+  #previousAnchorName = "";
+  #appliedAnchorName = "";
+
+  constructor(host: ReactiveControllerHost & HTMLElement, options: AnchorPositionOptions) {
+    this.#host = host;
+    this.#options = options;
+    counter += 1;
+    this.#name = `--${options.prefix}-${counter}`;
+    host.addController(this);
+  }
+
+  /**
+   * Attaches the host to `anchor` on the preferred `placement` side. Call before showing
+   * the popover, then {@link update} once it is rendered.
+   */
+  attach(anchor: HTMLElement, placement: OverlayPlacement): void {
+    this.detach();
+    this.#anchor = anchor;
+    this.#preferred = resolveSide(anchor, placement);
+    this.#anchored =
+      overlaySupport.anchorPositioning && anchor.getRootNode() === this.#host.getRootNode();
+    this.#options.setState("anchored", this.#anchored);
+    this.#options.setState("fallback", !this.#anchored);
+    this.#setSide(this.#preferred);
+
+    if (this.#anchored) {
+      const previous = anchor.style.getPropertyValue("anchor-name").trim();
+      this.#previousAnchorName = previous;
+      this.#appliedAnchorName =
+        previous && previous !== "none" ? `${previous}, ${this.#name}` : this.#name;
+      anchor.style.setProperty("anchor-name", this.#appliedAnchorName);
+      this.#host.style.setProperty("position-anchor", this.#name);
+    } else {
+      this.#listening = true;
+      window.addEventListener("scroll", this.#handleViewportChange, {
+        capture: true,
+        passive: true,
+      });
+      window.addEventListener("resize", this.#handleViewportChange, { passive: true });
+    }
+  }
+
+  /** Recomputes the JS fallback position; a no-op with CSS Anchor Positioning. */
+  update(): void {
+    const anchor = this.#anchor;
+    if (!anchor || this.#anchored) {
+      return;
+    }
+
+    const host = this.#host;
+    host.style.setProperty("--_x", "0px");
+    host.style.setProperty("--_y", "0px");
+    const anchorRect = anchor.getBoundingClientRect();
+    const viewport = {
+      width: document.documentElement.clientWidth,
+      height: document.documentElement.clientHeight,
+    };
+
+    let side = this.#preferred;
+    let box = this.#measure(side, anchorRect);
+    if (!fitsMainAxis(side, box, viewport)) {
+      const opposite = OPPOSITE[side];
+      const flipped = this.#measure(opposite, anchorRect);
+      if (fitsMainAxis(opposite, flipped, viewport)) {
+        side = opposite;
+        box = flipped;
+      } else {
+        box = this.#measure(side, anchorRect);
+      }
+    }
+
+    let { x, y } = box;
+    if (side === "top" || side === "bottom") {
+      x = clamp(x, 0, viewport.width - box.width);
+    } else {
+      y = clamp(y, 0, viewport.height - box.height);
+    }
+    host.style.setProperty("--_x", `${x}px`);
+    host.style.setProperty("--_y", `${y}px`);
+  }
+
+  /** Stops following viewport changes while keeping the last position (exit transitions). */
+  release(): void {
+    if (this.#listening) {
+      this.#listening = false;
+      window.removeEventListener("scroll", this.#handleViewportChange, { capture: true });
+      window.removeEventListener("resize", this.#handleViewportChange);
+    }
+  }
+
+  /** Detaches from the anchor, restoring its `anchor-name` and clearing host state. */
+  detach(): void {
+    this.release();
+    const anchor = this.#anchor;
+    if (!anchor) {
+      return;
+    }
+    if (
+      this.#anchored &&
+      anchor.style.getPropertyValue("anchor-name").trim() === this.#appliedAnchorName
+    ) {
+      if (this.#previousAnchorName) {
+        anchor.style.setProperty("anchor-name", this.#previousAnchorName);
+      } else {
+        anchor.style.removeProperty("anchor-name");
+      }
+    }
+    const host = this.#host;
+    for (const property of ["position-anchor", "--_x", "--_y"]) {
+      host.style.removeProperty(property);
+    }
+    if (host.getAttribute("style") === "") {
+      host.removeAttribute("style");
+    }
+    this.#options.setState("anchored", false);
+    this.#options.setState("fallback", false);
+    this.#setSide(null);
+    this.#anchor = null;
+  }
+
+  hostDisconnected(): void {
+    this.detach();
+  }
+
+  readonly #handleViewportChange = (): void => {
+    if (this.#host.matches(":popover-open")) {
+      this.update();
+    }
+  };
+
+  #setSide(side: OverlaySide | null): void {
+    for (const candidate of SIDES) {
+      this.#options.setState(`side-${candidate}`, candidate === side);
+    }
+  }
+
+  /** Margin-box geometry of the host placed on `side` of the anchor. */
+  #measure(side: OverlaySide, anchor: DOMRect): Box {
+    this.#setSide(side);
+    const host = this.#host;
+    const style = getComputedStyle(host);
+    const width =
+      host.offsetWidth + Number.parseFloat(style.marginLeft) + Number.parseFloat(style.marginRight);
+    const height =
+      host.offsetHeight +
+      Number.parseFloat(style.marginTop) +
+      Number.parseFloat(style.marginBottom);
+    const centerX = anchor.left + anchor.width / 2 - width / 2;
+    const centerY = anchor.top + anchor.height / 2 - height / 2;
+
+    switch (side) {
+      case "top":
+        return { x: centerX, y: anchor.top - height, width, height };
+      case "bottom":
+        return { x: centerX, y: anchor.bottom, width, height };
+      case "left":
+        return { x: anchor.left - width, y: centerY, width, height };
+      case "right":
+        return { x: anchor.right, y: centerY, width, height };
+    }
+  }
+}
+
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+function resolveSide(anchor: HTMLElement, placement: OverlayPlacement): OverlaySide {
+  if (placement === "top" || placement === "bottom") {
+    return placement;
+  }
+  const rtl = getComputedStyle(anchor).direction === "rtl";
+  if (placement === "start") {
+    return rtl ? "right" : "left";
+  }
+  return rtl ? "left" : "right";
+}
+
+function fitsMainAxis(
+  side: OverlaySide,
+  box: Box,
+  viewport: { width: number; height: number },
+): boolean {
+  switch (side) {
+    case "top":
+      return box.y >= 0;
+    case "bottom":
+      return box.y + box.height <= viewport.height;
+    case "left":
+      return box.x >= 0;
+    case "right":
+      return box.x + box.width <= viewport.width;
+  }
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), Math.max(min, max));
+}

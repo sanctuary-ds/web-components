@@ -7,6 +7,7 @@ import {
 } from "lit";
 import type { ButtonIntent, ButtonSize } from "../../internal/button-base.js";
 import { buttonSharedStyles } from "../../internal/button-shared.styles.js";
+import { DescriptionController, descriptions } from "../../internal/description.js";
 import { SanctuaryElement } from "../../internal/sanctuary-element.js";
 import { focusStyles } from "../../styles/focus.js";
 import { resetStyles } from "../../styles/reset.js";
@@ -138,6 +139,18 @@ export class SanToggleButton extends SanctuaryElement {
   #hasEnd = false;
   #isIconOnly = false;
   #warnedMissingLabel = false;
+
+  readonly #descriptions = new DescriptionController(this, () =>
+    this.renderRoot?.querySelector<HTMLElement>(".control"),
+  );
+
+  /**
+   * Internal hook: describes the inner control (used by `<san-tooltip>`).
+   * @internal
+   */
+  get [descriptions](): DescriptionController {
+    return this.#descriptions;
+  }
 
   constructor() {
     super();

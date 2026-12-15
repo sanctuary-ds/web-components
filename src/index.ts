@@ -73,6 +73,7 @@ export {
   type ToggleButtonGroupOrientation,
   type ToggleButtonGroupSelection,
 } from "./components/toggle-button-group/index.js";
+export { SanTooltip, type TooltipPlacement } from "./components/tooltip/index.js";
 export { defineElement } from "./internal/register.js";
 export { SanctuaryElement } from "./internal/sanctuary-element.js";
 export { focusStyles, resetStyles } from "./styles/index.js";

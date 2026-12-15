@@ -5,6 +5,7 @@ import {
   type PropertyValues,
   type TemplateResult,
 } from "lit";
+import { DescriptionController, descriptions } from "./description.js";
 import { SanctuaryElement } from "./sanctuary-element.js";
 
 /** Visual emphasis variant of button controls. */
@@ -115,6 +116,18 @@ export abstract class ButtonBase extends SanctuaryElement {
   declare formTarget: string | undefined;
 
   #formDisabled = false;
+
+  readonly #descriptions = new DescriptionController(this, () =>
+    this.renderRoot?.querySelector<HTMLElement>(".control"),
+  );
+
+  /**
+   * Internal hook: describes the inner control (used by `<san-tooltip>`).
+   * @internal
+   */
+  get [descriptions](): DescriptionController {
+    return this.#descriptions;
+  }
 
   constructor() {
     super();

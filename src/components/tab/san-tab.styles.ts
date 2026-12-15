@@ -37,7 +37,8 @@ export const tabStyles = css`
     transition: background-color var(--san-duration-fast) var(--san-ease-standard);
   }
 
-  :host(:not([disabled]):hover) {
+  /* Excludes [selected]: this selector outranks :host([selected]) and would drop the accent. */
+  :host(:not([disabled]):not([selected]):hover) {
     color: var(--san-text);
   }
 

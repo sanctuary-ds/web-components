@@ -411,6 +411,30 @@ describe("<san-tabs>", () => {
     expect(opacities).toEqual(["1", "0", "0"]);
   });
 
+  it("keeps the accent text color on the selected tab while hovered", async () => {
+    const tabs = await render(BASIC);
+    const [general, members] = tabsOf(tabs);
+    if (!general || !members) {
+      throw new Error("Expected two tabs");
+    }
+    const probe = document.createElement("span");
+    probe.style.color = "var(--san-accent-text)";
+    document.body.append(probe);
+    const accentText = getComputedStyle(probe).color;
+
+    // Reduced motion removes the color transition, so computed colors are final.
+    await emulateMedia({ reducedMotion: "reduce" });
+    try {
+      await userEvent.hover(general);
+      expect(getComputedStyle(general).color).toBe(accentText);
+
+      await userEvent.hover(members);
+      expect(getComputedStyle(members).color).not.toBe(accentText);
+    } finally {
+      await emulateMedia({ reducedMotion: null });
+    }
+  });
+
   it("scales tab height with size", async () => {
     const tabs = await render(BASIC, { size: "sm" });
     const tab = at(tabsOf(tabs), 0);

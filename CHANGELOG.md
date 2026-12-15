@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/sanctuary-ds/web-components/compare/v0.2.0...v0.2.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **toggle-button-group:** use JS roving focus in every browser ([243d83e](https://github.com/sanctuary-ds/web-components/commit/243d83e993359c4a8baafa68c465d25e318a68ea))
+
 ## [0.2.0](https://github.com/sanctuary-ds/web-components/compare/v0.1.0...v0.2.0) (2026-12-02)
 
 

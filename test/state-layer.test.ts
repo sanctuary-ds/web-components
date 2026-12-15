@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import "../src/components/button/register.js";
 import "../src/components/chip/register.js";
+import "../src/components/dialog/register.js";
 import "../src/components/icon-button/register.js";
 import "../src/components/tab/register.js";
 import "../src/components/tab-panel/register.js";
@@ -279,6 +280,25 @@ describe("state layer parity", () => {
       await mousePress(clear);
       settle(field);
       expect(tint(clear)).toBe(token(clear, "pressed"));
+    });
+  });
+
+  describe("<san-dialog> close button", () => {
+    it("tints the close button on hover and press", async () => {
+      const dialog = await render<HTMLElement & { show(): void; updateComplete: Promise<unknown> }>(
+        `<san-dialog heading="Title"><p>Body</p></san-dialog>`,
+      );
+      dialog.show();
+      await dialog.updateComplete;
+      const close = inner(dialog, ".close");
+      settle(dialog);
+      expect(tint(close)).toBe(TRANSPARENT);
+      await mouseHover(close);
+      settle(dialog);
+      expect(tint(close)).toBe(token(close, "hover"));
+      await mousePress(close);
+      settle(dialog);
+      expect(tint(close)).toBe(token(close, "pressed"));
     });
   });
 });

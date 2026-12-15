@@ -118,6 +118,30 @@
       "types": "./dist/components/switch/register.d.ts",
       "default": "./dist/components/switch/register.js"
     },
+    "./tab": {
+      "types": "./dist/components/tab/index.d.ts",
+      "default": "./dist/components/tab/index.js"
+    },
+    "./tab/register": {
+      "types": "./dist/components/tab/register.d.ts",
+      "default": "./dist/components/tab/register.js"
+    },
+    "./tab-panel": {
+      "types": "./dist/components/tab-panel/index.d.ts",
+      "default": "./dist/components/tab-panel/index.js"
+    },
+    "./tab-panel/register": {
+      "types": "./dist/components/tab-panel/register.d.ts",
+      "default": "./dist/components/tab-panel/register.js"
+    },
+    "./tabs": {
+      "types": "./dist/components/tabs/index.d.ts",
+      "default": "./dist/components/tabs/index.js"
+    },
+    "./tabs/register": {
+      "types": "./dist/components/tabs/register.d.ts",
+      "default": "./dist/components/tabs/register.js"
+    },
     "./text-field": {
       "types": "./dist/components/text-field/index.d.ts",
       "default": "./dist/components/text-field/index.js"

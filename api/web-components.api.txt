@@ -24,6 +24,12 @@
   ./styles -> { default: ./dist/styles/index.js, types: ./dist/styles/index.d.ts }
   ./switch -> { default: ./dist/components/switch/index.js, types: ./dist/components/switch/index.d.ts }
   ./switch/register -> { default: ./dist/components/switch/register.js, types: ./dist/components/switch/register.d.ts }
+  ./tab -> { default: ./dist/components/tab/index.js, types: ./dist/components/tab/index.d.ts }
+  ./tab-panel -> { default: ./dist/components/tab-panel/index.js, types: ./dist/components/tab-panel/index.d.ts }
+  ./tab-panel/register -> { default: ./dist/components/tab-panel/register.js, types: ./dist/components/tab-panel/register.d.ts }
+  ./tab/register -> { default: ./dist/components/tab/register.js, types: ./dist/components/tab/register.d.ts }
+  ./tabs -> { default: ./dist/components/tabs/index.js, types: ./dist/components/tabs/index.d.ts }
+  ./tabs/register -> { default: ./dist/components/tabs/register.js, types: ./dist/components/tabs/register.d.ts }
   ./text-field -> { default: ./dist/components/text-field/index.js, types: ./dist/components/text-field/index.d.ts }
   ./text-field/register -> { default: ./dist/components/text-field/register.js, types: ./dist/components/text-field/register.d.ts }
   ./textarea -> { default: ./dist/components/textarea/index.js, types: ./dist/components/textarea/index.d.ts }
@@ -67,6 +73,15 @@
   src/components/switch/index.ts: js:SanSwitch, js:SwitchLabelPosition, js:SwitchSize
   src/components/switch/san-switch.styles.ts: js:switchStyles
   src/components/switch/san-switch.ts: js:SanSwitch
+  src/components/tab-panel/index.ts: js:SanTabPanel
+  src/components/tab-panel/san-tab-panel.styles.ts: js:tabPanelStyles
+  src/components/tab-panel/san-tab-panel.ts: js:SanTabPanel
+  src/components/tab/index.ts: js:SanTab
+  src/components/tab/san-tab.styles.ts: js:tabStyles
+  src/components/tab/san-tab.ts: js:SanTab
+  src/components/tabs/index.ts: js:SanTabs, js:TabsActivation, js:TabsOrientation, js:TabsSize
+  src/components/tabs/san-tabs.styles.ts: js:tabsStyles
+  src/components/tabs/san-tabs.ts: js:SanTabs
   src/components/text-field/index.ts: js:SanTextField, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant
   src/components/text-field/san-text-field.styles.ts: js:textFieldStyles
   src/components/text-field/san-text-field.ts: js:SanTextField
@@ -79,7 +94,7 @@
   src/components/toggle-button/index.ts: js:SanToggleButton, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
   src/components/toggle-button/san-toggle-button.styles.ts: js:toggleButtonStyles
   src/components/toggle-button/san-toggle-button.ts: js:SanToggleButton
-  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:focusStyles, js:RadioGroupOrientation, js:RadioGroupSize, js:RadioSize, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanctuaryElement, js:SanIconButton, js:SanRadio, js:SanRadioGroup, js:SanSwitch, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:SwitchLabelPosition, js:SwitchSize, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
+  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:focusStyles, js:RadioGroupOrientation, js:RadioGroupSize, js:RadioSize, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanctuaryElement, js:SanIconButton, js:SanRadio, js:SanRadioGroup, js:SanSwitch, js:SanTab, js:SanTabPanel, js:SanTabs, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:SwitchLabelPosition, js:SwitchSize, js:TabsActivation, js:TabsOrientation, js:TabsSize, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant
   src/styles/focus.ts: js:focusStyles
   src/styles/index.ts: js:focusStyles, js:resetStyles
   src/styles/reset.ts: js:resetStyles
@@ -367,6 +382,36 @@
     cssprop --san-switch-thumb-bg = var(--san-text-muted)
     cssprop --san-switch-thumb-size
     cssprop --san-switch-width = var(--san-space-10)
+  <san-tab> (SanTab)
+    attr disabled: boolean
+    attr selected: boolean
+    attr value: string
+    slot (default)
+    slot end
+    slot start
+    part indicator
+    part label
+    cssprop --san-tabs-indicator-color = var(--san-accent)
+    cssprop --san-tabs-indicator-thickness = var(--san-border-width-md)
+  <san-tab-panel> (SanTabPanel)
+    attr value: string
+    slot (default)
+    cssprop --san-tab-panel-padding = var(--san-space-4) 0
+  <san-tabs> (SanTabs)
+    attr activation: TabsActivation
+    attr label: string
+    attr orientation: TabsOrientation
+    attr size: TabsSize
+    attr value: string
+    event change: Event
+    slot (default)
+    slot tab
+    part panels
+    part tablist
+    cssprop --san-tabs-divider-color = var(--san-border-subtle)
+    cssprop --san-tabs-gap = var(--san-space-1)
+    cssprop --san-tabs-indicator-color = var(--san-accent)
+    cssprop --san-tabs-indicator-thickness = var(--san-border-width-md)
   <san-text-field> (SanTextField)
     attr aria-label
     attr autocomplete: string

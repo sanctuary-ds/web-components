@@ -8,8 +8,20 @@ export interface AxRadio {
   disabled: boolean;
 }
 
+/** Accessibility node of a composite widget as Chromium exposes it. */
+export interface AxNode {
+  role: string;
+  name: string;
+  /** `"true"`, `"false"`, or `null` when the node exposes no selected state. */
+  selected: string | null;
+  disabled: boolean;
+  /** `"horizontal"`, `"vertical"`, or `null` when not exposed. */
+  orientation: string | null;
+}
+
 declare module "vitest/browser" {
   interface BrowserCommands {
+    axNodes: (roles: string[]) => Promise<AxNode[]>;
     axRadios: () => Promise<AxRadio[]>;
   }
 }
@@ -20,4 +32,12 @@ declare module "vitest/browser" {
  */
 export function axRadios(): Promise<AxRadio[]> {
   return commands.axRadios();
+}
+
+/**
+ * Nodes with any of `roles` in Chromium's real accessibility tree (via the `axNodes` CDP
+ * command in `vitest.config.ts`), reflecting `ElementInternals` ARIA.
+ */
+export function axNodes(roles: string[]): Promise<AxNode[]> {
+  return commands.axNodes(roles);
 }

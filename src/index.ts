@@ -36,6 +36,14 @@ export {
   type SwitchLabelPosition,
   type SwitchSize,
 } from "./components/switch/index.js";
+export { SanTab } from "./components/tab/index.js";
+export { SanTabPanel } from "./components/tab-panel/index.js";
+export {
+  SanTabs,
+  type TabsActivation,
+  type TabsOrientation,
+  type TabsSize,
+} from "./components/tabs/index.js";
 export {
   SanTextField,
   type TextFieldSize,

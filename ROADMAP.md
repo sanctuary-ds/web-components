@@ -57,7 +57,7 @@ Cross-repository contracts live in [`tokens/docs/ecosystem.md`](https://github.c
 ### Phase 3: Navigation & overlays (`0.3.0`)
 
 - [x] Shared internal `RovingFocusController` (arrow-key roving focus reused by radio group, toggle button group, tabs, and menu)
-- [ ] `<san-tabs>` / `<san-tab>` / `<san-tab-panel>`
+- [x] `<san-tabs>` / `<san-tab>` / `<san-tab-panel>`
 - [ ] `<san-dialog>` (native `<dialog>` + Top Layer)
 - [ ] `<san-tooltip>` (Popover `hint` + accessible fallback; establishes the shared Popover / Anchor Positioning overlay base)
 - [ ] `<san-menu>` / `<san-menu-item>` (reuses the tooltip overlay base and the roving focus controller)

@@ -1,7 +1,7 @@
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 import type { BrowserCommand } from "vitest/node";
-import type { AxRadio } from "./test/helpers/ax.js";
+import type { AxNode, AxRadio } from "./test/helpers/ax.js";
 import type { MediaEmulationOptions } from "./test/helpers/media.js";
 
 interface CdpFrameTree {
@@ -59,6 +59,46 @@ const axRadios: BrowserCommand<[], Promise<AxRadio[]>> = async (context) => {
   }
 };
 
+/**
+ * Non-ignored Chromium accessibility nodes whose role is in `roles` (CDP order, not
+ * guaranteed tree order; filter by role before asserting order),
+ * with the ARIA states composite widgets expose (selected, disabled, orientation).
+ */
+const axNodes: BrowserCommand<[string[]], Promise<AxNode[]>> = async (context, roles) => {
+  const page = context.page;
+  const frame = await context.frame();
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send("Accessibility.enable");
+    const { frameTree } = await cdp.send("Page.getFrameTree");
+    const frameId = findFrameId(frameTree, frame.url());
+    if (!frameId) {
+      throw new Error(`axNodes: no CDP frame found for ${frame.url()}`);
+    }
+    const { nodes } = await cdp.send("Accessibility.getFullAXTree", { frameId });
+    const wanted = new Set(roles);
+    const result: AxNode[] = [];
+    for (const node of nodes) {
+      const role = String(node.role?.value ?? "");
+      if (!wanted.has(role) || node.ignored) {
+        continue;
+      }
+      const prop = (name: string) =>
+        node.properties?.find((entry) => entry.name === name)?.value.value;
+      result.push({
+        role,
+        name: String(node.name?.value ?? ""),
+        selected: prop("selected") === undefined ? null : String(prop("selected")),
+        disabled: prop("disabled") === true,
+        orientation: prop("orientation") === undefined ? null : String(prop("orientation")),
+      });
+    }
+    return result;
+  } finally {
+    await cdp.detach();
+  }
+};
+
 const emulateMedia: BrowserCommand<[MediaEmulationOptions], Promise<void>> = async (
   context,
   options,
@@ -77,7 +117,7 @@ export default defineConfig({
       enabled: true,
       headless: true,
       provider: playwright(),
-      commands: { axRadios, emulateMedia },
+      commands: { axNodes, axRadios, emulateMedia },
       instances: [{ browser: "chromium" }],
     },
   },

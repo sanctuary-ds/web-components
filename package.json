@@ -182,6 +182,14 @@
       "types": "./dist/components/toggle-button-group/register.d.ts",
       "default": "./dist/components/toggle-button-group/register.js"
     },
+    "./tooltip": {
+      "types": "./dist/components/tooltip/index.d.ts",
+      "default": "./dist/components/tooltip/index.js"
+    },
+    "./tooltip/register": {
+      "types": "./dist/components/tooltip/register.d.ts",
+      "default": "./dist/components/tooltip/register.js"
+    },
     "./styles": {
       "types": "./dist/styles/index.d.ts",
       "default": "./dist/styles/index.js"

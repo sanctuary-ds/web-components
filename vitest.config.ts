@@ -62,7 +62,8 @@ const axRadios: BrowserCommand<[], Promise<AxRadio[]>> = async (context) => {
 /**
  * Non-ignored Chromium accessibility nodes whose role is in `roles` (CDP order, not
  * guaranteed tree order; filter by role before asserting order),
- * with the ARIA states composite widgets expose (selected, disabled, orientation).
+ * with their accessible description and the ARIA states composite widgets expose
+ * (selected, disabled, orientation).
  */
 const axNodes: BrowserCommand<[string[]], Promise<AxNode[]>> = async (context, roles) => {
   const page = context.page;
@@ -88,6 +89,7 @@ const axNodes: BrowserCommand<[string[]], Promise<AxNode[]>> = async (context, r
       result.push({
         role,
         name: String(node.name?.value ?? ""),
+        description: String(node.description?.value ?? ""),
         selected: prop("selected") === undefined ? null : String(prop("selected")),
         disabled: prop("disabled") === true,
         orientation: prop("orientation") === undefined ? null : String(prop("orientation")),

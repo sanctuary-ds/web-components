@@ -12,6 +12,8 @@ export interface AxRadio {
 export interface AxNode {
   role: string;
   name: string;
+  /** Accessible description (for example from `aria-describedby`), `""` when none. */
+  description: string;
   /** `"true"`, `"false"`, or `null` when the node exposes no selected state. */
   selected: string | null;
   disabled: boolean;

@@ -164,19 +164,48 @@ describe("<san-tabs>", () => {
       {
         role: "tablist",
         name: "Project settings",
+        description: "",
         selected: null,
         disabled: false,
         orientation: "horizontal",
       },
     ]);
     expect(byRole("tab")).toEqual([
-      { role: "tab", name: "General", selected: "false", disabled: false, orientation: null },
-      { role: "tab", name: "Members", selected: "false", disabled: true, orientation: null },
-      { role: "tab", name: "Billing", selected: "true", disabled: false, orientation: null },
+      {
+        role: "tab",
+        name: "General",
+        description: "",
+        selected: "false",
+        disabled: false,
+        orientation: null,
+      },
+      {
+        role: "tab",
+        name: "Members",
+        description: "",
+        selected: "false",
+        disabled: true,
+        orientation: null,
+      },
+      {
+        role: "tab",
+        name: "Billing",
+        description: "",
+        selected: "true",
+        disabled: false,
+        orientation: null,
+      },
     ]);
     // Hidden panels are not exposed; the active one is named by its tab.
     expect(byRole("tabpanel")).toEqual([
-      { role: "tabpanel", name: "Billing", selected: null, disabled: false, orientation: null },
+      {
+        role: "tabpanel",
+        name: "Billing",
+        description: "",
+        selected: null,
+        disabled: false,
+        orientation: null,
+      },
     ]);
   });
 

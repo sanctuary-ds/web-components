@@ -75,6 +75,13 @@ export const tabStyles = css`
     flex-shrink: 0;
   }
 
+  /* Only icons get a fixed box; counters and other content keep their own size. */
+  ::slotted(:is(svg, img)[slot="start"]),
+  ::slotted(:is(svg, img)[slot="end"]) {
+    inline-size: var(--san-tab-icon-size, var(--_san-tabs-icon-size, var(--san-size-icon-md)));
+    block-size: var(--san-tab-icon-size, var(--_san-tabs-icon-size, var(--san-size-icon-md)));
+  }
+
   /*
    * Per-tab indicator: no layout measurement. Horizontal tablists draw it on the
    * block-end edge, vertical ones on the inline-end edge (logical, so RTL follows).

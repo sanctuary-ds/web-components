@@ -426,6 +426,7 @@
     slot start
     part indicator
     part label
+    cssprop --san-tab-icon-size = var(--san-size-icon-md)
     cssprop --san-tabs-indicator-color = var(--san-accent)
     cssprop --san-tabs-indicator-thickness = var(--san-border-width-md)
   <san-tab-panel> (SanTabPanel)

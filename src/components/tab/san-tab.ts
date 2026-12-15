@@ -22,6 +22,7 @@ import { tabStyles } from "./san-tab.styles.js";
  *
  * @cssprop [--san-tabs-indicator-color=var(--san-accent)] - Indicator color (set on `<san-tabs>` or the tab).
  * @cssprop [--san-tabs-indicator-thickness=var(--san-border-width-md)] - Indicator thickness.
+ * @cssprop [--san-tab-icon-size=var(--san-size-icon-md)] - Size of `start`/`end` icons (`<svg>` and `<img>`; other content keeps its own size); defaults follow the `<san-tabs>` size (sm, md, lg).
  */
 export class SanTab extends SanctuaryElement {
   static override styles: CSSResultGroup = [resetStyles, focusStyles, tabStyles];

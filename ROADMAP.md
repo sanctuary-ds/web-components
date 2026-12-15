@@ -17,6 +17,7 @@ Cross-repository contracts live in [`tokens/docs/ecosystem.md`](https://github.c
 - **Single package, tree-shakable subpaths.** Components ship from `@sanctuary-ds/web-components/<component>` (side-effect-free class export) and `@sanctuary-ds/web-components/<component>/register` (idempotent custom element registration).
 - **Semantic tokens only.** Components read semantic, glazing, cast, and focus tokens (`--san-accent`, `--san-glaze-*`, `--san-<status>-glaze-*`, `--san-focus-ring`, `--san-surface-*`, `--san-type-*`). Pigments are never read directly.
 - **Tier-5 component tokens.** Each component exposes local custom properties (for example `--san-button-radius`) defaulting to Sanctuary system tokens so consumers can customize without forking.
+- **Browser support.** Baseline _Widely available_ is the floor. _Newly available_ platform features (for example `closedby` and `overlay` on `<dialog>`, Invoker Commands, Anchor Positioning) are feature-detected progressive enhancements with a working fallback, never requirements.
 - **Glazing is a system axis.** Components honor the active `data-san-glazing` (`pot-metal`, `flashed`, `grisaille`), `data-san-flavor` (`lauds`, `vespers`, `compline`, `matins`), and `data-san-accent` from the host or any ancestor.
 - **Accessibility is part of the contract.** Every component uses `:focus-visible` with `--san-focus-ring` and `--san-focus-ring-offset` (preserving `forced-colors: active`), honors `prefers-reduced-motion`, wraps native controls or uses `ElementInternals` ARIA/FACE APIs properly, never conveys status by color alone, and passes `axe-core` in real Chromium.
 - **The contract is written down.** `custom-elements.json` and `api/web-components.api.txt` guard the public surface in CI.
@@ -26,7 +27,8 @@ Cross-repository contracts live in [`tokens/docs/ecosystem.md`](https://github.c
 
 - `devDependencies` pins an exact `@sanctuary-ds/tokens` version (`0.5.0`), updated in a dedicated commit.
 - `peerDependencies` declares the compatible `@sanctuary-ds/tokens` range (`>=0.5.0 <1.0.0`) so applications load `sanctuary.css` once at the document root.
-- Missing tokens are proposed and added in `sanctuary-ds/tokens`, never patched locally.
+- Missing tokens are proposed and added in `sanctuary-ds/tokens`, never patched locally. Patching means redefining a system `--san-*` property or inventing a value that should be global (a color, spacing step, radius, or duration).
+- A component-specific default is not a missing token: a value only that component decides (for example `--san-card-media-size: 14rem` or the `<san-dialog>` widths behind `--san-dialog-width`) stays a tier-5 default in the component. Promote it to `@sanctuary-ds/tokens` only when a second component repeats the same values.
 
 ## Phases
 
@@ -58,7 +60,7 @@ Cross-repository contracts live in [`tokens/docs/ecosystem.md`](https://github.c
 
 - [x] Shared internal `RovingFocusController` (arrow-key roving focus reused by radio group, toggle button group, tabs, and menu)
 - [x] `<san-tabs>` / `<san-tab>` / `<san-tab-panel>`
-- [ ] `<san-dialog>` (native `<dialog>` + Top Layer)
+- [x] `<san-dialog>` (native `<dialog>` + Top Layer)
 - [ ] `<san-tooltip>` (Popover `hint` + accessible fallback; establishes the shared Popover / Anchor Positioning overlay base)
 - [ ] Shared internal state-layer styles (`src/styles/state-layer.ts`: one `::before` layer over `--san-state-layer-*` with an internal `--_state-layer-color` hook, pointer and `:state(highlighted)` parity, hover only under `@media (hover: hover)`, forced-colors fallbacks; migrates button, chip, text-field, and tab)
 - [ ] `<san-menu>` / `<san-menu-item>` (reuses the tooltip overlay base and the roving focus controller)
@@ -85,6 +87,7 @@ High-complexity components to design and scope once the core primitives and over
 - [ ] `<san-number-field>` (locale-aware formatting, stepping)
 - [ ] `<san-slider>` (single and range selection)
 - [ ] `<san-file-upload>` (dropzone, native file input integration)
+- [ ] `<san-drawer>` (side sheet on the `<san-dialog>` base; when it or `<san-select>` lands, review whether panel widths repeat and deserve a shared `--san-size-panel-*` scale in `@sanctuary-ds/tokens`)
 
 ## Working agreement
 

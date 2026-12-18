@@ -18,6 +18,12 @@
   ./dialog/register -> { default: ./dist/components/dialog/register.js, types: ./dist/components/dialog/register.d.ts }
   ./icon-button -> { default: ./dist/components/icon-button/index.js, types: ./dist/components/icon-button/index.d.ts }
   ./icon-button/register -> { default: ./dist/components/icon-button/register.js, types: ./dist/components/icon-button/register.d.ts }
+  ./menu -> { default: ./dist/components/menu/index.js, types: ./dist/components/menu/index.d.ts }
+  ./menu-item -> { default: ./dist/components/menu-item/index.js, types: ./dist/components/menu-item/index.d.ts }
+  ./menu-item/register -> { default: ./dist/components/menu-item/register.js, types: ./dist/components/menu-item/register.d.ts }
+  ./menu-separator -> { default: ./dist/components/menu-separator/index.js, types: ./dist/components/menu-separator/index.d.ts }
+  ./menu-separator/register -> { default: ./dist/components/menu-separator/register.js, types: ./dist/components/menu-separator/register.d.ts }
+  ./menu/register -> { default: ./dist/components/menu/register.js, types: ./dist/components/menu/register.d.ts }
   ./package.json -> ./package.json
   ./radio -> { default: ./dist/components/radio/index.js, types: ./dist/components/radio/index.d.ts }
   ./radio-group -> { default: ./dist/components/radio-group/index.js, types: ./dist/components/radio-group/index.d.ts }
@@ -72,6 +78,14 @@
   src/components/icon-button/index.ts: js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:SanIconButton
   src/components/icon-button/san-icon-button.styles.ts: js:iconButtonStyles
   src/components/icon-button/san-icon-button.ts: js:SanIconButton
+  src/components/menu-item/index.ts: js:SanMenuItem
+  src/components/menu-item/san-menu-item.styles.ts: js:menuItemStyles
+  src/components/menu-item/san-menu-item.ts: js:SanMenuItem
+  src/components/menu-separator/index.ts: js:SanMenuSeparator
+  src/components/menu-separator/san-menu-separator.ts: js:SanMenuSeparator
+  src/components/menu/index.ts: js:MenuPlacement, js:MenuSelectDetail, js:SanMenu
+  src/components/menu/san-menu.styles.ts: js:menuStyles
+  src/components/menu/san-menu.ts: js:SanMenu
   src/components/radio-group/index.ts: js:RadioGroupOrientation, js:RadioGroupSize, js:SanRadioGroup
   src/components/radio-group/san-radio-group.styles.ts: js:radioGroupStyles
   src/components/radio-group/san-radio-group.ts: js:SanRadioGroup
@@ -105,7 +119,7 @@
   src/components/tooltip/index.ts: js:SanTooltip, js:TooltipPlacement
   src/components/tooltip/san-tooltip.styles.ts: js:tooltipStyles
   src/components/tooltip/san-tooltip.ts: js:SanTooltip
-  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:DialogClosedBy, js:DialogSize, js:focusStyles, js:RadioGroupOrientation, js:RadioGroupSize, js:RadioSize, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanctuaryElement, js:SanDialog, js:SanIconButton, js:SanRadio, js:SanRadioGroup, js:SanSwitch, js:SanTab, js:SanTabPanel, js:SanTabs, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:SanTooltip, js:SwitchLabelPosition, js:SwitchSize, js:TabsActivation, js:TabsOrientation, js:TabsSize, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant, js:TooltipPlacement
+  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:DialogClosedBy, js:DialogSize, js:focusStyles, js:MenuPlacement, js:MenuSelectDetail, js:RadioGroupOrientation, js:RadioGroupSize, js:RadioSize, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanctuaryElement, js:SanDialog, js:SanIconButton, js:SanMenu, js:SanMenuItem, js:SanMenuSeparator, js:SanRadio, js:SanRadioGroup, js:SanSwitch, js:SanTab, js:SanTabPanel, js:SanTabs, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:SanTooltip, js:SwitchLabelPosition, js:SwitchSize, js:TabsActivation, js:TabsOrientation, js:TabsSize, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant, js:TooltipPlacement
   src/styles/focus.ts: js:focusStyles
   src/styles/index.ts: js:focusStyles, js:resetStyles
   src/styles/reset.ts: js:resetStyles
@@ -333,6 +347,18 @@
     cssprop --san-icon-button-icon-size = var(--san-size-icon-md)
     cssprop --san-icon-button-radius = var(--san-radius-md)
     cssprop --san-icon-button-size = var(--san-size-control-md)
+  <san-menu-item> (SanMenuItem)
+    attr disabled: boolean
+    attr value: string
+    slot (default)
+    slot end
+    slot start
+    part label
+    cssprop --san-menu-item-height = var(--san-size-control-md)
+    cssprop --san-menu-item-icon-size = var(--san-size-icon-sm)
+    cssprop --san-menu-item-radius = var(--san-radius-sm)
+  <san-menu-separator> (SanMenuSeparator)
+    cssprop --san-menu-separator-color = var(--san-border-subtle)
   <san-radio> (SanRadio)
     attr disabled: boolean
     attr size: RadioSize

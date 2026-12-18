@@ -102,6 +102,30 @@
       "types": "./dist/components/icon-button/register.d.ts",
       "default": "./dist/components/icon-button/register.js"
     },
+    "./menu": {
+      "types": "./dist/components/menu/index.d.ts",
+      "default": "./dist/components/menu/index.js"
+    },
+    "./menu/register": {
+      "types": "./dist/components/menu/register.d.ts",
+      "default": "./dist/components/menu/register.js"
+    },
+    "./menu-item": {
+      "types": "./dist/components/menu-item/index.d.ts",
+      "default": "./dist/components/menu-item/index.js"
+    },
+    "./menu-item/register": {
+      "types": "./dist/components/menu-item/register.d.ts",
+      "default": "./dist/components/menu-item/register.js"
+    },
+    "./menu-separator": {
+      "types": "./dist/components/menu-separator/index.d.ts",
+      "default": "./dist/components/menu-separator/index.js"
+    },
+    "./menu-separator/register": {
+      "types": "./dist/components/menu-separator/register.d.ts",
+      "default": "./dist/components/menu-separator/register.js"
+    },
     "./radio": {
       "types": "./dist/components/radio/index.d.ts",
       "default": "./dist/components/radio/index.js"

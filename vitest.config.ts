@@ -93,6 +93,9 @@ const axNodes: BrowserCommand<[string[]], Promise<AxNode[]>> = async (context, r
         selected: prop("selected") === undefined ? null : String(prop("selected")),
         disabled: prop("disabled") === true,
         orientation: prop("orientation") === undefined ? null : String(prop("orientation")),
+        // Omitted when absent so existing deep-equality assertions keep their shape.
+        ...(prop("expanded") === undefined ? {} : { expanded: String(prop("expanded")) }),
+        ...(prop("hasPopup") === undefined ? {} : { haspopup: String(prop("hasPopup")) }),
       });
     }
     return result;

@@ -8,6 +8,7 @@ import {
 import type { ButtonIntent, ButtonSize } from "../../internal/button-base.js";
 import { buttonSharedStyles } from "../../internal/button-shared.styles.js";
 import { DescriptionController, descriptions } from "../../internal/description.js";
+import { PopupTriggerController, popupTrigger } from "../../internal/popup-trigger.js";
 import { SanctuaryElement } from "../../internal/sanctuary-element.js";
 import { stateLayerStyles } from "../../internal/state-layer.styles.js";
 import { focusStyles } from "../../styles/focus.js";
@@ -152,6 +153,18 @@ export class SanToggleButton extends SanctuaryElement {
    */
   get [descriptions](): DescriptionController {
     return this.#descriptions;
+  }
+
+  readonly #popupTrigger = new PopupTriggerController(this, () =>
+    this.renderRoot?.querySelector<HTMLElement>(".control"),
+  );
+
+  /**
+   * Internal hook: exposes popup state on the inner control (used by `<san-menu>`).
+   * @internal
+   */
+  get [popupTrigger](): PopupTriggerController {
+    return this.#popupTrigger;
   }
 
   constructor() {

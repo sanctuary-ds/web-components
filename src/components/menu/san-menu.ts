@@ -101,8 +101,14 @@ export class SanMenu extends SanctuaryElement {
   #anchor: Element | null = null;
   #trigger: HTMLElement | null = null;
   #openAtPointerDown = false;
-  #addedControlsId = false;
+  /** Host attributes this menu wrote on the trigger, so they are removed whatever it becomes. */
+  #hostAria: { attributes: boolean; controlsId: boolean } = {
+    attributes: false,
+    controlsId: false,
+  };
   #focusedItem: SanMenuItem | null = null;
+  #focusedIndex = -1;
+  #roving: RovingFocusController<SanMenuItem>;
   #disabledObserver: MutationObserver | null = null;
 
   readonly #position = new AnchorPositionController(this, {
@@ -112,7 +118,7 @@ export class SanMenu extends SanctuaryElement {
 
   constructor() {
     super();
-    new RovingFocusController<SanMenuItem>(this, {
+    this.#roving = new RovingFocusController<SanMenuItem>(this, {
       getItems: () => this.#enabledItems(),
       findItem: (event) => {
         const target = event.target;
@@ -225,10 +231,13 @@ export class SanMenu extends SanctuaryElement {
       return;
     }
     this.#position.update();
+    this.#roving.resetTypeahead();
+    this.#openAtPointerDown = false;
     document.addEventListener("keydown", this.#handleDocumentKeydown, { capture: true });
-    this.#disabledObserver = new MutationObserver(() => this.#refocusIfDisabled());
+    this.#disabledObserver = new MutationObserver(() => this.#refocusIfLost());
     this.#disabledObserver.observe(this, {
       subtree: true,
+      childList: true,
       attributes: true,
       attributeFilter: ["disabled"],
     });
@@ -270,35 +279,53 @@ export class SanMenu extends SanctuaryElement {
     }
   }
 
-  /** Writes the menu button ARIA (`aria-haspopup`, `aria-expanded`, `aria-controls`). */
+  /**
+   * Writes the menu button ARIA (`aria-haspopup`, `aria-expanded`, `aria-controls`): through
+   * the internal hook when the trigger supports it, else as host attributes. A trigger that
+   * is a custom element not yet defined is re-synced once it upgrades.
+   */
   #syncTrigger(): void {
     const trigger = this.#trigger;
     if (!trigger) {
       return;
     }
     if (isPopupTriggerTarget(trigger)) {
+      this.#clearHostAria(trigger);
       trigger[popupTrigger].set({ haspopup: "menu", expanded: this.open, controls: this });
       return;
     }
     trigger.setAttribute("aria-haspopup", "menu");
     trigger.setAttribute("aria-expanded", String(this.open));
+    this.#hostAria.attributes = true;
     const ids = (trigger.getAttribute("aria-controls") ?? "").split(/\s+/).filter(Boolean);
     if (!ids.includes(this.id)) {
       ids.push(this.id);
-      this.#addedControlsId = true;
+      this.#hostAria.controlsId = true;
       trigger.setAttribute("aria-controls", ids.join(" "));
+    }
+    if (trigger.localName.includes("-") && !customElements.get(trigger.localName)) {
+      void customElements.whenDefined(trigger.localName).then(() => {
+        if (this.#trigger === trigger) {
+          this.#syncTrigger();
+        }
+      });
     }
   }
 
   #unwire(trigger: HTMLElement): void {
     if (isPopupTriggerTarget(trigger)) {
       trigger[popupTrigger].set(null);
-      return;
     }
-    trigger.removeAttribute("aria-haspopup");
-    trigger.removeAttribute("aria-expanded");
-    if (this.#addedControlsId) {
-      this.#addedControlsId = false;
+    this.#clearHostAria(trigger);
+  }
+
+  /** Removes the host attributes this menu applied, regardless of what the trigger is now. */
+  #clearHostAria(trigger: HTMLElement): void {
+    if (this.#hostAria.attributes) {
+      trigger.removeAttribute("aria-haspopup");
+      trigger.removeAttribute("aria-expanded");
+    }
+    if (this.#hostAria.controlsId) {
       const ids = (trigger.getAttribute("aria-controls") ?? "")
         .split(/\s+/)
         .filter((id) => id && id !== this.id);
@@ -308,34 +335,48 @@ export class SanMenu extends SanctuaryElement {
         trigger.removeAttribute("aria-controls");
       }
     }
+    this.#hostAria = { attributes: false, controlsId: false };
   }
 
   /**
-   * Keeps keyboard navigation alive when the highlighted item becomes disabled while open:
-   * focus moves to the next enabled item, else the previous one, else the menu closes.
+   * Keeps keyboard navigation alive when the highlighted item becomes disabled, is removed
+   * or is replaced while open: focus moves to the enabled item at the same position (next,
+   * else previous), else the menu closes and focus returns to the trigger.
    * Observed here (not in the item) so `<san-menu-item>` stays decoupled from the menu.
    */
-  #refocusIfDisabled(): void {
+  #refocusIfLost(): void {
     const current = this.#focusedItem;
-    if (!this.open || !current?.disabled) {
+    if (!this.open || !current) {
+      return;
+    }
+    const removed = !this.contains(current);
+    if (!removed && !current.disabled) {
       return;
     }
     const all = [...this.querySelectorAll<SanMenuItem>("san-menu-item")];
-    const index = all.indexOf(current);
+    // A removed item's position is taken by what followed it, so the search starts there.
+    const index = removed ? this.#focusedIndex : all.indexOf(current);
+    const nextStart = removed ? index : index + 1;
     const enabled = (item: SanMenuItem) => item instanceof SanMenuItem && !item.disabled;
     const target =
-      all.slice(index + 1).find(enabled) ?? all.slice(0, index).reverse().find(enabled);
+      all.slice(nextStart).find(enabled) ?? all.slice(0, index).reverse().find(enabled);
     this.#focusedItem = null;
-    if (target) {
+    if (!target) {
+      this.#close();
+    } else if (target.hasUpdated) {
       target.focus();
     } else {
-      this.#close();
+      // A new item is focusable (tabindex) only after its first update.
+      void target.updateComplete.then(() => (this.open ? target.focus() : undefined));
     }
   }
 
   readonly #handleFocusIn = (event: FocusEvent): void => {
     const target = event.target;
     this.#focusedItem = target instanceof SanMenuItem ? target : null;
+    this.#focusedIndex = this.#focusedItem
+      ? [...this.querySelectorAll("san-menu-item")].indexOf(this.#focusedItem)
+      : -1;
   };
 
   #activate(item: SanMenuItem): void {
@@ -384,15 +425,19 @@ export class SanMenu extends SanctuaryElement {
   };
 
   readonly #handleTriggerPointerDown = (): void => {
-    // Light dismiss closes the menu before the click; remember it so the click does not reopen it.
+    // Light dismiss closes the menu before the click event, so remember whether the menu was
+    // open when the press began; the click then toggles it closed instead of reopening it.
     this.#openAtPointerDown = this.open;
   };
 
   readonly #handleTriggerClick = (event: MouseEvent): void => {
-    // Keyboard activation (detail 0) has no preceding pointerdown, so a stale flag is ignored.
-    const wasOpen = (event.detail > 0 && this.#openAtPointerDown) || this.open;
+    // Only pointer clicks (detail > 0) have a preceding pointerdown; keyboard and programmatic
+    // clicks (detail 0) ignore the flag. The flag is reset after every click and on open.
+    const isPointerClick = event.detail > 0;
+    const openedBeforePress = isPointerClick && this.#openAtPointerDown;
+    const openNow = this.open;
     this.#openAtPointerDown = false;
-    if (wasOpen) {
+    if (openedBeforePress || openNow) {
       this.hide();
     } else {
       this.#openMenu("first");

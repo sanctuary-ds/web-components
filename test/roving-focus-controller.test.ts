@@ -130,6 +130,19 @@ describe("RovingFocusController typeahead", () => {
     expect(focusedText()).toBe("Banana");
   });
 
+  it("starts a fresh search after resetTypeahead()", async () => {
+    const list = await render("roving-test-list");
+    item(list, "Apple").focus();
+
+    await userEvent.keyboard("c");
+    expect(focusedText()).toBe("Cherry");
+    list.roving.resetTypeahead();
+    // Without the reset the query would be "cb" and match nothing.
+    await userEvent.keyboard("b");
+
+    expect(focusedText()).toBe("Banana");
+  });
+
   it("skips items the host excludes", async () => {
     const list = await render("roving-test-list");
     item(list, "Banana").focus();

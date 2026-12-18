@@ -77,7 +77,13 @@ export class RovingFocusController<T extends HTMLElement> implements ReactiveCon
 
   hostDisconnected(): void {
     this.#host.removeEventListener("keydown", this.#handleKeyDown);
+    this.resetTypeahead();
+  }
+
+  /** Clears the typeahead query so the next printable key starts a new search. */
+  resetTypeahead(): void {
     clearTimeout(this.#queryTimer);
+    this.#queryTimer = undefined;
     this.#query = "";
   }
 
@@ -108,17 +114,25 @@ export class RovingFocusController<T extends HTMLElement> implements ReactiveCon
     return null;
   }
 
-  #targetIndex(key: string, index: number, length: number): number | null {
+  /** Item an arrow, `Home` or `End` key moves to, or `null` when `key` is none of those. */
+  #arrowTarget(key: string, index: number, items: readonly T[]): T | null {
+    const length = items.length;
     if (this.#options.homeEnd && key === "Home") {
-      return 0;
+      return items[0] ?? null;
     }
     if (this.#options.homeEnd && key === "End") {
-      return length - 1;
+      return items[length - 1] ?? null;
     }
     const orientation = this.#options.orientation?.() ?? "both";
     const rtl = getComputedStyle(this.#host).direction === "rtl";
     const step = arrowStep(key, orientation, rtl);
-    return step === 0 ? null : (index + step + length) % length;
+    return step === 0 ? null : (items[(index + step + length) % length] ?? null);
+  }
+
+  /** Item the typeahead query (extended with `key`) matches, or `null`. */
+  #typeaheadTarget(key: string, index: number, items: readonly T[]): T | null {
+    const matchIndex = this.#typeaheadIndex(key, index, items);
+    return matchIndex === null ? null : (items[matchIndex] ?? null);
   }
 
   readonly #handleKeyDown = (event: KeyboardEvent): void => {
@@ -136,19 +150,26 @@ export class RovingFocusController<T extends HTMLElement> implements ReactiveCon
       return;
     }
 
-    const arrowIndex = this.#targetIndex(event.key, index, items.length);
-    const nextIndex = arrowIndex ?? this.#typeaheadIndex(event.key, index, items);
-    const next = nextIndex === null ? undefined : items[nextIndex];
-    if (!next) {
+    const arrowTarget = this.#arrowTarget(event.key, index, items);
+    if (arrowTarget) {
+      // Arrow, Home and End always navigate, even when the target is the current item
+      // (a single item wraps onto itself).
+      event.preventDefault();
+      arrowTarget.focus();
+      this.#options.onNavigate?.(arrowTarget);
       return;
     }
 
-    event.preventDefault();
-    // A typeahead match on the focused item (a longer prefix) keeps focus without navigating.
-    if (arrowIndex === null && next === current) {
+    const match = this.#typeaheadTarget(event.key, index, items);
+    if (!match) {
       return;
     }
-    next.focus();
-    this.#options.onNavigate?.(next);
+    event.preventDefault();
+    // A typeahead match on the focused item (a longer prefix) keeps focus without navigating.
+    if (match === current) {
+      return;
+    }
+    match.focus();
+    this.#options.onNavigate?.(match);
   };
 }

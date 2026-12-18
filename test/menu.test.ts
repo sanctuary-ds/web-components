@@ -5,6 +5,7 @@ import "../src/components/dialog/register.js";
 import "../src/components/icon-button/register.js";
 import "../src/components/menu/register.js";
 import "../src/components/toggle-button/register.js";
+import { SanButton } from "../src/components/button/index.js";
 import type { SanDialog } from "../src/components/dialog/index.js";
 import { type MenuSelectDetail, SanMenu } from "../src/components/menu/index.js";
 import { SanMenuItem } from "../src/components/menu-item/index.js";
@@ -646,6 +647,145 @@ describe("S5-S6 keyboard and focus resilience", () => {
   });
 });
 
+describe("S5-S6 focused item removal and replacement", () => {
+  it("moves focus to the enabled item that takes the removed item's position", async () => {
+    await render(BASIC);
+    const menu = menuIn();
+    menu.show();
+    await settle();
+    const edit = itemNamed(menu, "Edit");
+    expect(document.activeElement).toBe(edit);
+
+    edit.remove();
+    await settle();
+    expect(menu.open).toBe(true);
+    expect(document.activeElement).toBe(itemNamed(menu, "Duplicate"));
+  });
+
+  it("moves focus to the previous enabled item when the removed one was last", async () => {
+    await render(BASIC);
+    const menu = menuIn();
+    menu.show();
+    await settle();
+    await userEvent.keyboard("{End}");
+    const last = itemNamed(menu, "Delete");
+    expect(document.activeElement).toBe(last);
+
+    last.remove();
+    await settle();
+    expect(menu.open).toBe(true);
+    expect(document.activeElement).toBe(itemNamed(menu, "Duplicate"));
+  });
+
+  it("moves focus to the replacement of the focused item", async () => {
+    await render(BASIC);
+    const menu = menuIn();
+    menu.show();
+    await settle();
+    const replacement = document.createElement("san-menu-item");
+    replacement.textContent = "Copy";
+    itemNamed(menu, "Edit").replaceWith(replacement);
+    await settle();
+
+    expect(menu.open).toBe(true);
+    expect(document.activeElement).toBe(replacement);
+  });
+
+  it("closes and returns focus to the trigger when no enabled item remains", async () => {
+    await render(`
+      <button id="actions">Actions</button>
+      <san-menu for="actions"><san-menu-item value="only">Only</san-menu-item></san-menu>
+    `);
+    const menu = menuIn();
+    menu.show();
+    await settle();
+
+    itemNamed(menu, "Only").remove();
+    await settle();
+    expect(menu.open).toBe(false);
+    expect(document.activeElement).toBe(byId("actions"));
+  });
+});
+
+describe("S5 typeahead across reopening", () => {
+  it("starts a fresh search when the menu reopens within the typeahead timeout", async () => {
+    await render(BASIC);
+    const menu = menuIn();
+    menu.show();
+    await settle();
+    await userEvent.keyboard("d");
+    expect(focusedItemText()).toBe("Duplicate");
+
+    await userEvent.keyboard("{Escape}");
+    await settle();
+    menu.show();
+    await settle();
+    expect(focusedItemText()).toBe("Edit");
+
+    // Without a reset the query would be "de" and jump to Delete.
+    await userEvent.keyboard("e");
+    expect(focusedItemText()).toBe("Edit");
+  });
+});
+
+describe("S1 trigger upgraded after association", () => {
+  let counter = 0;
+
+  it("replaces host ARIA with the internal hook once the trigger upgrades, and cleans up", async () => {
+    counter += 1;
+    const tag = `test-late-button-${counter}`;
+    await render(`
+      <${tag} id="actions" label="Actions">Actions</${tag}>
+      <san-menu for="actions">${ITEMS}</san-menu>
+    `);
+    const menu = menuIn();
+    const trigger = byId("actions");
+    expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(trigger.getAttribute("aria-controls")).toBe(menu.id);
+
+    customElements.define(tag, class extends SanButton {});
+    await settle();
+    await (trigger as SanButton).updateComplete;
+
+    expect(trigger.hasAttribute("aria-haspopup")).toBe(false);
+    expect(trigger.hasAttribute("aria-expanded")).toBe(false);
+    expect(trigger.hasAttribute("aria-controls")).toBe(false);
+    const closed = (await axNodes(["button"])).find((node) => node.name === "Actions");
+    expect(closed?.haspopup).toBe("menu");
+    expect(closed?.expanded).toBe("false");
+
+    menu.show();
+    await settle();
+    const opened = (await axNodes(["button"])).find((node) => node.name === "Actions");
+    expect(opened?.expanded).toBe("true");
+    expect(trigger.hasAttribute("aria-expanded")).toBe(false);
+
+    menu.remove();
+    await settle();
+    const released = (await axNodes(["button"])).find((node) => node.name === "Actions");
+    expect(released?.haspopup ?? null).toBeNull();
+    expect(trigger.hasAttribute("aria-haspopup")).toBe(false);
+  });
+
+  it("removes the host ARIA it wrote when the menu is removed before the trigger upgrades", async () => {
+    counter += 1;
+    const tag = `test-late-button-${counter}`;
+    await render(`
+      <${tag} id="actions" aria-controls="keep">Actions</${tag}>
+      <san-menu for="actions">${ITEMS}</san-menu>
+    `);
+    const menu = menuIn();
+    const trigger = byId("actions");
+    expect(trigger.getAttribute("aria-controls")).toBe(`keep ${menu.id}`);
+
+    menu.remove();
+    expect(trigger.hasAttribute("aria-haspopup")).toBe(false);
+    expect(trigger.hasAttribute("aria-expanded")).toBe(false);
+    expect(trigger.getAttribute("aria-controls")).toBe("keep");
+  });
+});
+
 describe("S4 surface", () => {
   it("paints the raised stone surface with tier-5 overrides", async () => {
     await render(`
@@ -683,6 +823,7 @@ describe("S4 surface", () => {
     expect(style.borderTopColor).toBe(probe.borderTopColor);
     expect(style.borderTopStyle).toBe("solid");
     expect(style.forcedColorAdjust).not.toBe("none");
+    expect(style.boxShadow).toBe("none");
   });
 
   it("is axe-clean while open", async () => {

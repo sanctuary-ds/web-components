@@ -28,7 +28,7 @@ Cross-repository contracts live in [`tokens/docs/ecosystem.md`](https://github.c
 - `devDependencies` pins an exact `@sanctuary-ds/tokens` version (`0.5.0`), updated in a dedicated commit.
 - `peerDependencies` declares the compatible `@sanctuary-ds/tokens` range (`>=0.5.0 <1.0.0`) so applications load `sanctuary.css` once at the document root.
 - Missing tokens are proposed and added in `sanctuary-ds/tokens`, never patched locally. Patching means redefining a system `--san-*` property or inventing a value that should be global (a color, spacing step, radius, or duration).
-- A component-specific default is not a missing token: a value only that component decides (for example `--san-card-media-size: 14rem` or the `<san-dialog>` widths behind `--san-dialog-width`) stays a tier-5 default in the component. Promote it to `@sanctuary-ds/tokens` only when a second component repeats the same values.
+- A component-specific default is not a missing token: a value only that component decides (for example `--san-card-media-size: 14rem` or the `<san-dialog>` widths behind `--san-dialog-width`) stays a tier-5 default in the component. Promote to `@sanctuary-ds/tokens` only when the value or recipe must vary per flavor, is needed outside web-components, or repeats across components that cannot share an internal style module.
 
 ## Phases
 
@@ -69,7 +69,7 @@ Cross-repository contracts live in [`tokens/docs/ecosystem.md`](https://github.c
 
 Built on top of Phase 2 FACE primitives and Phase 3 Popover / Anchor Positioning overlays:
 
-- [ ] Shared internal listbox panel styles extracted from `<san-menu>` (floating surface, item layout, highlight), reused by select and combobox; when they land, review whether the menu surface and panel widths repeat and deserve `--san-surface-overlay` / `--san-elevation-overlay` and `--san-size-panel-*` tokens in `@sanctuary-ds/tokens`
+- [ ] Shared internal panel style module extracted from `<san-menu>` (floating surface, item layout, highlight) with private values (`--_panel-surface`, `--_panel-elevation`, `--_panel-max-height`), reused by select and combobox while each component keeps its own tier-5 properties (`--san-menu-background`, `--san-select-background`, ...); when they land, review against the promotion rule whether the surface and panel widths deserve `--san-surface-popover` / `--san-elevation-popover` and `--san-size-panel-*` tokens in `@sanctuary-ds/tokens`
 - [ ] `<san-select>` / `<san-option>` (form-associated single/multiple selection; reuses the roving focus typeahead and the overlay edge alignment)
 - [ ] `<san-combobox>` (filterable ARIA combobox + listbox)
 

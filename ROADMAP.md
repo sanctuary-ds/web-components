@@ -69,7 +69,8 @@ Cross-repository contracts live in [`tokens/docs/ecosystem.md`](https://github.c
 
 Built on top of Phase 2 FACE primitives and Phase 3 Popover / Anchor Positioning overlays:
 
-- [ ] `<san-select>` / `<san-option>` (form-associated single/multiple selection)
+- [ ] Shared internal listbox panel styles extracted from `<san-menu>` (floating surface, item layout, highlight), reused by select and combobox; when they land, review whether the menu surface and panel widths repeat and deserve `--san-surface-overlay` / `--san-elevation-overlay` and `--san-size-panel-*` tokens in `@sanctuary-ds/tokens`
+- [ ] `<san-select>` / `<san-option>` (form-associated single/multiple selection; reuses the roving focus typeahead and the overlay edge alignment)
 - [ ] `<san-combobox>` (filterable ARIA combobox + listbox)
 
 ### Phase 5: Stabilization & `1.0.0`
@@ -77,6 +78,7 @@ Built on top of Phase 2 FACE primitives and Phase 3 Popover / Anchor Positioning
 - [ ] Proven in `sanctuary-ds.github.io` `/components` documentation and live interactive demos.
 - [ ] Full Playwright + `axe-core` matrix across `lauds` and `compline` flavors, `forced-colors: active`, and keyboard navigation.
 - [ ] Visual regression screenshots (Vitest browser `toMatchScreenshot`) for component states, so style refactors prove zero visual change beyond computed-style assertions.
+- [ ] Overlay trigger re-resolution: `<san-tooltip>` and `<san-menu>` re-resolve `for` when the trigger is inserted after the overlay or replaced with the same id.
 - [ ] Stable public API report with zero unannounced breaking changes.
 
 ### Beyond `1.0.0`: Advanced data entry & display (to evaluate)
@@ -88,6 +90,7 @@ High-complexity components to design and scope once the core primitives and over
 - [ ] `<san-number-field>` (locale-aware formatting, stepping)
 - [ ] `<san-slider>` (single and range selection)
 - [ ] `<san-file-upload>` (dropzone, native file input integration)
+- [ ] `<san-menu>` extensions: checkable items (`menuitemcheckbox` / `menuitemradio`), labeled groups, and submenus
 - [ ] `<san-drawer>` (side sheet on the `<san-dialog>` base; when it or `<san-select>` lands, review whether panel widths repeat and deserve a shared `--san-size-panel-*` scale in `@sanctuary-ds/tokens`)
 
 ## Working agreement
@@ -95,3 +98,4 @@ High-complexity components to design and scope once the core primitives and over
 - Commits are signed and follow Conventional Commits (`type(scope): subject`), with no emoji.
 - Work happens on a branch per phase or work unit and merges through a pull request with a plain-sentence title.
 - Feature pull requests never raise the package version; the `release-please` pull request does.
+- Before `1.0.0`, `release-please` bumps the patch version for features (`bump-patch-for-minor-pre-major`), so closing a phase pins its minor version with an empty commit carrying a `Release-As: 0.<phase>.0` footer.

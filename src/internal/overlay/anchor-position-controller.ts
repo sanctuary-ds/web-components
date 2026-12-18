@@ -4,10 +4,22 @@ import { overlaySupport } from "./support.js";
 /** Preferred side of an overlay relative to its anchor; `start`/`end` follow the anchor's direction. */
 export type OverlayPlacement = "top" | "bottom" | "start" | "end";
 
+/**
+ * Alignment of an overlay along its side: `center` on the anchor, or its `start`/`end` edge
+ * flush with the anchor's. Inline (`top`/`bottom`) sides align on the inline axis following
+ * the anchor's direction; block (`start`/`end`) sides align on the block axis (`start` = top).
+ */
+export type OverlayAlign = "start" | "center" | "end";
+
 /** Physical side an overlay is placed on. */
 export type OverlaySide = "top" | "bottom" | "left" | "right";
 
+/** Physical edge shared with the anchor, or `center`. */
+export type OverlayEdge = OverlaySide | "center";
+
 const SIDES: readonly OverlaySide[] = ["top", "bottom", "left", "right"];
+
+const EDGES: readonly OverlayEdge[] = [...SIDES, "center"];
 
 const OPPOSITE: Record<OverlaySide, OverlaySide> = {
   top: "bottom",
@@ -27,9 +39,9 @@ let counter = 0;
 
 /**
  * Positions a popover host next to an anchor element (shared overlay base for tooltip and
- * menu). The host reflects its mode and side as custom states (`anchored` or `fallback`,
- * plus `side-top|bottom|left|right`) so its styles can apply `position-area` and the gap
- * margin on the side facing the anchor.
+ * menu). The host reflects its mode, side and alignment as custom states (`anchored` or
+ * `fallback`, `side-top|bottom|left|right`, and `align-center|top|bottom|left|right`) so
+ * its styles can apply `position-area` and the gap margin on the side facing the anchor.
  *
  * - CSS Anchor Positioning when supported and the anchor shares the host's tree scope:
  *   appends a generated `anchor-name` to the anchor and sets `position-anchor` on the host;
@@ -44,6 +56,7 @@ export class AnchorPositionController implements ReactiveController {
   readonly #name: string;
   #anchor: HTMLElement | null = null;
   #preferred: OverlaySide = "top";
+  #edge: OverlayEdge = "center";
   #anchored = false;
   #listening = false;
   #previousAnchorName = "";
@@ -58,13 +71,15 @@ export class AnchorPositionController implements ReactiveController {
   }
 
   /**
-   * Attaches the host to `anchor` on the preferred `placement` side. Call before showing
-   * the popover, then {@link update} once it is rendered.
+   * Attaches the host to `anchor` on the preferred `placement` side with `align` (default
+   * `center`). Call before showing the popover, then {@link update} once it is rendered.
    */
-  attach(anchor: HTMLElement, placement: OverlayPlacement): void {
+  attach(anchor: HTMLElement, placement: OverlayPlacement, align: OverlayAlign = "center"): void {
     this.detach();
     this.#anchor = anchor;
     this.#preferred = resolveSide(anchor, placement);
+    this.#edge = resolveEdge(anchor, this.#preferred, align);
+    this.#setEdge(this.#edge);
     this.#anchored =
       overlaySupport.anchorPositioning && anchor.getRootNode() === this.#host.getRootNode();
     this.#options.setState("anchored", this.#anchored);
@@ -163,6 +178,7 @@ export class AnchorPositionController implements ReactiveController {
     this.#options.setState("anchored", false);
     this.#options.setState("fallback", false);
     this.#setSide(null);
+    this.#setEdge(null);
     this.#anchor = null;
   }
 
@@ -182,6 +198,12 @@ export class AnchorPositionController implements ReactiveController {
     }
   }
 
+  #setEdge(edge: OverlayEdge | null): void {
+    for (const candidate of EDGES) {
+      this.#options.setState(`align-${candidate}`, candidate === edge);
+    }
+  }
+
   /** Margin-box geometry of the host placed on `side` of the anchor. */
   #measure(side: OverlaySide, anchor: DOMRect): Box {
     this.#setSide(side);
@@ -193,18 +215,29 @@ export class AnchorPositionController implements ReactiveController {
       host.offsetHeight +
       Number.parseFloat(style.marginTop) +
       Number.parseFloat(style.marginBottom);
-    const centerX = anchor.left + anchor.width / 2 - width / 2;
-    const centerY = anchor.top + anchor.height / 2 - height / 2;
+    const edge = this.#edge;
+    const alignedX =
+      edge === "left"
+        ? anchor.left
+        : edge === "right"
+          ? anchor.right - width
+          : anchor.left + anchor.width / 2 - width / 2;
+    const alignedY =
+      edge === "top"
+        ? anchor.top
+        : edge === "bottom"
+          ? anchor.bottom - height
+          : anchor.top + anchor.height / 2 - height / 2;
 
     switch (side) {
       case "top":
-        return { x: centerX, y: anchor.top - height, width, height };
+        return { x: alignedX, y: anchor.top - height, width, height };
       case "bottom":
-        return { x: centerX, y: anchor.bottom, width, height };
+        return { x: alignedX, y: anchor.bottom, width, height };
       case "left":
-        return { x: anchor.left - width, y: centerY, width, height };
+        return { x: anchor.left - width, y: alignedY, width, height };
       case "right":
-        return { x: anchor.right, y: centerY, width, height };
+        return { x: anchor.right, y: alignedY, width, height };
     }
   }
 }
@@ -225,6 +258,17 @@ function resolveSide(anchor: HTMLElement, placement: OverlayPlacement): OverlayS
     return rtl ? "right" : "left";
   }
   return rtl ? "left" : "right";
+}
+
+function resolveEdge(anchor: HTMLElement, side: OverlaySide, align: OverlayAlign): OverlayEdge {
+  if (align === "center") {
+    return "center";
+  }
+  if (side === "left" || side === "right") {
+    return align === "start" ? "top" : "bottom";
+  }
+  const rtl = getComputedStyle(anchor).direction === "rtl";
+  return (align === "start") !== rtl ? "left" : "right";
 }
 
 function fitsMainAxis(

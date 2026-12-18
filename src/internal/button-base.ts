@@ -6,6 +6,7 @@ import {
   type TemplateResult,
 } from "lit";
 import { DescriptionController, descriptions } from "./description.js";
+import { PopupTriggerController, popupTrigger } from "./popup-trigger.js";
 import { SanctuaryElement } from "./sanctuary-element.js";
 
 /** Visual emphasis variant of button controls. */
@@ -127,6 +128,18 @@ export abstract class ButtonBase extends SanctuaryElement {
    */
   get [descriptions](): DescriptionController {
     return this.#descriptions;
+  }
+
+  readonly #popupTrigger = new PopupTriggerController(this, () =>
+    this.renderRoot?.querySelector<HTMLElement>(".control"),
+  );
+
+  /**
+   * Internal hook: exposes popup state on the inner control (used by `<san-menu>`).
+   * @internal
+   */
+  get [popupTrigger](): PopupTriggerController {
+    return this.#popupTrigger;
   }
 
   constructor() {

@@ -30,6 +30,9 @@ export {
   SanDialog,
 } from "./components/dialog/index.js";
 export { SanIconButton } from "./components/icon-button/index.js";
+export { type MenuPlacement, type MenuSelectDetail, SanMenu } from "./components/menu/index.js";
+export { SanMenuItem } from "./components/menu-item/index.js";
+export { SanMenuSeparator } from "./components/menu-separator/index.js";
 export { type RadioSize, SanRadio } from "./components/radio/index.js";
 export {
   type RadioGroupOrientation,

@@ -19,6 +19,10 @@ export interface AxNode {
   disabled: boolean;
   /** `"horizontal"`, `"vertical"`, or `null` when not exposed. */
   orientation: string | null;
+  /** `"true"`, `"false"`, omitted when the node exposes no expanded state. */
+  expanded?: string;
+  /** Popup type such as `"menu"`, omitted when the node exposes none. */
+  haspopup?: string;
 }
 
 declare module "vitest/browser" {

@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.3.0](https://github.com/sanctuary-ds/web-components/compare/v0.2.1...v0.3.0) (2026-12-18)
+
+
+### Features
+
+* **dialog:** add san-dialog on the native dialog and top layer ([26e7114](https://github.com/sanctuary-ds/web-components/commit/26e7114738f090663bdd57f712a1eab05dcdde83))
+* **internal:** add roving focus typeahead and overlay edge alignment ([038a813](https://github.com/sanctuary-ds/web-components/commit/038a813afeb73b89d02e9c9938abfb98b695c531))
+* **menu:** add san-menu, san-menu-item and san-menu-separator ([7faec0d](https://github.com/sanctuary-ds/web-components/commit/7faec0d8fa57ee15b95dea53e42ff1f09d26a381))
+* **tabs:** add san-tabs, san-tab and san-tab-panel ([c8107e3](https://github.com/sanctuary-ds/web-components/commit/c8107e3b732167f3caa7ceeeb1ca2a9a51008b61))
+* **tooltip:** add san-tooltip on the popover and anchor positioning overlay base ([d2d3958](https://github.com/sanctuary-ds/web-components/commit/d2d3958b7aaf34b7970bfa2c0c56fdee166b2812))
+
+
+### Bug Fixes
+
+* **button, chip:** show the pressed state layer while the pointer hovers ([ae83480](https://github.com/sanctuary-ds/web-components/commit/ae83480b401a30f7224fa6fc446f37ec2417b31c))
+* **menu:** handle late trigger upgrades, removed items and stale typeahead ([a16fff9](https://github.com/sanctuary-ds/web-components/commit/a16fff9fea72285dbd67ec0bb5908453f3e493d2))
+* **styles:** limit hover state layers to hover-capable pointers ([5415f22](https://github.com/sanctuary-ds/web-components/commit/5415f22088fa610c69e3b1e90d70357b0ffcbf5d))
+* **tab:** keep accent text on the selected tab while hovered ([82e53f2](https://github.com/sanctuary-ds/web-components/commit/82e53f21507d76e7121cc5c07d8997508f942b72))
+
+
+### Miscellaneous
+
+* release 0.3.0 ([81a78b8](https://github.com/sanctuary-ds/web-components/commit/81a78b810e9754dd2e0c9dd26d0e8218a23dd2c2))
+
 ## [0.2.1](https://github.com/sanctuary-ds/web-components/compare/v0.2.0...v0.2.1) (2026-12-15)
 
 

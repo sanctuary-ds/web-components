@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0](https://github.com/sanctuary-ds/web-components/compare/v0.3.0...v0.4.0) (2026-12-21)
+
+
+### Features
+
+* **combobox:** add san-combobox ([6f65483](https://github.com/sanctuary-ds/web-components/commit/6f65483bc0d8b12b1e4983b1cc36b49b18ab2e35))
+* **select:** add san-select and san-option ([a47a4d6](https://github.com/sanctuary-ds/web-components/commit/a47a4d62d0ff0ad1e75e934bf50b7e8b115dfab9))
+
+
+### Miscellaneous
+
+* release 0.4.0 ([8920daa](https://github.com/sanctuary-ds/web-components/commit/8920daace4abb3cb148a2d2538907e822250208f))
+
 ## [0.3.0](https://github.com/sanctuary-ds/web-components/compare/v0.2.1...v0.3.0) (2026-12-18)
 
 

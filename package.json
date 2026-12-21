@@ -1,6 +1,6 @@
 {
   "name": "@sanctuary-ds/web-components",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Sanctuary Web Components: framework-agnostic Lit 3 component library built on @sanctuary-ds/tokens.",
   "license": "MIT",
   "author": {

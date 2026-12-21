@@ -69,8 +69,8 @@ Cross-repository contracts live in [`tokens/docs/ecosystem.md`](https://github.c
 
 Built on top of Phase 2 FACE primitives and Phase 3 Popover / Anchor Positioning overlays:
 
-- [ ] Shared internal panel style module extracted from `<san-menu>` (floating surface, item layout, highlight) with private values (`--_panel-surface`, `--_panel-elevation`, `--_panel-max-height`), reused by select and combobox while each component keeps its own tier-5 properties (`--san-menu-background`, `--san-select-background`, ...); when they land, review against the promotion rule whether the surface and panel widths deserve `--san-surface-popover` / `--san-elevation-popover` and `--san-size-panel-*` tokens in `@sanctuary-ds/tokens`
-- [ ] `<san-select>` / `<san-option>` (form-associated single/multiple selection; reuses the roving focus typeahead and the overlay edge alignment)
+- [x] Shared internal panel style module extracted from `<san-menu>` (`src/internal/panel.styles.ts`: floating surface, item layout, highlight) with private values (`--_panel-surface`, `--_panel-elevation`, `--_panel-max-height`), reused by select and combobox while each component keeps its own tier-5 properties (`--san-menu-background`, `--san-select-background`, ...); when they land, review against the promotion rule whether the surface and panel widths deserve `--san-surface-popover` / `--san-elevation-popover` and `--san-size-panel-*` tokens in `@sanctuary-ds/tokens`
+- [x] `<san-select>` / `<san-option>` (form-associated single/multiple selection; reuses the roving focus typeahead and the overlay edge alignment)
 - [ ] `<san-combobox>` (filterable ARIA combobox + listbox)
 
 ### Phase 5: Stabilization & `1.0.0`

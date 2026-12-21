@@ -1,5 +1,6 @@
 import { type CSSResultGroup, html, type PropertyDeclarations, type PropertyValues } from "lit";
 import { supportsInternalsAria } from "../../internal/aria.js";
+import { panelItemStyles } from "../../internal/panel.styles.js";
 import { SanctuaryElement } from "../../internal/sanctuary-element.js";
 import { hostStateLayerStyles } from "../../internal/state-layer.styles.js";
 import { resetStyles } from "../../styles/reset.js";
@@ -23,7 +24,12 @@ import { menuItemStyles } from "./san-menu-item.styles.js";
  * @cssprop [--san-menu-item-icon-size=var(--san-size-icon-sm)] - Size of `start`/`end` icons (`<svg>` and `<img>`).
  */
 export class SanMenuItem extends SanctuaryElement {
-  static override styles: CSSResultGroup = [resetStyles, hostStateLayerStyles, menuItemStyles];
+  static override styles: CSSResultGroup = [
+    resetStyles,
+    hostStateLayerStyles,
+    panelItemStyles,
+    menuItemStyles,
+  ];
 
   static override properties: PropertyDeclarations = {
     value: { type: String, reflect: true },

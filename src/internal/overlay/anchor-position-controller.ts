@@ -33,13 +33,18 @@ export interface AnchorPositionOptions {
   prefix: string;
   /** Toggles the host's `:state(...)` custom states. */
   setState: (name: string, active: boolean) => void;
+  /**
+   * The popover element to position, when it is not the host itself (e.g. an inner
+   * `.panel` of the host's shadow root). States are still reported through `setState`.
+   */
+  element?: () => HTMLElement;
 }
 
 let counter = 0;
 
 /**
- * Positions a popover host next to an anchor element (shared overlay base for tooltip and
- * menu). The host reflects its mode, side and alignment as custom states (`anchored` or
+ * Positions a popover host, or an inner popover element of it, next to an anchor element
+ * (shared overlay base for tooltip, menu and select). The host reflects its mode, side and alignment as custom states (`anchored` or
  * `fallback`, `side-top|bottom|left|right`, and `align-center|top|bottom|left|right`) so
  * its styles can apply `position-area` and the gap margin on the side facing the anchor.
  *
@@ -81,7 +86,7 @@ export class AnchorPositionController implements ReactiveController {
     this.#edge = resolveEdge(anchor, this.#preferred, align);
     this.#setEdge(this.#edge);
     this.#anchored =
-      overlaySupport.anchorPositioning && anchor.getRootNode() === this.#host.getRootNode();
+      overlaySupport.anchorPositioning && anchor.getRootNode() === this.#element.getRootNode();
     this.#options.setState("anchored", this.#anchored);
     this.#options.setState("fallback", !this.#anchored);
     this.#setSide(this.#preferred);
@@ -92,7 +97,7 @@ export class AnchorPositionController implements ReactiveController {
       this.#appliedAnchorName =
         previous && previous !== "none" ? `${previous}, ${this.#name}` : this.#name;
       anchor.style.setProperty("anchor-name", this.#appliedAnchorName);
-      this.#host.style.setProperty("position-anchor", this.#name);
+      this.#element.style.setProperty("position-anchor", this.#name);
     } else {
       this.#listening = true;
       window.addEventListener("scroll", this.#handleViewportChange, {
@@ -110,7 +115,7 @@ export class AnchorPositionController implements ReactiveController {
       return;
     }
 
-    const host = this.#host;
+    const host = this.#element;
     host.style.setProperty("--_x", "0px");
     host.style.setProperty("--_y", "0px");
     const anchorRect = anchor.getBoundingClientRect();
@@ -168,7 +173,7 @@ export class AnchorPositionController implements ReactiveController {
         anchor.style.removeProperty("anchor-name");
       }
     }
-    const host = this.#host;
+    const host = this.#element;
     for (const property of ["position-anchor", "--_x", "--_y"]) {
       host.style.removeProperty(property);
     }
@@ -182,12 +187,17 @@ export class AnchorPositionController implements ReactiveController {
     this.#anchor = null;
   }
 
+  /** The positioned popover: the inner element when configured, otherwise the host. */
+  get #element(): HTMLElement {
+    return this.#options.element?.() ?? this.#host;
+  }
+
   hostDisconnected(): void {
     this.detach();
   }
 
   readonly #handleViewportChange = (): void => {
-    if (this.#host.matches(":popover-open")) {
+    if (this.#element.matches(":popover-open")) {
       this.update();
     }
   };
@@ -207,7 +217,7 @@ export class AnchorPositionController implements ReactiveController {
   /** Margin-box geometry of the host placed on `side` of the anchor. */
   #measure(side: OverlaySide, anchor: DOMRect): Box {
     this.#setSide(side);
-    const host = this.#host;
+    const host = this.#element;
     const style = getComputedStyle(host);
     const width =
       host.offsetWidth + Number.parseFloat(style.marginLeft) + Number.parseFloat(style.marginRight);

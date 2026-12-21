@@ -13,6 +13,8 @@
   ./checkbox/register -> { default: ./dist/components/checkbox/register.js, types: ./dist/components/checkbox/register.d.ts }
   ./chip -> { default: ./dist/components/chip/index.js, types: ./dist/components/chip/index.d.ts }
   ./chip/register -> { default: ./dist/components/chip/register.js, types: ./dist/components/chip/register.d.ts }
+  ./combobox -> { default: ./dist/components/combobox/index.js, types: ./dist/components/combobox/index.d.ts }
+  ./combobox/register -> { default: ./dist/components/combobox/register.js, types: ./dist/components/combobox/register.d.ts }
   ./custom-elements.json -> ./custom-elements.json
   ./dialog -> { default: ./dist/components/dialog/index.js, types: ./dist/components/dialog/index.d.ts }
   ./dialog/register -> { default: ./dist/components/dialog/register.js, types: ./dist/components/dialog/register.d.ts }
@@ -75,6 +77,9 @@
   src/components/chip/index.ts: js:ChipIntent, js:ChipSize, js:ChipVariant, js:SanChip
   src/components/chip/san-chip.styles.ts: js:chipStyles
   src/components/chip/san-chip.ts: js:SanChip
+  src/components/combobox/index.ts: js:ComboboxFilter, js:ComboboxSize, js:ComboboxVariant, js:SanCombobox
+  src/components/combobox/san-combobox.styles.ts: js:comboboxStyles
+  src/components/combobox/san-combobox.ts: js:SanCombobox
   src/components/dialog/index.ts: js:DialogClosedBy, js:DialogSize, js:SanDialog
   src/components/dialog/san-dialog.styles.ts: js:dialogStyles
   src/components/dialog/san-dialog.ts: js:SanDialog
@@ -129,7 +134,7 @@
   src/components/tooltip/index.ts: js:SanTooltip, js:TooltipPlacement
   src/components/tooltip/san-tooltip.styles.ts: js:tooltipStyles
   src/components/tooltip/san-tooltip.ts: js:SanTooltip
-  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:DialogClosedBy, js:DialogSize, js:focusStyles, js:MenuPlacement, js:MenuSelectDetail, js:RadioGroupOrientation, js:RadioGroupSize, js:RadioSize, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanctuaryElement, js:SanDialog, js:SanIconButton, js:SanMenu, js:SanMenuItem, js:SanMenuSeparator, js:SanOption, js:SanRadio, js:SanRadioGroup, js:SanSelect, js:SanSwitch, js:SanTab, js:SanTabPanel, js:SanTabs, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:SanTooltip, js:SelectSize, js:SelectVariant, js:SwitchLabelPosition, js:SwitchSize, js:TabsActivation, js:TabsOrientation, js:TabsSize, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant, js:TooltipPlacement
+  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:ComboboxFilter, js:ComboboxSize, js:ComboboxVariant, js:defineElement, js:DialogClosedBy, js:DialogSize, js:focusStyles, js:MenuPlacement, js:MenuSelectDetail, js:RadioGroupOrientation, js:RadioGroupSize, js:RadioSize, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanCombobox, js:SanctuaryElement, js:SanDialog, js:SanIconButton, js:SanMenu, js:SanMenuItem, js:SanMenuSeparator, js:SanOption, js:SanRadio, js:SanRadioGroup, js:SanSelect, js:SanSwitch, js:SanTab, js:SanTabPanel, js:SanTabs, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:SanTooltip, js:SelectSize, js:SelectVariant, js:SwitchLabelPosition, js:SwitchSize, js:TabsActivation, js:TabsOrientation, js:TabsSize, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant, js:TooltipPlacement
   src/styles/focus.ts: js:focusStyles
   src/styles/index.ts: js:focusStyles, js:resetStyles
   src/styles/reset.ts: js:resetStyles
@@ -297,6 +302,67 @@
     cssprop --san-chip-selected-bg-hover
     cssprop --san-chip-selected-border
     cssprop --san-chip-selected-fg
+  <san-combobox> (SanCombobox)
+    attr allow-custom: boolean
+    attr aria-label
+    attr disabled: boolean
+    attr empty-label: string
+    attr error: string
+    attr filter: ComboboxFilter
+    attr hide-label: boolean
+    attr hint: string
+    attr label: string
+    attr loading: boolean
+    attr loading-label: string
+    attr multiple: boolean
+    attr name: string
+    attr placeholder: string
+    attr required: boolean
+    attr size: ComboboxSize
+    attr variant: ComboboxVariant
+    event change: Event
+    event input
+    slot (default)
+    slot error
+    slot hint
+    slot label
+    slot start
+    part chevron
+    part chip
+    part control
+    part empty
+    part entries
+    part error
+    part field
+    part footer
+    part hint
+    part input
+    part label
+    part listbox
+    part loading
+    part start
+    cssprop --san-combobox-background = var(--san-surface-raised-2)
+    cssprop --san-combobox-bg = var(--san-surface)
+    cssprop --san-combobox-border = var(--san-border-strong)
+    cssprop --san-combobox-border-color = var(--san-border-subtle)
+    cssprop --san-combobox-border-focus = var(--san-accent)
+    cssprop --san-combobox-border-hover = var(--san-text-muted)
+    cssprop --san-combobox-chip-gap = var(--san-space-1)
+    cssprop --san-combobox-fg = var(--san-text)
+    cssprop --san-combobox-font = var(--san-type-body-md)
+    cssprop --san-combobox-gap = var(--san-space-2)
+    cssprop --san-combobox-height = var(--san-size-control-md)
+    cssprop --san-combobox-icon-size = var(--san-size-icon-md)
+    cssprop --san-combobox-label-color = var(--san-text)
+    cssprop --san-combobox-label-font = var(--san-type-label-md)
+    cssprop --san-combobox-max-height = 24rem
+    cssprop --san-combobox-offset = var(--san-space-1)
+    cssprop --san-combobox-padding-inline = var(--san-space-3)
+    cssprop --san-combobox-panel-padding = var(--san-space-1)
+    cssprop --san-combobox-panel-radius = var(--san-radius-md)
+    cssprop --san-combobox-placeholder-color = var(--san-text-subtle)
+    cssprop --san-combobox-radius = var(--san-radius-md)
+    cssprop --san-combobox-shadow = var(--san-elevation-3)
   <san-dialog> (SanDialog)
     attr alert: boolean
     attr close-label: string

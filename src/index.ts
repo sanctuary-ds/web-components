@@ -25,6 +25,12 @@ export {
   SanChip,
 } from "./components/chip/index.js";
 export {
+  type ComboboxFilter,
+  type ComboboxSize,
+  type ComboboxVariant,
+  SanCombobox,
+} from "./components/combobox/index.js";
+export {
   type DialogClosedBy,
   type DialogSize,
   SanDialog,

@@ -86,6 +86,14 @@
       "types": "./dist/components/chip/register.d.ts",
       "default": "./dist/components/chip/register.js"
     },
+    "./combobox": {
+      "types": "./dist/components/combobox/index.d.ts",
+      "default": "./dist/components/combobox/index.js"
+    },
+    "./combobox/register": {
+      "types": "./dist/components/combobox/register.d.ts",
+      "default": "./dist/components/combobox/register.js"
+    },
     "./dialog": {
       "types": "./dist/components/dialog/index.d.ts",
       "default": "./dist/components/dialog/index.js"

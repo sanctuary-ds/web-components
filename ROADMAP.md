@@ -71,7 +71,8 @@ Built on top of Phase 2 FACE primitives and Phase 3 Popover / Anchor Positioning
 
 - [x] Shared internal panel style module extracted from `<san-menu>` (`src/internal/panel.styles.ts`: floating surface, item layout, highlight) with private values (`--_panel-surface`, `--_panel-elevation`, `--_panel-max-height`), reused by select and combobox while each component keeps its own tier-5 properties (`--san-menu-background`, `--san-select-background`, ...); when they land, review against the promotion rule whether the surface and panel widths deserve `--san-surface-popover` / `--san-elevation-popover` and `--san-size-panel-*` tokens in `@sanctuary-ds/tokens`
 - [x] `<san-select>` / `<san-option>` (form-associated single/multiple selection; reuses the roving focus typeahead and the overlay edge alignment)
-- [ ] `<san-combobox>` (filterable ARIA combobox + listbox)
+- [x] Shared internal option list core (`src/internal/option-list-controller.ts`, not part of the public API: `<san-option>` discovery, single/multiple selection with pending values, reconciliation on option changes, form value/state/reset/restore), extracted from `<san-select>` and reused by `<san-combobox>`
+- [x] `<san-combobox>` (filterable ARIA combobox + listbox: editable input with `aria-autocomplete="list"`, built-in case/diacritic-insensitive filtering or `filter="none"` for application-driven results, strict value or `allow-custom` free text, `multiple` with removable chips)
 
 ### Phase 5: Stabilization & `1.0.0`
 
@@ -79,6 +80,7 @@ Built on top of Phase 2 FACE primitives and Phase 3 Popover / Anchor Positioning
 - [ ] Full Playwright + `axe-core` matrix across `lauds` and `compline` flavors, `forced-colors: active`, and keyboard navigation.
 - [ ] Visual regression screenshots (Vitest browser `toMatchScreenshot`) for component states, so style refactors prove zero visual change beyond computed-style assertions.
 - [ ] Overlay trigger re-resolution: `<san-tooltip>` and `<san-menu>` re-resolve `for` when the trigger is inserted after the overlay or replaced with the same id.
+- [ ] Evaluate moving `<san-select>`'s trigger to the WAI-ARIA APG select-only combobox pattern (`role="combobox"` on the trigger instead of a button with `aria-haspopup="listbox"`).
 - [ ] Stable public API report with zero unannounced breaking changes.
 
 ### Beyond `1.0.0`: Advanced data entry & display (to evaluate)

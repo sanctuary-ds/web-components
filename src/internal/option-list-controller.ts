@@ -1,0 +1,202 @@
+import type { ReactiveController, ReactiveControllerHost } from "lit";
+import { isDefaultSelected, SanOption } from "../components/option/san-option.js";
+import type { FormValue } from "./form-control-controller.js";
+
+export interface OptionListControllerOptions {
+  /** Whether several options may be selected at once. */
+  multiple: () => boolean;
+  /** Called after the selection was applied or reconciled (sync form state, re-render). */
+  onChange: () => void;
+  /** Called after the selection was reconciled for observed option mutations. */
+  onMutations?: (records: MutationRecord[]) => void;
+}
+
+/**
+ * Shared selection model of the `<san-option>` descendants of a list-based form control
+ * (`<san-select>`, `<san-combobox>`): option discovery, single or multiple selection with
+ * values kept pending until options exist, reconciliation when options change, form reset to
+ * the options selected at first connection, and form value/state (one string, or `FormData`
+ * with the name repeated per value when multiple).
+ *
+ * Internal: not part of the public API.
+ */
+export class OptionListController implements ReactiveController {
+  readonly #host: ReactiveControllerHost & HTMLElement;
+  readonly #options: OptionListControllerOptions;
+  readonly #observer: MutationObserver;
+  #pendingValues: string[] | null = null;
+
+  constructor(host: ReactiveControllerHost & HTMLElement, options: OptionListControllerOptions) {
+    this.#host = host;
+    this.#options = options;
+    this.#observer = new MutationObserver((records) => this.#handleMutations(records));
+    host.addController(this);
+  }
+
+  hostConnected(): void {
+    this.#observer.observe(this.#host, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["value", "selected", "disabled"],
+    });
+  }
+
+  hostDisconnected(): void {
+    this.#observer.disconnect();
+  }
+
+  /** All `<san-option>` descendants, in document order. */
+  options(): SanOption[] {
+    return [...this.#host.querySelectorAll("san-option")].filter(
+      (option): option is SanOption => option instanceof SanOption,
+    );
+  }
+
+  /** Options that are not disabled. */
+  enabledOptions(): SanOption[] {
+    return this.options().filter((option) => !option.disabled);
+  }
+
+  /** Selected options, in document order. */
+  get selectedOptions(): SanOption[] {
+    return this.options().filter((option) => option.selected);
+  }
+
+  /** Values of the selected options. */
+  get values(): string[] {
+    return this.selectedOptions.map((option) => option.value);
+  }
+
+  /** Selects exactly `values` (the first match when single); kept pending while there are no options. */
+  set values(values: string[]) {
+    const options = this.options();
+    if (options.length === 0) {
+      this.#pendingValues = [...values];
+      return;
+    }
+    this.#pendingValues = null;
+    const wanted = new Set(values);
+    const multiple = this.#options.multiple();
+    let taken = false;
+    for (const option of options) {
+      const on: boolean = wanted.has(option.value) && (multiple || !taken);
+      if (on) {
+        taken = true;
+      }
+      option.selected = on;
+    }
+    this.#options.onChange();
+  }
+
+  /** Keeps one selected option (`keep`, else the last one). */
+  enforceSingle(keep?: SanOption): void {
+    const selected = this.selectedOptions;
+    if (selected.length <= 1) {
+      return;
+    }
+    const kept = keep ?? selected.at(-1);
+    for (const option of selected) {
+      if (option !== kept) {
+        option.selected = false;
+      }
+    }
+  }
+
+  /** Reconciles the selection after options appeared, changed or were removed. */
+  sync(preferred?: SanOption): void {
+    if (this.#pendingValues && this.options().length > 0) {
+      this.values = this.#pendingValues;
+      return;
+    }
+    if (!this.#options.multiple()) {
+      this.enforceSingle(preferred);
+    }
+    this.#options.onChange();
+  }
+
+  /** Restores the options selected at first connection. */
+  reset(): void {
+    this.#pendingValues = null;
+    for (const option of this.options()) {
+      option.selected = isDefaultSelected(option);
+    }
+    if (!this.#options.multiple()) {
+      this.enforceSingle();
+    }
+  }
+
+  /** Submitted value: the selected value, or `FormData` repeating `name` when multiple. */
+  formValue(name: string): FormValue {
+    const values = this.values;
+    if (values.length === 0) {
+      return null;
+    }
+    if (!this.#options.multiple()) {
+      return values[0] ?? null;
+    }
+    return name ? toFormData(name, values) : null;
+  }
+
+  /** Restorable state: like {@link formValue}, under `"value"` when there is no name. */
+  formState(name: string): FormValue {
+    const values = this.values;
+    if (values.length === 0) {
+      return null;
+    }
+    if (!this.#options.multiple()) {
+      return values[0] ?? null;
+    }
+    return toFormData(name || "value", values);
+  }
+
+  /** Applies a state produced by {@link formState}. */
+  restore(state: string | File | FormData | null, name: string): void {
+    const values = restoredValues(state, name);
+    if (values) {
+      this.values = values;
+    }
+  }
+
+  #handleMutations(records: MutationRecord[]): void {
+    let preferred: SanOption | undefined;
+    for (const record of records) {
+      const target = record.target;
+      if (
+        record.attributeName === "selected" &&
+        target instanceof SanOption &&
+        target.selected &&
+        target.isConnected
+      ) {
+        preferred = target;
+      }
+    }
+    this.sync(preferred);
+    this.#options.onMutations?.(records);
+  }
+}
+
+function toFormData(name: string, values: string[]): FormData {
+  const data = new FormData();
+  for (const value of values) {
+    data.append(name, value);
+  }
+  return data;
+}
+
+/** Values held by a restored form state, or `null` when it holds none. */
+export function restoredValues(
+  state: string | File | FormData | null,
+  name: string,
+): string[] | null {
+  if (typeof state === "string") {
+    return [state];
+  }
+  if (state instanceof FormData) {
+    return state
+      .getAll(name || "value")
+      .filter((entry): entry is string => typeof entry === "string");
+  }
+  return null;
+}

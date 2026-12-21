@@ -785,6 +785,26 @@ describe("<san-select> open state and accessibility tree", () => {
 });
 
 describe("<san-select> forms", () => {
+  it("accepts value and values assigned before connection (Lit property bindings)", async () => {
+    const element = document.createElement("san-select") as SanSelect;
+    element.setAttribute("name", "fruit");
+    element.innerHTML = `<san-option value="a">A</san-option><san-option value="b">B</san-option>`;
+    element.value = "b";
+    expect(element.value).toBe("b");
+
+    const form = document.createElement("form");
+    form.append(element);
+    document.body.append(form);
+    await element.updateComplete;
+
+    expect(element.value).toBe("b");
+    expect(new FormData(form).get("fruit")).toBe("b");
+    element.required = true;
+    element.values = [];
+    await element.updateComplete;
+    expect(element.validity.valueMissing).toBe(true);
+  });
+
   async function renderForm(select: string): Promise<HTMLFormElement> {
     const root = await render(`<form>${select}</form>`);
     return root.querySelector("form") as HTMLFormElement;

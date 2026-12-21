@@ -10,12 +10,13 @@ import { nonNullString } from "../../internal/converters.js";
 import { fieldShellStyles } from "../../internal/field-shell.styles.js";
 import type { FormValidityInput, FormValue } from "../../internal/form-control-controller.js";
 import { FormControlElement } from "../../internal/form-control-element.js";
+import { OptionListController } from "../../internal/option-list-controller.js";
 import { AnchorPositionController } from "../../internal/overlay/anchor-position-controller.js";
 import { panelStyles } from "../../internal/panel.styles.js";
 import { RovingFocusController } from "../../internal/roving-focus-controller.js";
 import { focusStyles } from "../../styles/focus.js";
 import { resetStyles } from "../../styles/reset.js";
-import { isDefaultSelected, SanOption } from "../option/san-option.js";
+import { SanOption } from "../option/san-option.js";
 import { selectStyles } from "./san-select.styles.js";
 
 /** Visual container style of `<san-select>`. */
@@ -176,8 +177,11 @@ export class SanSelect extends FormControlElement {
   });
 
   readonly #roving: RovingFocusController<SanOption>;
-  readonly #optionObserver: MutationObserver;
-  #pendingValues: string[] | null = null;
+  readonly #list = new OptionListController(this, {
+    multiple: () => this.multiple,
+    onChange: () => this.#valueChanged(),
+    onMutations: () => this.#refocusIfLost(),
+  });
   #focusedOption: SanOption | null = null;
   #focusedIndex = -1;
   #openAtPointerDown = false;
@@ -209,7 +213,6 @@ export class SanSelect extends FormControlElement {
       homeEnd: true,
       typeahead: (option) => option.label,
     });
-    this.#optionObserver = new MutationObserver((records) => this.#handleMutations(records));
   }
 
   /** Value of the first selected option, or `""` when nothing is selected. Setting it selects only that option. */
@@ -227,12 +230,12 @@ export class SanSelect extends FormControlElement {
   }
 
   set values(values: string[]) {
-    this.#applyValues(values);
+    this.#list.values = values;
   }
 
   /** The selected `<san-option>` elements, in document order. */
   get selectedOptions(): SanOption[] {
-    return this.#options().filter((option) => option.selected);
+    return this.#list.selectedOptions;
   }
 
   /** Whether the listbox is currently open. */
@@ -246,13 +249,6 @@ export class SanSelect extends FormControlElement {
     this.addEventListener("keydown", this.#handleKeydown);
     this.addEventListener("click", this.#handleClick);
     this.addEventListener("pointermove", this.#handlePointerMove);
-    this.#optionObserver.observe(this, {
-      subtree: true,
-      childList: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ["value", "selected", "disabled"],
-    });
   }
 
   override disconnectedCallback(): void {
@@ -260,7 +256,6 @@ export class SanSelect extends FormControlElement {
     this.removeEventListener("keydown", this.#handleKeydown);
     this.removeEventListener("click", this.#handleClick);
     this.removeEventListener("pointermove", this.#handlePointerMove);
-    this.#optionObserver.disconnect();
     this.#dismissed();
     super.disconnectedCallback();
   }
@@ -290,37 +285,11 @@ export class SanSelect extends FormControlElement {
   }
 
   protected override getFormValue(): FormValue {
-    const selected = this.selectedOptions;
-    const first = selected[0];
-    if (!first) {
-      return null;
-    }
-    if (!this.multiple) {
-      return first.value;
-    }
-    if (!this.name) {
-      return null;
-    }
-    const data = new FormData();
-    for (const option of selected) {
-      data.append(this.name, option.value);
-    }
-    return data;
+    return this.#list.formValue(this.name);
   }
 
   protected override getFormState(): FormValue {
-    const selected = this.selectedOptions;
-    if (selected.length === 0) {
-      return null;
-    }
-    if (!this.multiple) {
-      return selected[0]?.value ?? null;
-    }
-    const data = new FormData();
-    for (const option of selected) {
-      data.append(this.name || "value", option.value);
-    }
-    return data;
+    return this.#list.formState(this.name);
   }
 
   protected override getFormValidity(): FormValidityInput {
@@ -337,25 +306,11 @@ export class SanSelect extends FormControlElement {
   }
 
   protected override resetFormControl(): void {
-    this.#pendingValues = null;
-    const options = this.#options();
-    for (const option of options) {
-      option.selected = isDefaultSelected(option);
-    }
-    if (!this.multiple) {
-      this.#enforceSingle();
-    }
+    this.#list.reset();
   }
 
   protected override restoreFormState(state: string | File | FormData | null): void {
-    if (typeof state === "string") {
-      this.#applyValues([state]);
-    } else if (state instanceof FormData) {
-      const values = state
-        .getAll(this.name || "value")
-        .filter((entry): entry is string => typeof entry === "string");
-      this.#applyValues(values);
-    }
+    this.#list.restore(state, this.name);
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
@@ -365,9 +320,9 @@ export class SanSelect extends FormControlElement {
       for (const name of Object.keys(this.#slotPresence) as SelectSlotName[]) {
         this.#slotPresence[name] = children.some((child) => child.getAttribute("slot") === name);
       }
-      this.#syncOptions();
+      this.#list.sync();
     } else if (changed.has("multiple") && !this.multiple) {
-      this.#enforceSingle(this.selectedOptions[0]);
+      this.#list.enforceSingle(this.selectedOptions[0]);
     }
     this.setCustomState("error", !this.isDisabled && this.#hasExplicitError);
   }
@@ -379,16 +334,16 @@ export class SanSelect extends FormControlElement {
     }
   }
 
-  get #panel(): HTMLElement {
-    return this.renderRoot.querySelector(".panel") as HTMLElement;
+  get #panel(): HTMLElement | null {
+    return this.shadowRoot?.querySelector<HTMLElement>(".panel") ?? null;
   }
 
   get #control(): HTMLElement | null {
-    return this.renderRoot.querySelector<HTMLElement>(".control");
+    return this.shadowRoot?.querySelector<HTMLElement>(".control") ?? null;
   }
 
   get #trigger(): HTMLButtonElement | null {
-    return this.renderRoot.querySelector<HTMLButtonElement>("button[part='trigger']");
+    return this.shadowRoot?.querySelector<HTMLButtonElement>("button[part='trigger']") ?? null;
   }
 
   get #hasExplicitError(): boolean {
@@ -396,81 +351,16 @@ export class SanSelect extends FormControlElement {
   }
 
   #options(): SanOption[] {
-    return [...this.querySelectorAll("san-option")].filter(
-      (option): option is SanOption => option instanceof SanOption,
-    );
+    return this.#list.options();
   }
 
   #enabledOptions(): SanOption[] {
-    return this.#options().filter((option) => !option.disabled);
-  }
-
-  /** Selects exactly `values`; kept pending while the select has no options yet. */
-  #applyValues(values: string[]): void {
-    const options = this.#options();
-    if (options.length === 0) {
-      this.#pendingValues = [...values];
-      return;
-    }
-    this.#pendingValues = null;
-    const wanted = new Set(values);
-    let taken = false;
-    for (const option of options) {
-      const on: boolean = wanted.has(option.value) && (this.multiple || !taken);
-      if (on) {
-        taken = true;
-      }
-      option.selected = on;
-    }
-    this.#valueChanged();
-  }
-
-  /** Keeps one selected option (`keep`, else the last one) when the select is not `multiple`. */
-  #enforceSingle(keep?: SanOption): void {
-    const selected = this.selectedOptions;
-    if (selected.length <= 1) {
-      return;
-    }
-    const kept = keep ?? selected.at(-1);
-    for (const option of selected) {
-      if (option !== kept) {
-        option.selected = false;
-      }
-    }
-  }
-
-  /** Reconciles selection and form state after options appeared, changed or were removed. */
-  #syncOptions(preferred?: SanOption): void {
-    if (this.#pendingValues && this.#options().length > 0) {
-      this.#applyValues(this.#pendingValues);
-      return;
-    }
-    if (!this.multiple) {
-      this.#enforceSingle(preferred);
-    }
-    this.#valueChanged();
+    return this.#list.enabledOptions();
   }
 
   #valueChanged(): void {
     this.formControl.sync();
     this.requestUpdate();
-  }
-
-  #handleMutations(records: MutationRecord[]): void {
-    let preferred: SanOption | undefined;
-    for (const record of records) {
-      const target = record.target;
-      if (
-        record.attributeName === "selected" &&
-        target instanceof SanOption &&
-        target.selected &&
-        target.isConnected
-      ) {
-        preferred = target;
-      }
-    }
-    this.#syncOptions(preferred);
-    this.#refocusIfLost();
   }
 
   #triggerText(): { text: string; placeholder: boolean } {
@@ -487,10 +377,10 @@ export class SanSelect extends FormControlElement {
 
   #open(target: "selected" | "last" | SanOption): void {
     const control = this.#control;
-    if (!control || this.isDisabled || !this.isConnected || this.open) {
+    const panel = this.#panel;
+    if (!control || !panel || this.isDisabled || !this.isConnected || this.open) {
       return;
     }
-    const panel = this.#panel;
     this.#position.attach(control, "bottom", "start");
     panel.style.setProperty("--_panel-min-width", `${control.getBoundingClientRect().width}px`);
     panel.showPopover();
@@ -719,7 +609,7 @@ export class SanSelect extends FormControlElement {
   };
 
   readonly #handleOptionsSlotChange = (): void => {
-    this.#syncOptions();
+    this.#list.sync();
   };
 
   protected override render() {

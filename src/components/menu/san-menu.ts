@@ -5,6 +5,7 @@ import {
   type OverlayAlign,
   type OverlayPlacement,
 } from "../../internal/overlay/anchor-position-controller.js";
+import { hostPanelStyles } from "../../internal/panel.styles.js";
 import { isPopupTriggerTarget, popupTrigger } from "../../internal/popup-trigger.js";
 import { RovingFocusController } from "../../internal/roving-focus-controller.js";
 import { SanctuaryElement } from "../../internal/sanctuary-element.js";
@@ -85,7 +86,7 @@ function labelOf(item: SanMenuItem): string {
  * @fires toggle - Native popover `ToggleEvent` after the menu opened or closed.
  */
 export class SanMenu extends SanctuaryElement {
-  static override styles: CSSResultGroup = [resetStyles, menuStyles];
+  static override styles: CSSResultGroup = [resetStyles, hostPanelStyles, menuStyles];
 
   static override properties: PropertyDeclarations = {
     for: { type: String, reflect: true },

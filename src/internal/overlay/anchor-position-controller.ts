@@ -33,19 +33,28 @@ export interface AnchorPositionOptions {
   prefix: string;
   /** Toggles the host's `:state(...)` custom states. */
   setState: (name: string, active: boolean) => void;
+  /**
+   * The popover element to position, when it is not the host itself (e.g. an inner
+   * `.panel` of the host's shadow root). Resolved on each {@link attach}, which does
+   * nothing while it returns `null` (before the first render). States are still
+   * reported on the host through `setState`.
+   */
+  element?: () => HTMLElement | null;
 }
 
 let counter = 0;
 
 /**
- * Positions a popover host next to an anchor element (shared overlay base for tooltip and
- * menu). The host reflects its mode, side and alignment as custom states (`anchored` or
- * `fallback`, `side-top|bottom|left|right`, and `align-center|top|bottom|left|right`) so
- * its styles can apply `position-area` and the gap margin on the side facing the anchor.
+ * Positions a popover next to an anchor element (shared overlay base for tooltip, menu
+ * and select). The popover is the host itself or, with the `element` option, an inner
+ * element of its shadow root. The host reflects the mode, side and alignment as custom
+ * states (`anchored` or `fallback`, `side-top|bottom|left|right`, and
+ * `align-center|top|bottom|left|right`) so its styles can apply `position-area` and the
+ * gap margin on the side facing the anchor.
  *
- * - CSS Anchor Positioning when supported and the anchor shares the host's tree scope:
- *   appends a generated `anchor-name` to the anchor and sets `position-anchor` on the host;
- *   the stylesheet flips through `position-try-fallbacks`.
+ * - CSS Anchor Positioning when supported and the anchor shares the popover's tree scope:
+ *   appends a generated `anchor-name` to the anchor and sets `position-anchor` on the
+ *   popover; the stylesheet flips through `position-try-fallbacks`.
  * - Otherwise a JS fallback: fixed `--_x`/`--_y` coordinates of the margin box, flipped
  *   to the opposite side when the preferred one does not fit, and recomputed on scroll and
  *   resize while attached.
@@ -55,6 +64,8 @@ export class AnchorPositionController implements ReactiveController {
   readonly #options: AnchorPositionOptions;
   readonly #name: string;
   #anchor: HTMLElement | null = null;
+  /** The positioned popover while attached (the host or the `element` option's result). */
+  #target: HTMLElement | null = null;
   #preferred: OverlaySide = "top";
   #edge: OverlayEdge = "center";
   #anchored = false;
@@ -71,17 +82,22 @@ export class AnchorPositionController implements ReactiveController {
   }
 
   /**
-   * Attaches the host to `anchor` on the preferred `placement` side with `align` (default
+   * Attaches the popover to `anchor` on the preferred `placement` side with `align` (default
    * `center`). Call before showing the popover, then {@link update} once it is rendered.
    */
   attach(anchor: HTMLElement, placement: OverlayPlacement, align: OverlayAlign = "center"): void {
     this.detach();
+    const target = this.#options.element ? this.#options.element() : this.#host;
+    if (!target) {
+      return;
+    }
+    this.#target = target;
     this.#anchor = anchor;
     this.#preferred = resolveSide(anchor, placement);
     this.#edge = resolveEdge(anchor, this.#preferred, align);
     this.#setEdge(this.#edge);
     this.#anchored =
-      overlaySupport.anchorPositioning && anchor.getRootNode() === this.#host.getRootNode();
+      overlaySupport.anchorPositioning && anchor.getRootNode() === target.getRootNode();
     this.#options.setState("anchored", this.#anchored);
     this.#options.setState("fallback", !this.#anchored);
     this.#setSide(this.#preferred);
@@ -92,7 +108,7 @@ export class AnchorPositionController implements ReactiveController {
       this.#appliedAnchorName =
         previous && previous !== "none" ? `${previous}, ${this.#name}` : this.#name;
       anchor.style.setProperty("anchor-name", this.#appliedAnchorName);
-      this.#host.style.setProperty("position-anchor", this.#name);
+      target.style.setProperty("position-anchor", this.#name);
     } else {
       this.#listening = true;
       window.addEventListener("scroll", this.#handleViewportChange, {
@@ -106,13 +122,13 @@ export class AnchorPositionController implements ReactiveController {
   /** Recomputes the JS fallback position; a no-op with CSS Anchor Positioning. */
   update(): void {
     const anchor = this.#anchor;
-    if (!anchor || this.#anchored) {
+    const target = this.#target;
+    if (!anchor || !target || this.#anchored) {
       return;
     }
 
-    const host = this.#host;
-    host.style.setProperty("--_x", "0px");
-    host.style.setProperty("--_y", "0px");
+    target.style.setProperty("--_x", "0px");
+    target.style.setProperty("--_y", "0px");
     const anchorRect = anchor.getBoundingClientRect();
     const viewport = {
       width: document.documentElement.clientWidth,
@@ -120,15 +136,15 @@ export class AnchorPositionController implements ReactiveController {
     };
 
     let side = this.#preferred;
-    let box = this.#measure(side, anchorRect);
+    let box = this.#measure(target, side, anchorRect);
     if (!fitsMainAxis(side, box, viewport)) {
       const opposite = OPPOSITE[side];
-      const flipped = this.#measure(opposite, anchorRect);
+      const flipped = this.#measure(target, opposite, anchorRect);
       if (fitsMainAxis(opposite, flipped, viewport)) {
         side = opposite;
         box = flipped;
       } else {
-        box = this.#measure(side, anchorRect);
+        box = this.#measure(target, side, anchorRect);
       }
     }
 
@@ -138,8 +154,8 @@ export class AnchorPositionController implements ReactiveController {
     } else {
       y = clamp(y, 0, viewport.height - box.height);
     }
-    host.style.setProperty("--_x", `${x}px`);
-    host.style.setProperty("--_y", `${y}px`);
+    target.style.setProperty("--_x", `${x}px`);
+    target.style.setProperty("--_y", `${y}px`);
   }
 
   /** Stops following viewport changes while keeping the last position (exit transitions). */
@@ -151,7 +167,7 @@ export class AnchorPositionController implements ReactiveController {
     }
   }
 
-  /** Detaches from the anchor, restoring its `anchor-name` and clearing host state. */
+  /** Detaches from the anchor, restoring its `anchor-name` and clearing the popover's position. */
   detach(): void {
     this.release();
     const anchor = this.#anchor;
@@ -168,18 +184,21 @@ export class AnchorPositionController implements ReactiveController {
         anchor.style.removeProperty("anchor-name");
       }
     }
-    const host = this.#host;
-    for (const property of ["position-anchor", "--_x", "--_y"]) {
-      host.style.removeProperty(property);
-    }
-    if (host.getAttribute("style") === "") {
-      host.removeAttribute("style");
+    const target = this.#target;
+    if (target) {
+      for (const property of ["position-anchor", "--_x", "--_y"]) {
+        target.style.removeProperty(property);
+      }
+      if (target.getAttribute("style") === "") {
+        target.removeAttribute("style");
+      }
     }
     this.#options.setState("anchored", false);
     this.#options.setState("fallback", false);
     this.#setSide(null);
     this.#setEdge(null);
     this.#anchor = null;
+    this.#target = null;
   }
 
   hostDisconnected(): void {
@@ -187,7 +206,7 @@ export class AnchorPositionController implements ReactiveController {
   }
 
   readonly #handleViewportChange = (): void => {
-    if (this.#host.matches(":popover-open")) {
+    if (this.#target?.matches(":popover-open")) {
       this.update();
     }
   };
@@ -204,15 +223,16 @@ export class AnchorPositionController implements ReactiveController {
     }
   }
 
-  /** Margin-box geometry of the host placed on `side` of the anchor. */
-  #measure(side: OverlaySide, anchor: DOMRect): Box {
+  /** Margin-box geometry of the popover placed on `side` of the anchor. */
+  #measure(target: HTMLElement, side: OverlaySide, anchor: DOMRect): Box {
     this.#setSide(side);
-    const host = this.#host;
-    const style = getComputedStyle(host);
+    const style = getComputedStyle(target);
     const width =
-      host.offsetWidth + Number.parseFloat(style.marginLeft) + Number.parseFloat(style.marginRight);
+      target.offsetWidth +
+      Number.parseFloat(style.marginLeft) +
+      Number.parseFloat(style.marginRight);
     const height =
-      host.offsetHeight +
+      target.offsetHeight +
       Number.parseFloat(style.marginTop) +
       Number.parseFloat(style.marginBottom);
     const edge = this.#edge;

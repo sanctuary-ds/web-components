@@ -24,11 +24,15 @@
   ./menu-separator -> { default: ./dist/components/menu-separator/index.js, types: ./dist/components/menu-separator/index.d.ts }
   ./menu-separator/register -> { default: ./dist/components/menu-separator/register.js, types: ./dist/components/menu-separator/register.d.ts }
   ./menu/register -> { default: ./dist/components/menu/register.js, types: ./dist/components/menu/register.d.ts }
+  ./option -> { default: ./dist/components/option/index.js, types: ./dist/components/option/index.d.ts }
+  ./option/register -> { default: ./dist/components/option/register.js, types: ./dist/components/option/register.d.ts }
   ./package.json -> ./package.json
   ./radio -> { default: ./dist/components/radio/index.js, types: ./dist/components/radio/index.d.ts }
   ./radio-group -> { default: ./dist/components/radio-group/index.js, types: ./dist/components/radio-group/index.d.ts }
   ./radio-group/register -> { default: ./dist/components/radio-group/register.js, types: ./dist/components/radio-group/register.d.ts }
   ./radio/register -> { default: ./dist/components/radio/register.js, types: ./dist/components/radio/register.d.ts }
+  ./select -> { default: ./dist/components/select/index.js, types: ./dist/components/select/index.d.ts }
+  ./select/register -> { default: ./dist/components/select/register.js, types: ./dist/components/select/register.d.ts }
   ./styles -> { default: ./dist/styles/index.js, types: ./dist/styles/index.d.ts }
   ./switch -> { default: ./dist/components/switch/index.js, types: ./dist/components/switch/index.d.ts }
   ./switch/register -> { default: ./dist/components/switch/register.js, types: ./dist/components/switch/register.d.ts }
@@ -86,12 +90,18 @@
   src/components/menu/index.ts: js:MenuPlacement, js:MenuSelectDetail, js:SanMenu
   src/components/menu/san-menu.styles.ts: js:menuStyles
   src/components/menu/san-menu.ts: js:SanMenu
+  src/components/option/index.ts: js:SanOption
+  src/components/option/san-option.styles.ts: js:optionStyles
+  src/components/option/san-option.ts: js:SanOption
   src/components/radio-group/index.ts: js:RadioGroupOrientation, js:RadioGroupSize, js:SanRadioGroup
   src/components/radio-group/san-radio-group.styles.ts: js:radioGroupStyles
   src/components/radio-group/san-radio-group.ts: js:SanRadioGroup
   src/components/radio/index.ts: js:RadioSize, js:SanRadio
   src/components/radio/san-radio.styles.ts: js:radioStyles
   src/components/radio/san-radio.ts: js:SanRadio
+  src/components/select/index.ts: js:SanSelect, js:SelectSize, js:SelectVariant
+  src/components/select/san-select.styles.ts: js:selectStyles
+  src/components/select/san-select.ts: js:SanSelect
   src/components/switch/index.ts: js:SanSwitch, js:SwitchLabelPosition, js:SwitchSize
   src/components/switch/san-switch.styles.ts: js:switchStyles
   src/components/switch/san-switch.ts: js:SanSwitch
@@ -119,7 +129,7 @@
   src/components/tooltip/index.ts: js:SanTooltip, js:TooltipPlacement
   src/components/tooltip/san-tooltip.styles.ts: js:tooltipStyles
   src/components/tooltip/san-tooltip.ts: js:SanTooltip
-  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:DialogClosedBy, js:DialogSize, js:focusStyles, js:MenuPlacement, js:MenuSelectDetail, js:RadioGroupOrientation, js:RadioGroupSize, js:RadioSize, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanctuaryElement, js:SanDialog, js:SanIconButton, js:SanMenu, js:SanMenuItem, js:SanMenuSeparator, js:SanRadio, js:SanRadioGroup, js:SanSwitch, js:SanTab, js:SanTabPanel, js:SanTabs, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:SanTooltip, js:SwitchLabelPosition, js:SwitchSize, js:TabsActivation, js:TabsOrientation, js:TabsSize, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant, js:TooltipPlacement
+  src/index.ts: js:BadgeIntent, js:BadgeSize, js:BadgeVariant, js:ButtonIntent, js:ButtonSize, js:ButtonType, js:ButtonVariant, js:CardLayout, js:CardPadding, js:CardVariant, js:CheckboxSize, js:ChipIntent, js:ChipSize, js:ChipVariant, js:defineElement, js:DialogClosedBy, js:DialogSize, js:focusStyles, js:MenuPlacement, js:MenuSelectDetail, js:RadioGroupOrientation, js:RadioGroupSize, js:RadioSize, js:resetStyles, js:SanBadge, js:SanButton, js:SanCard, js:SanCheckbox, js:SanChip, js:SanctuaryElement, js:SanDialog, js:SanIconButton, js:SanMenu, js:SanMenuItem, js:SanMenuSeparator, js:SanOption, js:SanRadio, js:SanRadioGroup, js:SanSelect, js:SanSwitch, js:SanTab, js:SanTabPanel, js:SanTabs, js:SanTextarea, js:SanTextField, js:SanToggleButton, js:SanToggleButtonGroup, js:SanTooltip, js:SelectSize, js:SelectVariant, js:SwitchLabelPosition, js:SwitchSize, js:TabsActivation, js:TabsOrientation, js:TabsSize, js:TextareaResize, js:TextareaSize, js:TextareaVariant, js:TextareaWrap, js:TextFieldSize, js:TextFieldType, js:TextFieldVariant, js:ToggleButtonGroupOrientation, js:ToggleButtonGroupSelection, js:ToggleButtonIntent, js:ToggleButtonSize, js:ToggleButtonVariant, js:TooltipPlacement
   src/styles/focus.ts: js:focusStyles
   src/styles/index.ts: js:focusStyles, js:resetStyles
   src/styles/reset.ts: js:resetStyles
@@ -359,6 +369,17 @@
     cssprop --san-menu-item-radius = var(--san-radius-sm)
   <san-menu-separator> (SanMenuSeparator)
     cssprop --san-menu-separator-color = var(--san-border-subtle)
+  <san-option> (SanOption)
+    attr disabled: boolean
+    attr selected: boolean
+    attr value: string
+    slot (default)
+    slot start
+    part check
+    part label
+    cssprop --san-option-height = var(--san-size-control-md)
+    cssprop --san-option-icon-size = var(--san-size-icon-sm)
+    cssprop --san-option-radius = var(--san-radius-sm)
   <san-radio> (SanRadio)
     attr disabled: boolean
     attr size: RadioSize
@@ -406,6 +427,59 @@
     cssprop --san-radio-group-gap = var(--san-space-1)
     cssprop --san-radio-group-label-color = var(--san-text)
     cssprop --san-radio-group-label-font = var(--san-type-label-md)
+  <san-select> (SanSelect)
+    attr aria-label
+    attr count-label: string
+    attr disabled: boolean
+    attr error: string
+    attr hide-label: boolean
+    attr hint: string
+    attr label: string
+    attr multiple: boolean
+    attr name: string
+    attr placeholder: string
+    attr required: boolean
+    attr size: SelectSize
+    attr variant: SelectVariant
+    event change: Event
+    event input: Event
+    slot (default)
+    slot error
+    slot hint
+    slot label
+    slot start
+    part chevron
+    part control
+    part error
+    part field
+    part footer
+    part hint
+    part label
+    part listbox
+    part start
+    part trigger
+    part value
+    cssprop --san-select-background = var(--san-surface-raised-2)
+    cssprop --san-select-bg = var(--san-surface)
+    cssprop --san-select-border = var(--san-border-strong)
+    cssprop --san-select-border-color = var(--san-border-subtle)
+    cssprop --san-select-border-focus = var(--san-accent)
+    cssprop --san-select-border-hover = var(--san-text-muted)
+    cssprop --san-select-fg = var(--san-text)
+    cssprop --san-select-font = var(--san-type-body-md)
+    cssprop --san-select-gap = var(--san-space-2)
+    cssprop --san-select-height = var(--san-size-control-md)
+    cssprop --san-select-icon-size = var(--san-size-icon-md)
+    cssprop --san-select-label-color = var(--san-text)
+    cssprop --san-select-label-font = var(--san-type-label-md)
+    cssprop --san-select-max-height = 24rem
+    cssprop --san-select-offset = var(--san-space-1)
+    cssprop --san-select-padding-inline = var(--san-space-3)
+    cssprop --san-select-panel-padding = var(--san-space-1)
+    cssprop --san-select-panel-radius = var(--san-radius-md)
+    cssprop --san-select-placeholder-color = var(--san-text-subtle)
+    cssprop --san-select-radius = var(--san-radius-md)
+    cssprop --san-select-shadow = var(--san-elevation-3)
   <san-switch> (SanSwitch)
     attr aria-label
     attr checked: boolean

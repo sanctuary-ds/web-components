@@ -33,12 +33,14 @@ export { SanIconButton } from "./components/icon-button/index.js";
 export { type MenuPlacement, type MenuSelectDetail, SanMenu } from "./components/menu/index.js";
 export { SanMenuItem } from "./components/menu-item/index.js";
 export { SanMenuSeparator } from "./components/menu-separator/index.js";
+export { SanOption } from "./components/option/index.js";
 export { type RadioSize, SanRadio } from "./components/radio/index.js";
 export {
   type RadioGroupOrientation,
   type RadioGroupSize,
   SanRadioGroup,
 } from "./components/radio-group/index.js";
+export { SanSelect, type SelectSize, type SelectVariant } from "./components/select/index.js";
 export {
   SanSwitch,
   type SwitchLabelPosition,

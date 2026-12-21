@@ -191,6 +191,6 @@ export class OptionListController implements ReactiveController {
 }
 
 /** Entry name of a multiple form state: the field name, else `"value"`. */
-function stateName(name: string): string {
+export function stateName(name: string): string {
   return name || "value";
 }

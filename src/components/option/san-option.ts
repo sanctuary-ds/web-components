@@ -25,12 +25,12 @@ export function isDefaultSelected(option: SanOption): boolean {
 }
 
 /**
- * An option of `<san-select>`. Selection, focus, highlight and keyboard handling are
+ * An option of `<san-select>` or `<san-combobox>`. Selection, focus, highlight and keyboard handling are
  * managed by the parent select; the option reports its current `selected` state and shows a
  * check mark when selected.
  *
  * @tagname san-option
- * @summary Selectable option of a `<san-select>`.
+ * @summary Selectable option of a `<san-select>` or `<san-combobox>`.
  *
  * @slot - Option label. Typeahead and the select's trigger use its text.
  * @slot start - Content before the label, such as an icon.
@@ -66,6 +66,8 @@ export class SanOption extends SanctuaryElement {
   declare selected: boolean;
 
   #value: string | null = null;
+  #focused = false;
+  #highlighted = false;
 
   constructor() {
     super();
@@ -109,6 +111,8 @@ export class SanOption extends SanctuaryElement {
   override disconnectedCallback(): void {
     this.removeEventListener("focus", this.#handleFocus);
     this.removeEventListener("blur", this.#handleBlur);
+    this.#focused = false;
+    this.#highlighted = false;
     this.setCustomState("highlighted", false);
     super.disconnectedCallback();
   }
@@ -145,12 +149,23 @@ export class SanOption extends SanctuaryElement {
     }
   }
 
+  /**
+   * Shows or clears `:state(highlighted)` without moving focus, for parents that keep focus
+   * elsewhere and point at the option instead (`<san-combobox>`'s active option).
+   */
+  highlight(active: boolean): void {
+    this.#highlighted = active;
+    this.setCustomState("highlighted", active || this.#focused);
+  }
+
   readonly #handleFocus = (): void => {
+    this.#focused = true;
     this.setCustomState("highlighted", true);
   };
 
   readonly #handleBlur = (): void => {
-    this.setCustomState("highlighted", false);
+    this.#focused = false;
+    this.setCustomState("highlighted", this.#highlighted);
   };
 
   protected override render() {

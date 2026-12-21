@@ -263,23 +263,6 @@ export const InsideDialog: StoryObj = {
   `,
 };
 
-export const CustomProperties: StoryObj = {
-  render: () => html`
-    <div style=${STACK_STYLE}>
-      <san-button id="san-menu-custom" variant="outlined">Themed</san-button>
-      <san-menu
-        for="san-menu-custom"
-        style="--san-menu-background: var(--san-surface-raised-3, var(--san-surface-raised-2)); --san-menu-border-color: var(--san-accent); --san-menu-radius: var(--san-radius-lg); --san-menu-min-width: 14rem; --san-menu-padding: var(--san-space-2); --san-menu-offset: var(--san-space-4);"
-      >
-        <san-menu-item value="one">First</san-menu-item>
-        <san-menu-item value="two">Second</san-menu-item>
-        <san-menu-item value="three">Third</san-menu-item>
-      </san-menu>
-      <p style=${BODY_STYLE}>Tier-5 properties change surface, border, radius, width and offset.</p>
-    </div>
-  `,
-};
-
 export const Rtl: StoryObj = {
   render: () => html`
     <div dir="rtl" style=${STACK_STYLE}>

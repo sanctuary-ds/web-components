@@ -267,18 +267,3 @@ export const InsideDialog: StoryObj = {
     </div>
   `,
 };
-
-export const CustomProperties: StoryObj = {
-  render: () => html`
-    <div style=${STACK_STYLE}>
-      <san-button id="san-tooltip-custom" variant="outlined">Themed</san-button>
-      <san-tooltip
-        for="san-tooltip-custom"
-        show-delay="0"
-        style="--san-tooltip-background: var(--san-accent); --san-tooltip-color: var(--san-accent-on); --san-tooltip-radius: var(--san-radius-lg); --san-tooltip-max-width: 14rem; --san-tooltip-offset: var(--san-space-4);"
-      >
-        Tier-5 properties change background, color, radius, width and offset.
-      </san-tooltip>
-    </div>
-  `,
-};

@@ -313,21 +313,3 @@ export const Events: StoryObj = {
     </div>
   `,
 };
-
-export const CustomStyling: StoryObj = {
-  render: () => html`
-    <div data-story style=${STACK_STYLE}>
-      <san-button @click=${showDialog}>Open dialog</san-button>
-      <san-dialog
-        heading="Custom styling"
-        style="--san-dialog-width: 28rem; --san-dialog-max-height: 24rem; --san-dialog-padding: var(--san-space-8); --san-dialog-radius: var(--san-radius-sm); --san-dialog-surface: var(--san-surface-raised-1); --san-dialog-elevation: var(--san-elevation-2); --san-dialog-backdrop: color-mix(in srgb, var(--san-accent) 40%, transparent);"
-      >
-        <p style=${BODY_STYLE}>
-          Tier-5 custom properties adjust width, maximum height, padding, radius, surface,
-          elevation and backdrop without touching internals.
-        </p>
-        <san-button slot="footer" data-dialog="close" value="ok">OK</san-button>
-      </san-dialog>
-    </div>
-  `,
-};

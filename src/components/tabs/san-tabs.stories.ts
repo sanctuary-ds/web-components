@@ -297,20 +297,3 @@ export const Overflow: StoryObj = {
     </div>
   `,
 };
-
-export const CustomIndicator: StoryObj = {
-  render: () => html`
-    <san-tabs
-      value="overview"
-      label="Tabs with a custom indicator"
-      style="--san-tabs-indicator-color: var(--san-danger); --san-tabs-indicator-thickness: var(--san-border-width-lg);"
-    >
-      <san-tab slot="tab" value="overview">Overview</san-tab>
-      <san-tab slot="tab" value="activity">Activity</san-tab>
-      <san-tab slot="tab" value="settings">Settings</san-tab>
-      <san-tab-panel value="overview">Overview panel.</san-tab-panel>
-      <san-tab-panel value="activity">Activity panel.</san-tab-panel>
-      <san-tab-panel value="settings">Settings panel.</san-tab-panel>
-    </san-tabs>
-  `,
-};

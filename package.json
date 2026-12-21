@@ -126,6 +126,14 @@
       "types": "./dist/components/menu-separator/register.d.ts",
       "default": "./dist/components/menu-separator/register.js"
     },
+    "./option": {
+      "types": "./dist/components/option/index.d.ts",
+      "default": "./dist/components/option/index.js"
+    },
+    "./option/register": {
+      "types": "./dist/components/option/register.d.ts",
+      "default": "./dist/components/option/register.js"
+    },
     "./radio": {
       "types": "./dist/components/radio/index.d.ts",
       "default": "./dist/components/radio/index.js"
@@ -141,6 +149,14 @@
     "./radio-group/register": {
       "types": "./dist/components/radio-group/register.d.ts",
       "default": "./dist/components/radio-group/register.js"
+    },
+    "./select": {
+      "types": "./dist/components/select/index.d.ts",
+      "default": "./dist/components/select/index.js"
+    },
+    "./select/register": {
+      "types": "./dist/components/select/register.d.ts",
+      "default": "./dist/components/select/register.js"
     },
     "./switch": {
       "types": "./dist/components/switch/index.d.ts",

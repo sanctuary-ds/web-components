@@ -167,7 +167,7 @@ class AnchorTestInnerOverlay extends LitElement {
 
   readonly position = new AnchorPositionController(this, {
     prefix: "anchor-inner",
-    element: () => this.panel,
+    element: () => this.renderRoot?.querySelector<HTMLElement>(".panel") ?? null,
     setState: (name, active) => {
       if (active) {
         this.states.add(name);
@@ -233,27 +233,44 @@ describe("AnchorPositionController with an inner positioned element", () => {
     expect(overlay.states.has("side-bottom")).toBe(true);
 
     overlay.position.detach();
-    expect(overlay.panel.hasAttribute("style")).toBe(true);
     expect(overlay.panel.style.getPropertyValue("--_x")).toBe("");
+    expect(overlay.panel.style.getPropertyValue("--_y")).toBe("");
+    expect(overlay.panel.style.getPropertyValue("position-anchor")).toBe("");
+    expect(overlay.hasAttribute("style")).toBe(false);
     expect(overlay.states.size).toBe(0);
   });
 
-  it("anchors the inner element with CSS Anchor Positioning inside the shadow root", async () => {
-    if (!SUPPORT.anchorPositioning) {
-      return;
-    }
-    const overlay = await setupInner();
-    overlay.position.attach(overlay.anchor, "bottom", "start");
+  it.skipIf(!SUPPORT.anchorPositioning)(
+    "anchors the inner element with CSS Anchor Positioning inside the shadow root",
+    async () => {
+      const overlay = await setupInner();
+      overlay.position.attach(overlay.anchor, "bottom", "start");
 
-    expect(overlay.states.has("anchored")).toBe(true);
-    const name = overlay.anchor.style.getPropertyValue("anchor-name");
-    expect(name).toMatch(/^--anchor-inner-\d+$/);
-    expect(overlay.panel.style.getPropertyValue("position-anchor")).toBe(name);
-    expect(overlay.style.getPropertyValue("position-anchor")).toBe("");
+      expect(overlay.states.has("anchored")).toBe(true);
+      const name = overlay.anchor.style.getPropertyValue("anchor-name");
+      expect(name).toMatch(/^--anchor-inner-\d+$/);
+      expect(overlay.panel.style.getPropertyValue("position-anchor")).toBe(name);
+      expect(overlay.style.getPropertyValue("position-anchor")).toBe("");
 
-    overlay.position.detach();
-    expect(overlay.panel.style.getPropertyValue("position-anchor")).toBe("");
-    expect(overlay.anchor.style.getPropertyValue("anchor-name")).toBe("");
+      overlay.position.detach();
+      expect(overlay.panel.style.getPropertyValue("position-anchor")).toBe("");
+      expect(overlay.anchor.style.getPropertyValue("anchor-name")).toBe("");
+    },
+  );
+
+  it("does nothing when the inner element is not rendered yet", async () => {
+    overlaySupport.anchorPositioning = false;
+    const overlay = document.createElement("anchor-test-inner-overlay") as AnchorTestInnerOverlay;
+    const anchor = document.createElement("button");
+    document.body.append(anchor);
+
+    overlay.position.attach(anchor, "bottom", "start");
+    overlay.position.update();
+    window.dispatchEvent(new Event("resize"));
+
+    expect(overlay.hasAttribute("style")).toBe(false);
+    expect(overlay.states.size).toBe(0);
+    expect(() => overlay.position.detach()).not.toThrow();
   });
 
   it("follows viewport changes while the inner element is open", async () => {

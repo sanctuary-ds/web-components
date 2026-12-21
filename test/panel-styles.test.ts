@@ -145,18 +145,20 @@ describe("panelStyles on an inner popover", () => {
     expect(getComputedStyle(host.panel).marginTop).toBe("9px");
   });
 
-  it("uses position-area with CSS Anchor Positioning", async () => {
-    if (!SUPPORT.anchorPositioning) {
-      return;
-    }
-    const host = await render();
-    host.open();
-    const style = getComputedStyle(host.panel);
+  it.skipIf(!SUPPORT.anchorPositioning)(
+    "uses position-area with CSS Anchor Positioning",
+    async () => {
+      const host = await render();
+      host.open();
+      const style = getComputedStyle(host.panel);
 
-    expect(style.getPropertyValue("position-area")).toBe("span-right bottom");
-    expect(style.marginTop).toBe(probe().marginTop);
-    expect(host.panel.getBoundingClientRect().left).toBe(host.trigger.getBoundingClientRect().left);
-  });
+      expect(style.getPropertyValue("position-area")).toBe("span-right bottom");
+      expect(style.marginTop).toBe(probe().marginTop);
+      expect(host.panel.getBoundingClientRect().left).toBe(
+        host.trigger.getBoundingClientRect().left,
+      );
+    },
+  );
 
   it("uses system colors in forced-colors mode", async () => {
     const host = await render();

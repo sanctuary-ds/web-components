@@ -23,16 +23,18 @@ interface PanelSelectors {
  * - `--_panel-padding` (`--san-space-1`), `--_panel-offset` (`--san-space-1`, gap to the anchor)
  * - `--_panel-min-width` (`10rem`), `--_panel-max-width` (`20rem`), `--_panel-max-height` (`24rem`)
  */
-function panel(s: PanelSelectors): CSSResult {
-  const p = unsafeCSS(s.panel);
-  const open = unsafeCSS(s.open);
-  const at = (states: string) => unsafeCSS(s.state(states));
-  const area = (states: string, declarations: string) =>
-    unsafeCSS(`${s.state(states)} { ${declarations} }`);
+function panel(selectors: PanelSelectors): CSSResult {
+  const self = unsafeCSS(selectors.panel);
+  const open = unsafeCSS(selectors.open);
+  /** Selector of the panel while the host matches `states`. */
+  const whenHost = (states: string) => unsafeCSS(selectors.state(states));
+  /** Whole rule for the panel while the host matches `states`. */
+  const ruleWhenHost = (states: string, declarations: string) =>
+    unsafeCSS(`${selectors.state(states)} { ${declarations} }`);
   const offset = "var(--_panel-offset, var(--san-space-1))";
 
   return css`
-    ${p} {
+    ${self} {
       /* Overrides the UA [popover] defaults (centered, Canvas colors). */
       box-sizing: border-box;
       min-inline-size: var(--_panel-min-width, 10rem);
@@ -70,48 +72,48 @@ function panel(s: PanelSelectors): CSSResult {
     }
 
     /* Gap on the side facing the anchor (flipped along with position-try-fallbacks). */
-    ${area(":state(side-top)", `margin-bottom: ${offset};`)}
-    ${area(":state(side-bottom)", `margin-top: ${offset};`)}
-    ${area(":state(side-left)", `margin-right: ${offset};`)}
-    ${area(":state(side-right)", `margin-left: ${offset};`)}
+    ${ruleWhenHost(":state(side-top)", `margin-bottom: ${offset};`)}
+    ${ruleWhenHost(":state(side-bottom)", `margin-top: ${offset};`)}
+    ${ruleWhenHost(":state(side-left)", `margin-right: ${offset};`)}
+    ${ruleWhenHost(":state(side-right)", `margin-left: ${offset};`)}
 
-    ${at(":state(anchored)")} {
+    ${whenHost(":state(anchored)")} {
       inset: auto;
       position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
     }
 
-    ${at(":state(anchored):state(side-left)")},
-    ${at(":state(anchored):state(side-right)")} {
+    ${whenHost(":state(anchored):state(side-left)")},
+    ${whenHost(":state(anchored):state(side-right)")} {
       position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
     }
 
-    ${area(":state(anchored):state(side-top):state(align-center)", "position-area: top; justify-self: anchor-center;")}
-    ${area(":state(anchored):state(side-top):state(align-left)", "position-area: top span-right;")}
-    ${area(":state(anchored):state(side-top):state(align-right)", "position-area: top span-left;")}
-    ${area(":state(anchored):state(side-bottom):state(align-center)", "position-area: bottom; justify-self: anchor-center;")}
-    ${area(":state(anchored):state(side-bottom):state(align-left)", "position-area: bottom span-right;")}
-    ${area(":state(anchored):state(side-bottom):state(align-right)", "position-area: bottom span-left;")}
-    ${area(":state(anchored):state(side-left):state(align-center)", "position-area: left; align-self: anchor-center;")}
-    ${area(":state(anchored):state(side-left):state(align-top)", "position-area: left span-bottom;")}
-    ${area(":state(anchored):state(side-left):state(align-bottom)", "position-area: left span-top;")}
-    ${area(":state(anchored):state(side-right):state(align-center)", "position-area: right; align-self: anchor-center;")}
-    ${area(":state(anchored):state(side-right):state(align-top)", "position-area: right span-bottom;")}
-    ${area(":state(anchored):state(side-right):state(align-bottom)", "position-area: right span-top;")}
+    ${ruleWhenHost(":state(anchored):state(side-top):state(align-center)", "position-area: top; justify-self: anchor-center;")}
+    ${ruleWhenHost(":state(anchored):state(side-top):state(align-left)", "position-area: top span-right;")}
+    ${ruleWhenHost(":state(anchored):state(side-top):state(align-right)", "position-area: top span-left;")}
+    ${ruleWhenHost(":state(anchored):state(side-bottom):state(align-center)", "position-area: bottom; justify-self: anchor-center;")}
+    ${ruleWhenHost(":state(anchored):state(side-bottom):state(align-left)", "position-area: bottom span-right;")}
+    ${ruleWhenHost(":state(anchored):state(side-bottom):state(align-right)", "position-area: bottom span-left;")}
+    ${ruleWhenHost(":state(anchored):state(side-left):state(align-center)", "position-area: left; align-self: anchor-center;")}
+    ${ruleWhenHost(":state(anchored):state(side-left):state(align-top)", "position-area: left span-bottom;")}
+    ${ruleWhenHost(":state(anchored):state(side-left):state(align-bottom)", "position-area: left span-top;")}
+    ${ruleWhenHost(":state(anchored):state(side-right):state(align-center)", "position-area: right; align-self: anchor-center;")}
+    ${ruleWhenHost(":state(anchored):state(side-right):state(align-top)", "position-area: right span-bottom;")}
+    ${ruleWhenHost(":state(anchored):state(side-right):state(align-bottom)", "position-area: right span-top;")}
 
-    ${at(":state(fallback)")} {
+    ${whenHost(":state(fallback)")} {
       inset: auto;
       top: var(--_y, 0px);
       left: var(--_x, 0px);
     }
 
     @media (prefers-reduced-motion: reduce) {
-      ${p} {
+      ${self} {
         transition: none;
       }
     }
 
     @media (forced-colors: active) {
-      ${p} {
+      ${self} {
         border-color: CanvasText;
         background: Canvas;
         color: CanvasText;

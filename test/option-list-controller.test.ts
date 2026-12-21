@@ -145,6 +145,23 @@ describe("OptionListController", () => {
     expect(host.mutations).toBe(before);
   });
 
+  it("resumes observing when re-attached", async () => {
+    const host = await render(`
+      <option-list-test-host>
+        <san-option selected>A</san-option>
+        <san-option>B</san-option>
+      </option-list-test-host>`);
+    host.remove();
+    document.body.append(host);
+    const before = host.mutations;
+
+    optionAt(host, 1).setAttribute("selected", "");
+    await settle();
+
+    expect(labels(host.list.selectedOptions)).toEqual(["B"]);
+    expect(host.mutations).toBeGreaterThan(before);
+  });
+
   it("resets to the options selected at first connection", async () => {
     const host = await render(`
       <option-list-test-host>
@@ -197,5 +214,11 @@ describe("OptionListController", () => {
     data.append("fruit", "b");
     host.list.restore(data, "fruit");
     expect(host.list.values).toEqual(["a", "b"]);
+
+    const changes = host.changes;
+    host.list.restore(null, "fruit");
+    host.list.restore(new File(["a"], "a.txt"), "fruit");
+    expect(host.list.values).toEqual(["a", "b"]);
+    expect(host.changes).toBe(changes);
   });
 });

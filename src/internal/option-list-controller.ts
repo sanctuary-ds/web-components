@@ -64,12 +64,18 @@ export class OptionListController implements ReactiveController {
     return this.options().filter((option) => option.selected);
   }
 
-  /** Values of the selected options. */
+  /**
+   * Values of the selected options. While there are no options yet, values assigned through
+   * the setter are held pending (and not reported here) until {@link sync} finds options.
+   */
   get values(): string[] {
     return this.selectedOptions.map((option) => option.value);
   }
 
-  /** Selects exactly `values` (the first match when single); kept pending while there are no options. */
+  /**
+   * Selects exactly `values` (the first match when single). Without options the values are
+   * held pending and applied by the next {@link sync} that finds options.
+   */
   set values(values: string[]) {
     const options = this.options();
     if (options.length === 0) {
@@ -129,18 +135,29 @@ export class OptionListController implements ReactiveController {
 
   /** Submitted value: the selected value, or `FormData` repeating `name` when multiple. */
   formValue(name: string): FormValue {
-    const values = this.values;
-    if (values.length === 0) {
+    if (this.#options.multiple() && !name) {
       return null;
     }
-    if (!this.#options.multiple()) {
-      return values[0] ?? null;
-    }
-    return name ? toFormData(name, values) : null;
+    return this.#serialize(name);
   }
 
-  /** Restorable state: like {@link formValue}, under `"value"` when there is no name. */
+  /** Restorable state: like {@link formValue}, under {@link stateName} when there is no name. */
   formState(name: string): FormValue {
+    return this.#serialize(stateName(name));
+  }
+
+  /** Applies a state produced by {@link formState}; `File` and `null` states are ignored. */
+  restore(state: string | File | FormData | null, name: string): void {
+    if (typeof state === "string") {
+      this.values = [state];
+    } else if (state instanceof FormData) {
+      this.values = state
+        .getAll(stateName(name))
+        .filter((entry): entry is string => typeof entry === "string");
+    }
+  }
+
+  #serialize(name: string): FormValue {
     const values = this.values;
     if (values.length === 0) {
       return null;
@@ -148,15 +165,11 @@ export class OptionListController implements ReactiveController {
     if (!this.#options.multiple()) {
       return values[0] ?? null;
     }
-    return toFormData(name || "value", values);
-  }
-
-  /** Applies a state produced by {@link formState}. */
-  restore(state: string | File | FormData | null, name: string): void {
-    const values = restoredValues(state, name);
-    if (values) {
-      this.values = values;
+    const data = new FormData();
+    for (const value of values) {
+      data.append(name, value);
     }
+    return data;
   }
 
   #handleMutations(records: MutationRecord[]): void {
@@ -177,26 +190,7 @@ export class OptionListController implements ReactiveController {
   }
 }
 
-function toFormData(name: string, values: string[]): FormData {
-  const data = new FormData();
-  for (const value of values) {
-    data.append(name, value);
-  }
-  return data;
-}
-
-/** Values held by a restored form state, or `null` when it holds none. */
-export function restoredValues(
-  state: string | File | FormData | null,
-  name: string,
-): string[] | null {
-  if (typeof state === "string") {
-    return [state];
-  }
-  if (state instanceof FormData) {
-    return state
-      .getAll(name || "value")
-      .filter((entry): entry is string => typeof entry === "string");
-  }
-  return null;
+/** Entry name of a multiple form state: the field name, else `"value"`. */
+function stateName(name: string): string {
+  return name || "value";
 }

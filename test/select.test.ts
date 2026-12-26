@@ -10,7 +10,7 @@ import { overlaySupport } from "../src/internal/overlay/support.js";
 import { expectAccessible } from "./helpers/a11y.js";
 import { axNodes } from "./helpers/ax.js";
 import { emulateMedia } from "./helpers/media.js";
-import { mouseClick } from "./helpers/mouse.js";
+import { mouseClick, mousePress, mouseReset } from "./helpers/mouse.js";
 
 const SUPPORT = { ...overlaySupport };
 
@@ -73,8 +73,38 @@ function optionNamed(select: SanSelect, text: string): SanOption {
   return option;
 }
 
+function activeOption(select: SanSelect): Element | null {
+  return (
+    (trigger(select) as unknown as { ariaActiveDescendantElement?: Element | null })
+      .ariaActiveDescendantElement ?? null
+  );
+}
+
+function activeOptionText(select: SanSelect): string | undefined {
+  return activeOption(select)?.textContent?.trim();
+}
+
 function activeText(): string | undefined {
   return document.activeElement?.textContent?.trim();
+}
+
+function withoutActiveDescendant<T>(run: () => Promise<T>): Promise<T> {
+  let proto: object | null = Element.prototype;
+  let descriptor: PropertyDescriptor | undefined;
+  while (proto) {
+    descriptor = Object.getOwnPropertyDescriptor(proto, "ariaActiveDescendantElement");
+    if (descriptor) {
+      break;
+    }
+    proto = Object.getPrototypeOf(proto);
+  }
+  if (!proto || !descriptor) {
+    return run();
+  }
+  Reflect.deleteProperty(proto, "ariaActiveDescendantElement");
+  return run().finally(() => {
+    Object.defineProperty(proto, "ariaActiveDescendantElement", descriptor);
+  });
 }
 
 async function openWithKeyboard(select: SanSelect, key = "{Enter}"): Promise<void> {
@@ -159,7 +189,7 @@ describe("<san-option>", () => {
     expect(byName("Apple")?.disabled).toBe(false);
   });
 
-  it("marks :state(selected) and highlights with :state(highlighted) on focus", async () => {
+  it("marks :state(selected) and highlights the active option with :state(highlighted)", async () => {
     const root = await render(BASIC);
     const select = selectIn(root);
     const apple = optionNamed(select, "Apple");
@@ -169,12 +199,12 @@ describe("<san-option>", () => {
     expect(apple.matches(":state(selected)")).toBe(true);
     expect(apple.hasAttribute("selected")).toBe(true);
 
-    select.show();
-    await settle();
+    await openWithKeyboard(select);
     expect(apple.matches(":state(highlighted)")).toBe(true);
-    optionNamed(select, "Banana").focus();
+    await userEvent.keyboard("{ArrowDown}");
     expect(apple.matches(":state(highlighted)")).toBe(false);
     expect(optionNamed(select, "Banana").matches(":state(highlighted)")).toBe(true);
+    expect(optionNamed(select, "Banana").matches(":focus")).toBe(false);
   });
 
   it("is focusable programmatically only while enabled", async () => {
@@ -198,7 +228,7 @@ describe("<san-option>", () => {
 });
 
 describe("<san-select> trigger and selection model", () => {
-  it("renders the trigger button with listbox popup ARIA and a labelled listbox panel", async () => {
+  it("renders the trigger as a select-only combobox without redundant aria-haspopup", async () => {
     const root = await render(BASIC);
     const select = selectIn(root);
     const button = trigger(select);
@@ -206,9 +236,12 @@ describe("<san-select> trigger and selection model", () => {
 
     expect(button.type).toBe("button");
     expect(button.classList.contains("native-control")).toBe(true);
-    expect(button.getAttribute("aria-haspopup")).toBe("listbox");
+    expect(button.getAttribute("role")).toBe("combobox");
+    expect(button.hasAttribute("aria-haspopup")).toBe(false);
     expect(button.getAttribute("aria-expanded")).toBe("false");
     expect(button.getAttribute("aria-controls")).toBe(listbox.id);
+    expect(button.hasAttribute("aria-required")).toBe(false);
+    expect(activeOption(select)).toBeNull();
     expect(listbox.id).not.toBe("");
     expect(listbox.getAttribute("role")).toBe("listbox");
     expect(listbox.getAttribute("popover")).toBe("auto");
@@ -216,10 +249,19 @@ describe("<san-select> trigger and selection model", () => {
     expect(listbox.hasAttribute("aria-multiselectable")).toBe(false);
     expect(select.open).toBe(false);
 
-    const nodes = (await axNodes(["button"])).filter((node) => node.haspopup === "listbox");
+    const nodes = await axNodes(["combobox"]);
     expect(nodes).toHaveLength(1);
     expect(nodes[0]?.name).toBe("Fruit Pick a fruit");
     expect(nodes[0]?.expanded).toBe("false");
+  });
+
+  it("exposes aria-required on the combobox trigger when required", async () => {
+    const root = await render(`<san-select label="Fruit" required>${FRUITS}</san-select>`);
+    const select = selectIn(root);
+    expect(trigger(select).getAttribute("aria-required")).toBe("true");
+    select.required = false;
+    await settle();
+    expect(trigger(select).hasAttribute("aria-required")).toBe(false);
   });
 
   it("shows the placeholder with no implicit selection", async () => {
@@ -367,14 +409,17 @@ describe("<san-select> keyboard on the trigger", () => {
     ["ArrowDown", "{ArrowDown}"],
     ["Alt+ArrowDown", "{Alt>}{ArrowDown}{/Alt}"],
   ])(
-    "%s opens and focuses the first enabled option when nothing is selected",
+    "%s opens with focus on the trigger and activates the first enabled option",
     async (_name, key) => {
       const root = await render(BASIC);
       const select = selectIn(root);
       await openWithKeyboard(select, key);
       expect(select.open).toBe(true);
       expect(trigger(select).getAttribute("aria-expanded")).toBe("true");
-      expect(document.activeElement).toBe(optionNamed(select, "Apple"));
+      expect(document.activeElement).toBe(select);
+      expect(select.shadowRoot?.activeElement).toBe(trigger(select));
+      expect(activeOption(select)).toBe(optionNamed(select, "Apple"));
+      expect(optionNamed(select, "Apple").matches(":state(highlighted)")).toBe(true);
     },
   );
 
@@ -383,20 +428,23 @@ describe("<san-select> keyboard on the trigger", () => {
     const select = selectIn(root);
     select.value = "date";
     await openWithKeyboard(select, "{ArrowDown}");
-    expect(document.activeElement).toBe(optionNamed(select, "Date"));
+    expect(select.shadowRoot?.activeElement).toBe(trigger(select));
+    expect(activeOption(select)).toBe(optionNamed(select, "Date"));
   });
 
   it("ArrowUp opens on the selected option, else the last enabled one", async () => {
     const root = await render(BASIC);
     const select = selectIn(root);
     await openWithKeyboard(select, "{ArrowUp}");
-    expect(document.activeElement).toBe(optionNamed(select, "Elderberry"));
+    expect(select.shadowRoot?.activeElement).toBe(trigger(select));
+    expect(activeOption(select)).toBe(optionNamed(select, "Elderberry"));
     select.hide();
     await settle();
+    expect(activeOption(select)).toBeNull();
 
     select.value = "banana";
     await openWithKeyboard(select, "{ArrowUp}");
-    expect(document.activeElement).toBe(optionNamed(select, "Banana"));
+    expect(activeOption(select)).toBe(optionNamed(select, "Banana"));
   });
 
   it("skips a disabled first option when opening", async () => {
@@ -407,21 +455,39 @@ describe("<san-select> keyboard on the trigger", () => {
     `);
     const select = selectIn(root);
     await openWithKeyboard(select);
-    expect(activeText()).toBe("One");
+    expect(activeOptionText(select)).toBe("One");
   });
 
-  it("opens on a printable character and focuses the typeahead match", async () => {
+  it("opens on a printable character and activates the typeahead match", async () => {
     const root = await render(BASIC);
     const select = selectIn(root);
     await openWithKeyboard(select, "d");
     expect(select.open).toBe(true);
-    expect(document.activeElement).toBe(optionNamed(select, "Date"));
+    expect(select.shadowRoot?.activeElement).toBe(trigger(select));
+    expect(activeOption(select)).toBe(optionNamed(select, "Date"));
   });
 
   it("a printable character with no match does not open", async () => {
     const root = await render(BASIC);
     const select = selectIn(root);
     await openWithKeyboard(select, "z");
+    expect(select.open).toBe(false);
+  });
+
+  it("keeps a closed select closed and prevents default on Alt+ArrowUp", async () => {
+    const root = await render(BASIC);
+    const select = selectIn(root);
+    const button = trigger(select);
+    button.focus();
+    const event = new KeyboardEvent("keydown", {
+      key: "ArrowUp",
+      altKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    button.dispatchEvent(event);
+    await settle();
+    expect(event.defaultPrevented).toBe(true);
     expect(select.open).toBe(false);
   });
 
@@ -436,38 +502,41 @@ describe("<san-select> keyboard on the trigger", () => {
 });
 
 describe("<san-select> keyboard inside the listbox", () => {
-  it("moves with arrows, wraps, skips disabled options and supports Home/End", async () => {
+  it("moves active descendant with arrows, wraps, skips disabled options and supports Home/End", async () => {
     const root = await render(BASIC);
     const select = selectIn(root);
     await openWithKeyboard(select);
-    expect(activeText()).toBe("Apple");
+    expect(activeOptionText(select)).toBe("Apple");
+    expect(select.shadowRoot?.activeElement).toBe(trigger(select));
 
     await userEvent.keyboard("{ArrowDown}");
-    expect(activeText()).toBe("Banana");
+    expect(activeOptionText(select)).toBe("Banana");
     await userEvent.keyboard("{ArrowDown}");
-    expect(activeText()).toBe("Date");
+    expect(activeOptionText(select)).toBe("Date");
     await userEvent.keyboard("{ArrowDown}{ArrowDown}");
-    expect(activeText()).toBe("Apple");
+    expect(activeOptionText(select)).toBe("Apple");
     await userEvent.keyboard("{ArrowUp}");
-    expect(activeText()).toBe("Elderberry");
+    expect(activeOptionText(select)).toBe("Elderberry");
     await userEvent.keyboard("{Home}");
-    expect(activeText()).toBe("Apple");
+    expect(activeOptionText(select)).toBe("Apple");
     await userEvent.keyboard("{End}");
-    expect(activeText()).toBe("Elderberry");
+    expect(activeOptionText(select)).toBe("Elderberry");
+    expect(select.shadowRoot?.activeElement).toBe(trigger(select));
   });
 
-  it("moves focus by typeahead", async () => {
+  it("moves active descendant by typeahead while keeping focus on the trigger", async () => {
     const root = await render(BASIC);
     const select = selectIn(root);
     await openWithKeyboard(select);
     await userEvent.keyboard("e");
-    expect(activeText()).toBe("Elderberry");
+    expect(activeOptionText(select)).toBe("Elderberry");
+    expect(select.shadowRoot?.activeElement).toBe(trigger(select));
     await new Promise((resolve) => setTimeout(resolve, 600));
     await userEvent.keyboard("b");
-    expect(activeText()).toBe("Banana");
+    expect(activeOptionText(select)).toBe("Banana");
   });
 
-  it("Enter selects, closes, returns focus to the trigger and fires one input and one change", async () => {
+  it("Enter selects, closes, clears active descendant, keeps focus on the trigger and fires input and change", async () => {
     const root = await render(BASIC);
     const select = selectIn(root);
     const recorded = record(select);
@@ -477,6 +546,7 @@ describe("<san-select> keyboard inside the listbox", () => {
 
     expect(select.value).toBe("banana");
     expect(select.open).toBe(false);
+    expect(activeOption(select)).toBeNull();
     expect(select.shadowRoot?.activeElement).toBe(trigger(select));
     expect(valueText(select)).toBe("Banana");
     expect(recorded.input).toBe(1);
@@ -498,6 +568,7 @@ describe("<san-select> keyboard inside the listbox", () => {
 
     expect(select.value).toBe("date");
     expect(select.open).toBe(false);
+    expect(activeOption(select)).toBeNull();
     expect(recorded.change).toBe(1);
   });
 
@@ -510,6 +581,7 @@ describe("<san-select> keyboard inside the listbox", () => {
     await userEvent.keyboard("{Enter}");
     await settle();
     expect(select.open).toBe(false);
+    expect(activeOption(select)).toBeNull();
     expect(select.value).toBe("apple");
     expect(recorded.events).toHaveLength(0);
   });
@@ -523,8 +595,9 @@ describe("<san-select> keyboard inside the listbox", () => {
     await settle();
 
     expect(select.open).toBe(true);
+    expect(select.shadowRoot?.activeElement).toBe(trigger(select));
     expect(select.values).toEqual(["apple", "banana"]);
-    expect(activeText()).toBe("Banana");
+    expect(activeOptionText(select)).toBe("Banana");
     expect(recorded.input).toBe(2);
     expect(recorded.change).toBe(2);
 
@@ -535,7 +608,7 @@ describe("<san-select> keyboard inside the listbox", () => {
     expect(optionNamed(select, "Apple").getAttribute("selected")).toBe("");
   });
 
-  it("closes on Escape and returns focus to the trigger without events", async () => {
+  it("closes on Escape, clears active descendant and keeps focus on the trigger without events", async () => {
     const root = await render(BASIC);
     const select = selectIn(root);
     const recorded = record(select);
@@ -543,6 +616,21 @@ describe("<san-select> keyboard inside the listbox", () => {
     await userEvent.keyboard("{Escape}");
     await settle();
     expect(select.open).toBe(false);
+    expect(activeOption(select)).toBeNull();
+    expect(select.shadowRoot?.activeElement).toBe(trigger(select));
+    expect(recorded.events).toHaveLength(0);
+  });
+
+  it("closes on Alt+ArrowUp without changing selection and keeps focus on the trigger", async () => {
+    const root = await render(BASIC);
+    const select = selectIn(root);
+    const recorded = record(select);
+    await openWithKeyboard(select);
+    await userEvent.keyboard("{ArrowDown}{Alt>}{ArrowUp}{/Alt}");
+    await settle();
+    expect(select.open).toBe(false);
+    expect(activeOption(select)).toBeNull();
+    expect(select.value).toBe("");
     expect(select.shadowRoot?.activeElement).toBe(trigger(select));
     expect(recorded.events).toHaveLength(0);
   });
@@ -574,27 +662,29 @@ describe("<san-select> keyboard inside the listbox", () => {
     expect(dialog.open).toBe(false);
   });
 
-  it("closes on Tab and returns focus to the trigger", async () => {
-    const root = await render(BASIC);
+  it("closes on Tab and lets focus advance naturally", async () => {
+    const root = await render(`${BASIC}<button id="after" type="button">After</button>`);
     const select = selectIn(root);
     await openWithKeyboard(select);
     await userEvent.keyboard("{Tab}");
     await settle();
     expect(select.open).toBe(false);
-    expect(select.shadowRoot?.activeElement).toBe(trigger(select));
+    expect(activeOption(select)).toBeNull();
+    expect(document.activeElement).toBe(document.getElementById("after"));
     expect(select.value).toBe("");
   });
 
-  it("moves focus to the next enabled option when the focused one becomes disabled", async () => {
+  it("moves active descendant to the next enabled option when the active one becomes disabled", async () => {
     const root = await render(BASIC);
     const select = selectIn(root);
     await openWithKeyboard(select);
     optionNamed(select, "Apple").disabled = true;
     await settle();
-    expect(activeText()).toBe("Banana");
+    expect(activeOptionText(select)).toBe("Banana");
+    expect(select.shadowRoot?.activeElement).toBe(trigger(select));
   });
 
-  it("moves focus when the focused option is removed and closes when none is left", async () => {
+  it("moves active descendant when the active option is removed and closes when none is left", async () => {
     const root = await render(
       `<san-select label="Fruit"><san-option>One</san-option><san-option>Two</san-option></san-select>`,
     );
@@ -602,26 +692,93 @@ describe("<san-select> keyboard inside the listbox", () => {
     await openWithKeyboard(select);
     optionNamed(select, "One").remove();
     await settle();
-    expect(activeText()).toBe("Two");
+    expect(activeOptionText(select)).toBe("Two");
     optionNamed(select, "Two").remove();
     await settle();
     expect(select.open).toBe(false);
+    expect(activeOption(select)).toBeNull();
+  });
+});
+
+describe("<san-select> progressive fallback without ariaActiveDescendantElement", () => {
+  it("moves real DOM focus to options, navigates, selects, and returns focus to trigger on close", async () => {
+    await withoutActiveDescendant(async () => {
+      const root = await render(`${BASIC}<button id="after" type="button">After</button>`);
+      const select = selectIn(root);
+      const recorded = record(select);
+
+      await openWithKeyboard(select);
+      expect(select.open).toBe(true);
+      expect(document.activeElement).toBe(optionNamed(select, "Apple"));
+
+      await userEvent.keyboard("{ArrowDown}");
+      expect(activeText()).toBe("Banana");
+      await userEvent.keyboard("{End}");
+      expect(activeText()).toBe("Elderberry");
+      await userEvent.keyboard("{Home}");
+      expect(activeText()).toBe("Apple");
+      await userEvent.keyboard("d");
+      expect(activeText()).toBe("Date");
+
+      await userEvent.keyboard("{Enter}");
+      await settle();
+      expect(select.open).toBe(false);
+      expect(select.value).toBe("date");
+      expect(select.shadowRoot?.activeElement).toBe(trigger(select));
+      expect(recorded.change).toBe(1);
+
+      await openWithKeyboard(select);
+      expect(document.activeElement).toBe(optionNamed(select, "Date"));
+      await userEvent.keyboard("{Escape}");
+      await settle();
+      expect(select.open).toBe(false);
+      expect(select.shadowRoot?.activeElement).toBe(trigger(select));
+
+      await openWithKeyboard(select);
+      await userEvent.keyboard("{Tab}");
+      await settle();
+      expect(select.open).toBe(false);
+      expect(document.activeElement).toBe(document.getElementById("after"));
+    });
   });
 });
 
 describe("<san-select> pointer", () => {
-  it("click on the trigger toggles the listbox", async () => {
+  it("click on the trigger toggles the listbox without double-toggle or losing focus", async () => {
     const root = await render(BASIC);
     const select = selectIn(root);
     const button = trigger(select);
     await userEvent.click(button);
     await settle();
     expect(select.open).toBe(true);
-    expect(document.activeElement).toBe(optionNamed(select, "Apple"));
+    expect(select.shadowRoot?.activeElement).toBe(button);
+    expect(activeOption(select)).toBe(optionNamed(select, "Apple"));
 
     await userEvent.click(button);
     await settle();
     expect(select.open).toBe(false);
+    expect(activeOption(select)).toBeNull();
+    expect(select.shadowRoot?.activeElement).toBe(button);
+  });
+
+  it("hovering an option highlights it via ariaActiveDescendantElement without stealing focus", async () => {
+    const root = await render(BASIC);
+    const select = selectIn(root);
+    await openWithKeyboard(select);
+    const date = optionNamed(select, "Date");
+    const rect = date.getBoundingClientRect();
+    date.dispatchEvent(
+      new PointerEvent("pointermove", {
+        bubbles: true,
+        composed: true,
+        clientX: rect.left + 4,
+        clientY: rect.top + rect.height / 2,
+      }),
+    );
+    await settle();
+    expect(activeOption(select)).toBe(date);
+    expect(date.matches(":state(highlighted)")).toBe(true);
+    expect(select.shadowRoot?.activeElement).toBe(trigger(select));
   });
 
   it("clicking an option selects it, closes and fires one input and one change", async () => {
@@ -668,31 +825,115 @@ describe("<san-select> pointer", () => {
     expect(select.values).toEqual(["date"]);
   });
 
-  it("light-dismisses on an outside click without changing the value", async () => {
+  it("light-dismisses on an outside click without changing the value or stealing focus", async () => {
     const root = await render(
       `${BASIC}<button id="outside" style="margin: 400px 0 0 0">Outside</button>`,
     );
     const select = selectIn(root);
-    select.show();
-    await settle();
+    const outside = document.getElementById("outside") as HTMLElement;
+    await openWithKeyboard(select);
     expect(select.open).toBe(true);
-    await userEvent.click(document.getElementById("outside") as HTMLElement);
+    await userEvent.click(outside);
     await settle();
     expect(select.open).toBe(false);
+    expect(activeOption(select)).toBeNull();
     expect(select.value).toBe("");
     expect(trigger(select).getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(outside);
   });
 
-  it("a real mouse click on an option selects it", async () => {
-    const root = await render(BASIC);
+  it("a real mouse click on an option selects it and keeps focus on the trigger", async () => {
+    const root = await render(`<san-select label="Fruit" multiple>${FRUITS}</san-select>`);
     const select = selectIn(root);
-    select.show();
-    await settle();
+    await openWithKeyboard(select);
     const banana = optionNamed(select, "Banana");
     const rect = banana.getBoundingClientRect();
     await mouseClick(rect.left + 4, rect.top + rect.height / 2);
     await settle();
-    expect(select.value).toBe("banana");
+    expect(select.values).toEqual(["banana"]);
+    expect(select.open).toBe(true);
+    expect(select.shadowRoot?.activeElement).toBe(trigger(select));
+  });
+
+  it("repeated pointermove over a partially visible option highlights it without changing scrollTop", async () => {
+    const options = Array.from(
+      { length: 12 },
+      (_, index) => `<san-option value="item-${index}">Item ${index}</san-option>`,
+    ).join("");
+    const root = await render(
+      `<div style="padding: 40px 120px"><san-select label="Items" style="--san-select-max-height: 90px">${options}</san-select></div>`,
+    );
+    const select = selectIn(root);
+    await openWithKeyboard(select);
+    const listbox = panel(select);
+    expect(listbox.scrollHeight).toBeGreaterThan(listbox.clientHeight);
+    listbox.scrollTop = 0;
+
+    const listboxRect = listbox.getBoundingClientRect();
+    const candidate = [...select.querySelectorAll<SanOption>("san-option")].find((option) => {
+      const rect = option.getBoundingClientRect();
+      return rect.top < listboxRect.bottom && rect.bottom > listboxRect.bottom;
+    });
+    if (!candidate) {
+      throw new Error("Expected a partially visible option at the bottom of the listbox");
+    }
+
+    const rect = candidate.getBoundingClientRect();
+    const visibleY = (rect.top + listboxRect.bottom) / 2;
+    for (let step = 0; step < 3; step += 1) {
+      candidate.dispatchEvent(
+        new PointerEvent("pointermove", {
+          bubbles: true,
+          composed: true,
+          clientX: rect.left + 8,
+          clientY: visibleY,
+        }),
+      );
+      await settle();
+    }
+
+    expect(activeOption(select)).toBe(candidate);
+    expect(candidate.matches(":state(highlighted)")).toBe(true);
+    expect(listbox.scrollTop).toBe(0);
+
+    // Keyboard navigation still scrolls the active option into view.
+    await userEvent.keyboard("{End}");
+    await settle();
+    expect(listbox.scrollTop).toBeGreaterThan(0);
+  });
+
+  it("pressing an option and releasing outside keeps focus on the trigger and preserves keyboard navigation", async () => {
+    const root = await render(BASIC);
+    const select = selectIn(root);
+    await openWithKeyboard(select);
+    const banana = optionNamed(select, "Banana");
+
+    await mousePress(banana);
+    await mouseReset();
+    await settle();
+
+    expect(select.open).toBe(true);
+    expect(select.value).toBe("");
+    expect(select.shadowRoot?.activeElement).toBe(trigger(select));
+
+    await userEvent.keyboard("{ArrowDown}");
+    await settle();
+    expect(activeOptionText(select)).toBe("Date");
+    expect(select.shadowRoot?.activeElement).toBe(trigger(select));
+
+    const cherry = optionNamed(select, "Cherry");
+    await mousePress(cherry);
+    await mouseReset();
+    await settle();
+
+    expect(select.open).toBe(true);
+    expect(select.value).toBe("");
+    expect(select.shadowRoot?.activeElement).toBe(trigger(select));
+
+    await userEvent.keyboard("{ArrowDown}");
+    await settle();
+    expect(activeOptionText(select)).toBe("Elderberry");
+    expect(select.shadowRoot?.activeElement).toBe(trigger(select));
   });
 });
 
@@ -708,9 +949,10 @@ describe("<san-select> open state and accessibility tree", () => {
     const listboxes = await axNodes(["listbox"]);
     expect(listboxes).toHaveLength(1);
     expect(listboxes[0]?.name).toBe("Fruit");
-    const buttons = (await axNodes(["button"])).filter((node) => node.haspopup === "listbox");
-    expect(buttons[0]?.expanded).toBe("true");
-    expect(buttons[0]?.name).toBe("Fruit Date");
+    const comboboxes = await axNodes(["combobox"]);
+    expect(comboboxes).toHaveLength(1);
+    expect(comboboxes[0]?.expanded).toBe("true");
+    expect(comboboxes[0]?.name).toBe("Fruit Date");
     const options = await axNodes(["option"]);
     expect(options.find((node) => node.name === "Date")?.selected).toBe("true");
   });

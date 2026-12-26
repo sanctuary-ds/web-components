@@ -80,7 +80,7 @@ Built on top of Phase 2 FACE primitives and Phase 3 Popover / Anchor Positioning
 - [ ] Full Playwright + `axe-core` matrix across `lauds` and `compline` flavors, `forced-colors: active`, and keyboard navigation.
 - [ ] Visual regression screenshots (Vitest browser `toMatchScreenshot`) for component states, so style refactors prove zero visual change beyond computed-style assertions.
 - [x] Overlay trigger re-resolution: `<san-tooltip>` and `<san-menu>` re-resolve `for` when the trigger is inserted after the overlay or replaced with the same id (shared internal `TriggerAssociationController`).
-- [ ] Evaluate moving `<san-select>`'s trigger to the WAI-ARIA APG select-only combobox pattern (`role="combobox"` on the trigger instead of a button with `aria-haspopup="listbox"`).
+- [x] Move `<san-select>`'s trigger to the WAI-ARIA APG select-only combobox pattern (`role="combobox"` with feature-detected `ariaActiveDescendantElement` and real-focus fallback on `<san-option>`).
 - [ ] Stable public API report with zero unannounced breaking changes.
 
 ### Beyond `1.0.0`: Advanced data entry & display (to evaluate)

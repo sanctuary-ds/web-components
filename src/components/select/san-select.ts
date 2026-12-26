@@ -28,6 +28,16 @@ export type SelectSize = "sm" | "md" | "lg";
 type SelectSlotName = "label" | "start" | "hint" | "error";
 
 const VALUE_MISSING_MESSAGE = "Please select an item in the list.";
+const TYPEAHEAD_TIMEOUT = 500;
+
+/** `ariaActiveDescendantElement` (element reflection) is not in every `lib.dom`. */
+interface ActiveDescendantReflection {
+  ariaActiveDescendantElement: Element | null;
+}
+
+function supportsActiveDescendant(element: Element): boolean {
+  return "ariaActiveDescendantElement" in element;
+}
 
 function hasAssignedContent(slot: HTMLSlotElement): boolean {
   return slot.assignedNodes({ flatten: true }).some((node) => {
@@ -53,10 +63,13 @@ function renderChevron() {
 }
 
 /**
- * Form-associated single or multiple choice field: a trigger button that opens a listbox of
- * `<san-option>` elements (WAI-ARIA select-only combobox alternative: button with
- * `aria-haspopup="listbox"`, real focus on the options). It shares the field shell of
- * `<san-text-field>`: label, hint, error and the same variants and sizes.
+ * Form-associated single or multiple choice field following the WAI-ARIA 1.2 APG
+ * Select-Only Combobox pattern: a `role="combobox"` trigger button that opens a listbox of
+ * `<san-option>` elements. When supported, DOM focus stays on the trigger and the active
+ * option is exposed via `ariaActiveDescendantElement` (since ID references cannot cross
+ * into light-DOM options); otherwise it falls back to moving real DOM focus to `<san-option>`.
+ * It shares the field shell of `<san-text-field>`: label, hint, error and the same variants
+ * and sizes.
  *
  * Nothing is selected by default and the trigger shows `placeholder`. `value` is the first
  * selected value and `values` all of them; `input` and `change` fire after each user
@@ -66,12 +79,13 @@ function renderChevron() {
  *
  * Keyboard: Enter, Space, ArrowDown or Alt+ArrowDown on the trigger open the listbox on the
  * selected option (else the first enabled one), ArrowUp on the selected (else the last
- * enabled) and a printable character on the matching option; inside it arrows, Home/End and
- * typeahead move focus, Enter/Space select, and Escape or Tab close it and return focus to
- * the trigger (Escape does not close an enclosing `<san-dialog>`).
+ * enabled) and a printable character on the matching option; while open, ArrowDown/ArrowUp,
+ * Home/End and typeahead move the active option, Enter/Space select or toggle, Escape or
+ * Alt+ArrowUp close without changing selection and keep focus on the trigger (Escape does
+ * not close an enclosing `<san-dialog>`), and Tab closes and lets focus move naturally.
  *
  * @tagname san-select
- * @summary Form-associated select with a field shell and a popover listbox of `<san-option>`.
+ * @summary Form-associated select-only combobox with a field shell and a popover listbox of `<san-option>`.
  *
  * @slot - `<san-option>` elements.
  * @slot label - Custom label content overriding the `label` attribute text.
@@ -182,8 +196,10 @@ export class SanSelect extends FormControlElement {
     onChange: () => this.#valueChanged(),
     onMutations: () => this.#refocusIfLost(),
   });
-  #focusedOption: SanOption | null = null;
-  #focusedIndex = -1;
+  #activeOption: SanOption | null = null;
+  #activeIndex = -1;
+  #typeaheadQuery = "";
+  #typeaheadTimer: ReturnType<typeof setTimeout> | undefined;
   #openAtPointerDown = false;
   #slotPresence: Record<SelectSlotName, boolean> = {
     label: false,
@@ -206,6 +222,9 @@ export class SanSelect extends FormControlElement {
     this.#roving = new RovingFocusController<SanOption>(this, {
       getItems: () => this.#enabledOptions(),
       findItem: (event) => {
+        if (this.#usesActiveDescendant) {
+          return null;
+        }
         const target = event.target;
         return target instanceof SanOption && this.contains(target) ? target : null;
       },
@@ -346,6 +365,11 @@ export class SanSelect extends FormControlElement {
     return this.shadowRoot?.querySelector<HTMLButtonElement>("button[part='trigger']") ?? null;
   }
 
+  get #usesActiveDescendant(): boolean {
+    const trigger = this.#trigger;
+    return trigger !== null && supportsActiveDescendant(trigger);
+  }
+
   get #hasExplicitError(): boolean {
     return (this.error ?? "").trim().length > 0 || this.#slotPresence.error;
   }
@@ -375,6 +399,88 @@ export class SanSelect extends FormControlElement {
     return { text: template.replaceAll("{count}", String(labels.length)), placeholder: false };
   }
 
+  #resetTypeahead(): void {
+    clearTimeout(this.#typeaheadTimer);
+    this.#typeaheadTimer = undefined;
+    this.#typeaheadQuery = "";
+  }
+
+  #typeaheadTarget(key: string): SanOption | null {
+    if (key.length !== 1 || key === " ") {
+      return null;
+    }
+    const items = this.#enabledOptions();
+    if (items.length === 0) {
+      return null;
+    }
+    clearTimeout(this.#typeaheadTimer);
+    this.#typeaheadTimer = setTimeout(() => {
+      this.#typeaheadQuery = "";
+    }, TYPEAHEAD_TIMEOUT);
+    this.#typeaheadQuery += key.toLowerCase();
+
+    const index = this.#activeOption ? items.indexOf(this.#activeOption) : -1;
+    const first = this.#typeaheadQuery.charAt(0);
+    const query = [...this.#typeaheadQuery].every((char) => char === first)
+      ? first
+      : this.#typeaheadQuery;
+    const offset = query.length === 1 ? 1 : 0;
+    for (let step = 0; step < items.length; step += 1) {
+      const candidate = items[(index + offset + step + items.length) % items.length];
+      if (candidate?.label.trim().toLowerCase().startsWith(query)) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
+  #setActive(option: SanOption | null, options?: { scroll?: boolean }): void {
+    const scroll = options?.scroll ?? true;
+    if (this.#usesActiveDescendant) {
+      if (option === this.#activeOption) {
+        return;
+      }
+      this.#activeOption?.highlight(false);
+      this.#activeOption = option;
+      this.#activeIndex = option ? this.#options().indexOf(option) : -1;
+      option?.highlight(true);
+      const trigger = this.#trigger as (HTMLButtonElement & ActiveDescendantReflection) | null;
+      if (trigger) {
+        // Option elements live in the light DOM: ID references cannot cross the shadow boundary.
+        trigger.ariaActiveDescendantElement = option;
+      }
+      if (scroll) {
+        option?.scrollIntoView({ block: "nearest" });
+      }
+      return;
+    }
+    this.#activeOption = option;
+    this.#activeIndex = option ? this.#options().indexOf(option) : -1;
+    if (!option) {
+      return;
+    }
+    if (option.hasUpdated) {
+      option.focus();
+    } else {
+      void option.updateComplete.then(() =>
+        this.open && this.#activeOption === option ? option.focus() : undefined,
+      );
+    }
+  }
+
+  #moveActive(direction: 1 | -1): void {
+    const enabled = this.#enabledOptions();
+    if (enabled.length === 0) {
+      return;
+    }
+    const index = this.#activeOption ? enabled.indexOf(this.#activeOption) : -1;
+    if (index < 0) {
+      this.#setActive((direction > 0 ? enabled[0] : enabled.at(-1)) ?? null);
+    } else {
+      this.#setActive(enabled[(index + direction + enabled.length) % enabled.length] ?? null);
+    }
+  }
+
   #open(target: "selected" | "last" | SanOption): void {
     const control = this.#control;
     const panel = this.#panel;
@@ -389,6 +495,7 @@ export class SanSelect extends FormControlElement {
     }
     this.#position.update();
     this.#roving.resetTypeahead();
+    this.#resetTypeahead();
     this.#openAtPointerDown = false;
     this.setCustomState("open", true);
     this.requestUpdate();
@@ -396,25 +503,30 @@ export class SanSelect extends FormControlElement {
 
     const enabled = this.#enabledOptions();
     const selected = enabled.find((option) => option.selected);
-    const focus =
+    const active =
       target === "selected"
-        ? (selected ?? enabled[0])
+        ? (selected ?? enabled[0] ?? null)
         : target === "last"
-          ? (selected ?? enabled.at(-1))
+          ? (selected ?? enabled.at(-1) ?? null)
           : target;
-    focus?.focus();
+    this.#setActive(active);
   }
 
-  /** Closes the listbox and returns focus to the trigger. */
+  /** Closes the listbox and keeps or returns focus on the trigger. */
   #close(): void {
-    this.hide();
+    if (this.open) {
+      this.hide();
+    } else {
+      this.#dismissed();
+    }
     this.#trigger?.focus();
   }
 
   /** Cleans up after the listbox closed (hide(), light dismiss or removal). */
   #dismissed(): void {
     this.#position.release();
-    this.#focusedOption = null;
+    this.#resetTypeahead();
+    this.#setActive(null);
     this.setCustomState("open", false);
     document.removeEventListener("keydown", this.#handleDocumentKeydown, { capture: true });
     if (this.hasUpdated) {
@@ -423,12 +535,12 @@ export class SanSelect extends FormControlElement {
   }
 
   /**
-   * Keeps keyboard navigation alive when the focused option becomes disabled, is removed or
-   * is replaced while open: focus moves to the enabled option at the same position (next,
-   * else previous), else the listbox closes and focus returns to the trigger.
+   * Keeps keyboard navigation alive when the active option becomes disabled, is removed or
+   * is replaced while open: moves to the enabled option at the same position (next,
+   * else previous), else closes the listbox and returns focus to the trigger.
    */
   #refocusIfLost(): void {
-    const current = this.#focusedOption;
+    const current = this.#activeOption;
     if (!this.open || !current) {
       return;
     }
@@ -437,18 +549,17 @@ export class SanSelect extends FormControlElement {
       return;
     }
     const all = this.#options();
-    const index = removed ? this.#focusedIndex : all.indexOf(current);
+    const index = removed ? this.#activeIndex : all.indexOf(current);
     const nextStart = removed ? index : index + 1;
     const enabled = (option: SanOption) => !option.disabled;
     const target =
       all.slice(nextStart).find(enabled) ?? all.slice(0, index).reverse().find(enabled);
-    this.#focusedOption = null;
     if (!target) {
       this.#close();
-    } else if (target.hasUpdated) {
-      target.focus();
     } else {
-      void target.updateComplete.then(() => (this.open ? target.focus() : undefined));
+      current.highlight(false);
+      this.#activeOption = null;
+      this.#setActive(target);
     }
   }
 
@@ -491,17 +602,26 @@ export class SanSelect extends FormControlElement {
   }
 
   readonly #handleFocusIn = (event: FocusEvent): void => {
+    if (this.#usesActiveDescendant) {
+      return;
+    }
     const target = event.target;
-    this.#focusedOption = target instanceof SanOption ? target : null;
-    this.#focusedIndex = this.#focusedOption ? this.#options().indexOf(this.#focusedOption) : -1;
+    this.#activeOption = target instanceof SanOption ? target : null;
+    this.#activeIndex = this.#activeOption ? this.#options().indexOf(this.#activeOption) : -1;
   };
 
   readonly #handleKeydown = (event: KeyboardEvent): void => {
+    if (this.#usesActiveDescendant) {
+      return;
+    }
     const option = this.#optionFrom(event);
     if (!option) {
       return;
     }
     if (event.key === "Tab") {
+      // Restore focus to the trigger without preventing default so Tab advances naturally.
+      this.#close();
+    } else if (event.key === "ArrowUp" && event.altKey) {
       event.preventDefault();
       this.#close();
     } else if (event.key === "Enter" || event.key === " ") {
@@ -513,13 +633,21 @@ export class SanSelect extends FormControlElement {
   readonly #handleClick = (event: MouseEvent): void => {
     const option = this.#optionFrom(event);
     if (option) {
+      if (this.#usesActiveDescendant) {
+        this.#trigger?.focus();
+      }
       this.#choose(option);
     }
   };
 
   readonly #handlePointerMove = (event: PointerEvent): void => {
     const option = this.#optionFrom(event);
-    if (this.open && option && !option.disabled && document.activeElement !== option) {
+    if (!this.open || !option || option.disabled) {
+      return;
+    }
+    if (this.#usesActiveDescendant) {
+      this.#setActive(option, { scroll: false });
+    } else if (document.activeElement !== option) {
       option.focus();
     }
   };
@@ -541,7 +669,7 @@ export class SanSelect extends FormControlElement {
   };
 
   readonly #handlePanelMouseDown = (event: MouseEvent): void => {
-    // Keeps focus on the highlighted option instead of moving it to the clicked content.
+    // Keeps focus on the trigger (or active option in fallback mode) instead of moving it to the clicked content.
     event.preventDefault();
   };
 
@@ -561,28 +689,83 @@ export class SanSelect extends FormControlElement {
     if (openedBeforePress || this.open) {
       this.#close();
     } else {
+      this.#trigger?.focus();
       this.#open("selected");
     }
   };
 
   readonly #handleTriggerKeydown = (event: KeyboardEvent): void => {
-    if (this.isDisabled || this.open || event.ctrlKey || event.metaKey) {
+    if (this.isDisabled || event.isComposing || event.ctrlKey || event.metaKey) {
       return;
     }
     const { key } = event;
-    if (key === "Enter" || key === " " || key === "ArrowDown") {
-      event.preventDefault();
-      this.#open("selected");
-    } else if (key === "ArrowUp") {
-      event.preventDefault();
-      this.#open("last");
-    } else if (key.length === 1 && !event.altKey) {
-      const match = this.#enabledOptions().find((option) =>
-        option.label.toLowerCase().startsWith(key.toLowerCase()),
-      );
-      if (match) {
+    if (!this.open) {
+      if (key === "Enter" || key === " " || key === "ArrowDown") {
         event.preventDefault();
-        this.#open(match);
+        this.#open("selected");
+      } else if (key === "ArrowUp") {
+        event.preventDefault();
+        if (!event.altKey) {
+          this.#open("last");
+        }
+      } else if (key.length === 1 && key !== " " && !event.altKey) {
+        const match = this.#enabledOptions().find((option) =>
+          option.label.trim().toLowerCase().startsWith(key.toLowerCase()),
+        );
+        if (match) {
+          event.preventDefault();
+          this.#open(match);
+        }
+      }
+      return;
+    }
+    if (!this.#usesActiveDescendant) {
+      return;
+    }
+    switch (key) {
+      case "ArrowDown":
+        event.preventDefault();
+        if (!event.altKey) {
+          this.#moveActive(1);
+        }
+        return;
+      case "ArrowUp":
+        event.preventDefault();
+        if (event.altKey) {
+          this.#close();
+        } else {
+          this.#moveActive(-1);
+        }
+        return;
+      case "Home":
+        event.preventDefault();
+        this.#setActive(this.#enabledOptions()[0] ?? null);
+        return;
+      case "End":
+        event.preventDefault();
+        this.#setActive(this.#enabledOptions().at(-1) ?? null);
+        return;
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        if (this.#activeOption) {
+          this.#choose(this.#activeOption);
+        } else if (!this.multiple) {
+          this.#close();
+        }
+        return;
+      case "Tab":
+        this.hide();
+        return;
+      default: {
+        if (event.altKey) {
+          return;
+        }
+        const match = this.#typeaheadTarget(key);
+        if (match) {
+          event.preventDefault();
+          this.#setActive(match);
+        }
       }
     }
   };
@@ -655,10 +838,11 @@ export class SanSelect extends FormControlElement {
             type="button"
             class="native-control"
             part="trigger"
+            role="combobox"
             ?disabled=${this.isDisabled}
-            aria-haspopup="listbox"
             aria-expanded=${open ? "true" : "false"}
             aria-controls="panel"
+            aria-required=${this.required ? "true" : nothing}
             aria-label=${!hasLabel && ariaLabel ? ariaLabel : nothing}
             aria-labelledby=${hasLabel ? "label value" : ariaLabel ? "trigger value" : "value"}
             aria-describedby=${describedBy || nothing}

@@ -37,7 +37,7 @@ export const selectStyles = css`
     --_field-border-hover: var(--san-select-border-hover, var(--san-border-strong));
   }
 
-  /* While the listbox is open focus lives in an option, so the control keeps its focused look. */
+  /* Keeps the focused look while the listbox is open (both active-descendant and real-focus fallback). */
   :host(:state(open):not(:disabled):not([disabled])) .control {
     border-color: var(--_field-border-focus, var(--san-accent));
     box-shadow:

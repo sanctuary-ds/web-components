@@ -5,6 +5,7 @@ import {
   type OverlayAlign,
   type OverlayPlacement,
 } from "../../internal/overlay/anchor-position-controller.js";
+import { TriggerAssociationController } from "../../internal/overlay/trigger-association-controller.js";
 import { hostPanelStyles } from "../../internal/panel.styles.js";
 import { isPopupTriggerTarget, popupTrigger } from "../../internal/popup-trigger.js";
 import { RovingFocusController } from "../../internal/roving-focus-controller.js";
@@ -99,8 +100,6 @@ export class SanMenu extends SanctuaryElement {
   /** Side and alignment relative to the trigger; defaults to `bottom-start`. Flips when it does not fit. */
   declare placement: MenuPlacement;
 
-  #anchor: Element | null = null;
-  #trigger: HTMLElement | null = null;
   #openAtPointerDown = false;
   /** Host attributes this menu wrote on the trigger, so they are removed whatever it becomes. */
   #hostAria: { attributes: boolean; controlsId: boolean } = {
@@ -115,6 +114,11 @@ export class SanMenu extends SanctuaryElement {
   readonly #position = new AnchorPositionController(this, {
     prefix: "san-menu",
     setState: (name, active) => this.setCustomState(name, active),
+  });
+
+  readonly #association = new TriggerAssociationController(this, {
+    getFor: () => this.for,
+    onChange: (trigger, previous) => this.#onTriggerChange(trigger, previous),
   });
 
   constructor() {
@@ -138,14 +142,11 @@ export class SanMenu extends SanctuaryElement {
    * without an id.
    */
   get anchor(): Element | null {
-    return this.#anchor;
+    return this.#association.anchor;
   }
 
   set anchor(value: Element | null) {
-    this.#anchor = value;
-    if (this.isConnected) {
-      this.#associate();
-    }
+    this.#association.anchor = value;
   }
 
   /** Whether the menu is currently open. */
@@ -168,7 +169,6 @@ export class SanMenu extends SanctuaryElement {
     this.addEventListener("click", this.#handleClick);
     this.addEventListener("pointermove", this.#handlePointerMove);
     this.addEventListener("mousedown", this.#handleMouseDown);
-    this.#associate();
   }
 
   override disconnectedCallback(): void {
@@ -179,13 +179,12 @@ export class SanMenu extends SanctuaryElement {
     this.removeEventListener("pointermove", this.#handlePointerMove);
     this.removeEventListener("mousedown", this.#handleMouseDown);
     this.#dismissed();
-    this.#setTrigger(null);
     super.disconnectedCallback();
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
     if (changed.has("for") && this.isConnected) {
-      this.#associate();
+      this.#association.update();
     }
   }
 
@@ -221,7 +220,7 @@ export class SanMenu extends SanctuaryElement {
   }
 
   #openMenu(focus: "first" | "last"): void {
-    const trigger = this.#trigger;
+    const trigger = this.#association.trigger;
     if (!trigger || !this.isConnected || this.open) {
       return;
     }
@@ -249,20 +248,10 @@ export class SanMenu extends SanctuaryElement {
   /** Closes the menu and returns focus to the trigger. */
   #close(): void {
     this.hide();
-    this.#trigger?.focus();
+    this.#association.trigger?.focus();
   }
 
-  #associate(): void {
-    const root = this.getRootNode() as Document | ShadowRoot;
-    const resolved = this.#anchor ?? (this.for ? (root.getElementById?.(this.for) ?? null) : null);
-    this.#setTrigger(resolved instanceof HTMLElement ? resolved : null);
-  }
-
-  #setTrigger(trigger: HTMLElement | null): void {
-    const previous = this.#trigger;
-    if (previous === trigger) {
-      return;
-    }
+  #onTriggerChange(trigger: HTMLElement | null, previous: HTMLElement | null): void {
     if (previous) {
       this.hide();
       this.#position.detach();
@@ -271,7 +260,6 @@ export class SanMenu extends SanctuaryElement {
       previous.removeEventListener("keydown", this.#handleTriggerKeydown);
       this.#unwire(previous);
     }
-    this.#trigger = trigger;
     if (trigger) {
       trigger.addEventListener("pointerdown", this.#handleTriggerPointerDown);
       trigger.addEventListener("click", this.#handleTriggerClick);
@@ -286,10 +274,11 @@ export class SanMenu extends SanctuaryElement {
    * is a custom element not yet defined is re-synced once it upgrades.
    */
   #syncTrigger(): void {
-    const trigger = this.#trigger;
+    const trigger = this.#association.trigger;
     if (!trigger) {
       return;
     }
+    ensureId(this, "san-menu");
     if (isPopupTriggerTarget(trigger)) {
       this.#clearHostAria(trigger);
       trigger[popupTrigger].set({ haspopup: "menu", expanded: this.open, controls: this });
@@ -306,7 +295,7 @@ export class SanMenu extends SanctuaryElement {
     }
     if (trigger.localName.includes("-") && !customElements.get(trigger.localName)) {
       void customElements.whenDefined(trigger.localName).then(() => {
-        if (this.#trigger === trigger) {
+        if (this.#association.trigger === trigger) {
           this.#syncTrigger();
         }
       });

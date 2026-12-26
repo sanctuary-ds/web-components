@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.5.0](https://github.com/sanctuary-ds/web-components/compare/v0.4.0...v0.5.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* **select:** <san-select> trigger now exposes role="combobox" (without aria-haspopup="listbox") and keeps DOM focus on the trigger using ariaActiveDescendantElement when supported, falling back to real DOM focus on <san-option> in older browsers.
+
+### Features
+
+* **select:** adopt WAI-ARIA APG select-only combobox pattern ([c557e0e](https://github.com/sanctuary-ds/web-components/commit/c557e0e0c6469166d8d5735f6ee0e7850755c682))
+
+
+### Bug Fixes
+
+* **overlay:** re-resolve trigger associations dynamically for tooltip and menu ([d7ba50b](https://github.com/sanctuary-ds/web-components/commit/d7ba50b561c13845efba6604cb174b1d5ff2bf7a))
+
 ## [0.4.0](https://github.com/sanctuary-ds/web-components/compare/v0.3.0...v0.4.0) (2026-12-21)
 
 

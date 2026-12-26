@@ -183,6 +183,106 @@ describe("san-tooltip: association (S1)", () => {
     await settle();
     expect(byId("save").hasAttribute("aria-describedby")).toBe(false);
   });
+
+  it("associates with a matching trigger inserted after the tooltip connects", async () => {
+    const root = await render(`
+      <div style="padding: 160px 120px">
+        <san-tooltip for="late" show-delay="0" hide-delay="0">Late hint</san-tooltip>
+      </div>
+    `);
+    const tooltip = tooltipIn(root);
+    const trigger = document.createElement("button");
+    trigger.id = "late";
+    trigger.textContent = "Late";
+    root.firstElementChild?.prepend(trigger);
+    await settle();
+
+    expect(trigger.getAttribute("aria-describedby")).toBe(tooltip.id);
+    await userEvent.hover(trigger);
+    await settle();
+    expect(tooltip.open).toBe(true);
+  });
+
+  it("hides and cleans up description when the trigger is removed while open", async () => {
+    const root = await render(BASIC);
+    const tooltip = tooltipIn(root);
+    const trigger = byId("save");
+    await showNow(tooltip);
+    expect(tooltip.open).toBe(true);
+
+    trigger.remove();
+    await settle();
+
+    expect(tooltip.open).toBe(false);
+    expect(trigger.hasAttribute("aria-describedby")).toBe(false);
+  });
+
+  it("rebinds cleanly when the trigger is replaced by another element with the same id", async () => {
+    const root = await render(BASIC);
+    const tooltip = tooltipIn(root);
+    const first = byId("save");
+    await showNow(tooltip);
+    expect(tooltip.open).toBe(true);
+
+    const second = document.createElement("button");
+    second.id = "save";
+    second.textContent = "Save v2";
+    first.replaceWith(second);
+    await settle();
+
+    expect(tooltip.open).toBe(false);
+    expect(first.hasAttribute("aria-describedby")).toBe(false);
+    expect(second.getAttribute("aria-describedby")).toBe(tooltip.id);
+    await userEvent.hover(second);
+    await settle();
+    expect(tooltip.open).toBe(true);
+  });
+
+  it("re-resolves when an element's id changes to or from for", async () => {
+    const root = await render(`
+      <div style="padding: 160px 120px">
+        <button id="other">Action</button>
+        <san-tooltip for="target" show-delay="0" hide-delay="0">Hint</san-tooltip>
+      </div>
+    `);
+    const tooltip = tooltipIn(root);
+    const button = byId("other");
+    expect(button.hasAttribute("aria-describedby")).toBe(false);
+
+    button.id = "target";
+    await settle();
+    expect(button.getAttribute("aria-describedby")).toBe(tooltip.id);
+    await showNow(tooltip);
+    expect(tooltip.open).toBe(true);
+
+    button.id = "renamed";
+    await settle();
+    expect(tooltip.open).toBe(false);
+    expect(button.hasAttribute("aria-describedby")).toBe(false);
+  });
+
+  it("re-resolves dynamically inside a ShadowRoot", async () => {
+    const host = document.createElement("div");
+    const shadow = host.attachShadow({ mode: "open" });
+    shadow.innerHTML = `
+      <div style="padding: 160px 120px">
+        <san-tooltip for="shadow-save" show-delay="0" hide-delay="0">Shadow hint</san-tooltip>
+      </div>
+    `;
+    document.body.append(host);
+    await settle();
+
+    const tooltip = tooltipIn(shadow);
+    const button = document.createElement("button");
+    button.id = "shadow-save";
+    button.textContent = "Shadow save";
+    shadow.firstElementChild?.prepend(button);
+    await settle();
+
+    expect(button.getAttribute("aria-describedby")).toBe(tooltip.id);
+    await showNow(tooltip);
+    expect(tooltip.open).toBe(true);
+  });
 });
 
 describe("san-tooltip: popover host and API (S2)", () => {

@@ -6,6 +6,7 @@ import {
   type OverlayPlacement,
 } from "../../internal/overlay/anchor-position-controller.js";
 import { overlaySupport } from "../../internal/overlay/support.js";
+import { TriggerAssociationController } from "../../internal/overlay/trigger-association-controller.js";
 import { SanctuaryElement } from "../../internal/sanctuary-element.js";
 import { ensureId } from "../../internal/unique-id.js";
 import { resetStyles } from "../../styles/reset.js";
@@ -75,8 +76,6 @@ export class SanTooltip extends SanctuaryElement {
   /** Never shows the tooltip; hides it when set while open. */
   declare disabled: boolean;
 
-  #anchor: Element | null = null;
-  #trigger: HTMLElement | null = null;
   #showTimer: ReturnType<typeof setTimeout> | undefined;
   #hideTimer: ReturnType<typeof setTimeout> | undefined;
   #triggerHovered = false;
@@ -86,6 +85,11 @@ export class SanTooltip extends SanctuaryElement {
   readonly #position = new AnchorPositionController(this, {
     prefix: "san-tooltip",
     setState: (name, active) => this.setCustomState(name, active),
+  });
+
+  readonly #association = new TriggerAssociationController(this, {
+    getFor: () => this.for,
+    onChange: (trigger, previous) => this.#onTriggerChange(trigger, previous),
   });
 
   constructor() {
@@ -102,14 +106,11 @@ export class SanTooltip extends SanctuaryElement {
    * without an id.
    */
   get anchor(): Element | null {
-    return this.#anchor;
+    return this.#association.anchor;
   }
 
   set anchor(value: Element | null) {
-    this.#anchor = value;
-    if (this.isConnected) {
-      this.#associate();
-    }
+    this.#association.anchor = value;
   }
 
   /** Whether the tooltip is currently shown. */
@@ -128,7 +129,6 @@ export class SanTooltip extends SanctuaryElement {
     this.addEventListener("toggle", this.#handleToggle);
     this.addEventListener("pointerenter", this.#handleTooltipEnter);
     this.addEventListener("pointerleave", this.#handleTooltipLeave);
-    this.#associate();
   }
 
   override disconnectedCallback(): void {
@@ -137,13 +137,12 @@ export class SanTooltip extends SanctuaryElement {
     this.removeEventListener("pointerleave", this.#handleTooltipLeave);
     this.#clearTimers();
     this.#dismissed();
-    this.#setTrigger(null);
     super.disconnectedCallback();
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
     if (changed.has("for") && this.isConnected) {
-      this.#associate();
+      this.#association.update();
     }
     if (changed.has("disabled") && this.disabled) {
       this.hide();
@@ -153,7 +152,7 @@ export class SanTooltip extends SanctuaryElement {
   /** Shows the tooltip next to its trigger. A no-op while disabled or without a trigger. */
   show(): void {
     this.#clearTimers();
-    const trigger = this.#trigger;
+    const trigger = this.#association.trigger;
     if (this.disabled || !trigger || !this.isConnected || this.open) {
       return;
     }
@@ -182,17 +181,7 @@ export class SanTooltip extends SanctuaryElement {
     return html`<slot></slot>`;
   }
 
-  #associate(): void {
-    const root = this.getRootNode() as Document | ShadowRoot;
-    const resolved = this.#anchor ?? (this.for ? (root.getElementById?.(this.for) ?? null) : null);
-    this.#setTrigger(resolved instanceof HTMLElement ? resolved : null);
-  }
-
-  #setTrigger(trigger: HTMLElement | null): void {
-    const previous = this.#trigger;
-    if (previous === trigger) {
-      return;
-    }
+  #onTriggerChange(trigger: HTMLElement | null, previous: HTMLElement | null): void {
     if (previous) {
       this.hide();
       this.#position.detach();
@@ -204,7 +193,6 @@ export class SanTooltip extends SanctuaryElement {
       previous.removeEventListener("focusout", this.#handleTriggerFocusOut);
       this.#undescribe(previous);
     }
-    this.#trigger = trigger;
     this.#triggerHovered = false;
     this.#focusVisible = false;
     if (trigger) {
@@ -338,7 +326,7 @@ export class SanTooltip extends SanctuaryElement {
 
   readonly #handleTriggerFocusOut = (event: FocusEvent): void => {
     const next = event.relatedTarget;
-    if (next instanceof Node && this.#trigger?.contains(next)) {
+    if (next instanceof Node && this.#association.trigger?.contains(next)) {
       return;
     }
     this.#focusVisible = false;

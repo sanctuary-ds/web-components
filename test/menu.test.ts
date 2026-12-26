@@ -189,6 +189,114 @@ describe("S1 association", () => {
     expect(other.hasAttribute("aria-haspopup")).toBe(false);
     expect(other.hasAttribute("aria-controls")).toBe(false);
   });
+
+  it("associates with a matching trigger inserted after the menu connects", async () => {
+    await render(`<san-menu for="late">${ITEMS}</san-menu>`);
+    const menu = menuIn();
+    expect(menu.open).toBe(false);
+
+    const trigger = document.createElement("button");
+    trigger.id = "late";
+    trigger.textContent = "Late";
+    document.body.append(trigger);
+    await settle();
+
+    expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(trigger.getAttribute("aria-controls")).toBe(menu.id);
+
+    await clickElement(trigger);
+    expect(menu.open).toBe(true);
+  });
+
+  it("closes and clears trigger ARIA when the trigger is removed while open", async () => {
+    await render(BASIC);
+    const menu = menuIn();
+    const trigger = byId("actions");
+    await clickElement(trigger);
+    expect(menu.open).toBe(true);
+
+    trigger.remove();
+    await settle();
+
+    expect(menu.open).toBe(false);
+    expect(trigger.hasAttribute("aria-haspopup")).toBe(false);
+    expect(trigger.hasAttribute("aria-expanded")).toBe(false);
+    expect(trigger.hasAttribute("aria-controls")).toBe(false);
+  });
+
+  it("rebinds cleanly when the trigger is replaced by another element with the same id", async () => {
+    await render(BASIC);
+    const menu = menuIn();
+    const first = byId("actions");
+    await clickElement(first);
+    expect(menu.open).toBe(true);
+
+    const second = document.createElement("button");
+    second.id = "actions";
+    second.textContent = "Actions v2";
+    first.replaceWith(second);
+    await settle();
+
+    expect(menu.open).toBe(false);
+    expect(first.hasAttribute("aria-haspopup")).toBe(false);
+    expect(first.hasAttribute("aria-expanded")).toBe(false);
+    expect(first.hasAttribute("aria-controls")).toBe(false);
+    expect(second.getAttribute("aria-haspopup")).toBe("menu");
+    expect(second.getAttribute("aria-expanded")).toBe("false");
+    expect(second.getAttribute("aria-controls")).toBe(menu.id);
+
+    await clickElement(second);
+    expect(menu.open).toBe(true);
+  });
+
+  it("re-resolves when an element's id changes to or from for", async () => {
+    await render(`
+      <button id="other">Actions</button>
+      <san-menu for="target">${ITEMS}</san-menu>
+    `);
+    const menu = menuIn();
+    const button = byId("other");
+    expect(button.hasAttribute("aria-haspopup")).toBe(false);
+
+    button.id = "target";
+    await settle();
+    expect(button.getAttribute("aria-haspopup")).toBe("menu");
+    expect(button.getAttribute("aria-controls")).toBe(menu.id);
+
+    menu.show();
+    await settle();
+    expect(menu.open).toBe(true);
+
+    button.id = "renamed";
+    await settle();
+    expect(menu.open).toBe(false);
+    expect(button.hasAttribute("aria-haspopup")).toBe(false);
+    expect(button.hasAttribute("aria-expanded")).toBe(false);
+    expect(button.hasAttribute("aria-controls")).toBe(false);
+  });
+
+  it("re-resolves dynamically inside a ShadowRoot", async () => {
+    const host = document.createElement("div");
+    const shadow = host.attachShadow({ mode: "open" });
+    shadow.innerHTML = `<san-menu for="shadow-actions">${ITEMS}</san-menu>`;
+    document.body.append(host);
+    await settle();
+
+    const menu = menuIn(shadow);
+    const button = document.createElement("button");
+    button.id = "shadow-actions";
+    button.textContent = "Shadow actions";
+    shadow.prepend(button);
+    await settle();
+
+    expect(button.getAttribute("aria-haspopup")).toBe("menu");
+    expect(button.getAttribute("aria-controls")).toBe(menu.id);
+
+    menu.show();
+    await settle();
+    expect(menu.open).toBe(true);
+  });
 });
 
 describe("S5 popover and keyboard", () => {
